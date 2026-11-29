@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">O Segurança</string>
+    <string name="home_intro">Ajuda a reconhecer burlas em mensagens.</string>
+    <string name="home_in_progress">Aplicação em construção.</string>
+</resources>

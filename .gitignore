@@ -1,0 +1,29 @@
+# Gradle e compilação
+.gradle/
+build/
+.kotlin/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Configuração local de cada computador
+local.properties
+
+# Android Studio
+.idea/
+*.iml
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Chaves de assinatura e pacotes gerados
+*.jks
+*.keystore
+keystore.properties
+*.apk
+*.aab
+
+# Registos
+*.log
+hs_err_pid*

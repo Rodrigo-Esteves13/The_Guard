@@ -58,7 +58,7 @@ Com um telemóvel ligado (depuração USB ativa) ou um emulador aberto:
 | `app/` | Aplicação Android (ecrãs em Jetpack Compose) |
 | `core/` | Kotlin puro, sem Android: modelo, leitura e validação dos dados |
 | `data/desenvolvimento/` | Mensagens para afinar regras e treinar o modelo |
-| `data/teste/` | Mensagens para a avaliação final (por recolher) |
+| `data/teste/` | Mensagens para a avaliação final |
 | `gradle/libs.versions.toml` | Versões das dependências |
 
 ## Dados

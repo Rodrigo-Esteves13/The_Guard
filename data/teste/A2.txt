@@ -1,0 +1,98 @@
+### A2-01 burla
+Alerta Banco Santander: Foi associado um novo dispositivo a sua conta. Se nao foi voce, cancele imediatamente em https://santander-seguranca.example/bloquear
+
+### A2-02 burla
+GLS Express: Nao foi possivel entregar a sua encomenda por falta de numero de porta. Atualize os dados hoje: https://gls-entregas-pt.example/reagendar
+
+### A2-03 burla
+Ola pai, este e o meu numero provisorio. Podes pagar uma fatura de 210€ por mim hoje? O meu homebanking bloqueou e vence hoje, amanha transfiro-te.
+
+### A2-04 burla
+Policia Judiciaria: Foi emitida uma notificacao judicial em seu nome por fraude fiscal. Consulte o processo no prazo de 24h em https://pj-notificacao.example
+
+### A2-05 burla
+SIBS MB WAY: Foi solicitado o cancelamento do seu numero associado ao servico. Caso nao tenha pedido esta alteracao, anule o pedido em https://sibs-mbway-pt.example
+
+### A2-06 burla
+SMAS Agua: Aviso de corte de fornecimento por divida de 47,20€. Liquide de imediato usando Entidade 21900 Ref 884 112 009 ou em https://aguas-fatura.example
+
+### A2-07 burla
+Parabens! Ganhou um iPhone 16 na campanha de fidelizacao NOS. Confirme os dados de envio e pague apenas 1,99€ de portes: https://nos-ofertas-pt.example
+
+### A2-08 burla
+Recrutamento Amazon PT: Precisamos de colaboradores para trabalhar a partir de casa, 2h por dia, rendimento garantido de 120€/dia. Registe-se: https://amazon-vagas-pt.example
+
+### A2-09 burla
+Alerta Google: Alguem tentou alterar a palavra-passe da sua conta a partir de outro pais. Proteja o seu email e confirme a identidade em https://seguranca-conta-pt.example
+
+### A2-10 burla
+Banco BPI: A sua chave digital expira hoje. Para continuar a fazer transferencias, atualize os seus dados em https://bpi-net-acesso.example
+
+### A2-11 burla
+O seu codigo de seguranca do banco e 738291. O operador que esta em linha consigo vai pedir-lhe este numero para cancelar uma transferencia fraudulenta.
+
+### A2-12 burla
+Autoridade Nacional de Seguranca Rodoviaria: Tem uma multa de estacionamento por pagar (60,00 EUR). Pague hoje com desconto em https://multas-ansr.example
+
+### A2-13 burla
+Ola querida, sou medico em missao humanitaria e preciso de ajuda urgente para desbloquear uma encomenda diplomatica com as minhas poupancas. Podes emprestar 500€?
+
+### A2-14 burla
+MEO: O pagamento da sua fatura de 52,40€ foi recusado. Regularize hoje para nao perder o servico de televisao e internet: https://meo-faturacao-pt.example
+
+### A2-15 burla dificil
+Bom dia. Da parte da contabilidade da empresa fornecedora, informamos que o IBAN anterior foi encerrado por auditoria interna. Agradecemos que as proximas liquidacoes sejam efetuadas para a nova conta indicada no portal https://fornecedor-faturas.example.
+
+### A2-16 burla dificil
+Caro cliente, verificamos que acumulou 4.850 pontos no seu cartao de fidelizacao que caducam no final do mes. Pode converter o saldo num vale de compras de 45€ diretamente em https://fidelizacao-pontos.example antes de sexta-feira.
+
+### A2-17 burla dificil
+Boa tarde, sou o tecnico da operadora que esteve na sua zona esta manha a atualizar a caixa de fibra. Precisamos apenas que confirme o codigo enviado por SMS para concluirmos o registo da linha no sistema.
+
+### A2-18 legitima
+Reuniao de equipa adiada para as 15:30 na sala 4. Leva o relatorio impresso, por favor.
+
+### A2-19 legitima
+Transferi agora 35€ para a tua conta referentes ao bilhete do concerto e ao parque. Confirma quando cair.
+
+### A2-20 legitima
+DPD Portugal: A sua encomenda 05928174 sera entregue amanha. Se nao estiver em casa, escolha um ponto Pickup em https://pickup.dpd.example
+
+### A2-21 legitima
+ActivoBank: Compra aprovada de 19,90 EUR em Pingo Doce com o cartao terminado em 8021.
+
+### A2-22 legitima
+SNS 24: A sua teleconsulta de medicina geral esta confirmada para dia 04/12 as 11:15. Aceda pela area pessoal em https://servicos.min-saude.example
+
+### A2-23 legitima
+Galp Electricidade: A sua fatura de novembro no valor de 43,18 EUR ja foi emitida. Consulte o detalhe em https://cliente.galp.example
+
+### A2-24 legitima
+Continente: Cupao de 15% de desconto em toda a loja disponivel no seu Cartao Continente ate domingo.
+
+### A2-25 legitima
+Oficina Auto Norte: A revisao do seu veiculo esta concluida. Total: 165,00 EUR. Pode vir levantar ate as 18:30.
+
+### A2-26 legitima
+Codigo de confirmacao Uber: 6104. Nunca partilhe este codigo com outras pessoas.
+
+### A2-27 legitima
+Condominio Edificio Sol: Recordamos que a assembleia geral ordinaria realiza-se quinta-feira as 21:00 no hall de entrada.
+
+### A2-28 legitima
+Podes comprar duas garrafas de agua e fruta quando vieres do trabalho? Depois acerto contigo.
+
+### A2-29 legitima
+FNAC: O seu pedido #441920 foi expedido. Fatura disponivel na sua area de cliente em https://www.fnac.example
+
+### A2-30 legitima dificil
+Autoridade Tributaria: O prazo para validacao de faturas no portal e-Fatura termina hoje as 23:59. Verifique as faturas pendentes em https://faturas.portaldasfinancas.example
+
+### A2-31 legitima dificil
+NOVO BANCO: Para concluir o pagamento de 480,00 EUR em Worten.pt introduza o codigo 881920 na pagina de autenticacao. Se nao iniciou esta compra, ligue de imediato para 210 000 310.
+
+### A2-32 legitima dificil
+Ola, aqui e o Nuno da oficina. O mecanico detetou uma fuga nos travoes que precisa de ser reparada hoje para o carro passar na inspecao. Fica em mais 130€, confirma-me urgente se podemos avancar antes das 16h.
+
+### A2-33 legitima dificil
+Seguranca Social Direta: Foi emitida uma notificacao eletronica na sua caixa de mensagens. Consulte o documento no prazo de 5 dias em https://app.seg-social.example

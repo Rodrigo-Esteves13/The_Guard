@@ -1,0 +1,98 @@
+### A3-01 burla
+Estimado cliente, o seu acesso ao NetBanco da Caixa Geral de Depositos foi limitado por motivos de seguranca. Para evitar o encerramento definitivo, valide os seus dados em https://caixadirecta-acesso.example.
+
+### A3-02 burla
+Ola mae, o meu telemovel caiu a agua e estou a usar este numero emprestado. Preciso que me facas uma transferencia urgente de 340 euros para pagar uma conta que vence hoje, assim que recuperar o meu numero devolvo-te o dinheiro.
+
+### A3-03 burla
+Autoridade Tributaria: Encontra-se registada uma divida fiscal no valor de 148,90 EUR. Para evitar a penhora de bens ou contas bancarias, efetue o pagamento nas proximas 24 horas atraves de https://at-regularizacao.example.
+
+### A3-04 burla
+Correios de Portugal (CTT): O seu pacote encontra-se parado no centro de distribuicao por falta de pagamento de despesas alfandegarias (3,50 EUR). Liquide o valor em https://ctt-desalfandegamento.example para concluir a entrega.
+
+### A3-05 burla
+Seguranca Social: Informamos que tem direito a um reembolso extraordinario de 195,00 EUR referente a contribuicoes anteriores. Preencha o formulario com os dados do seu cartao bancario em https://segsocial-reembolsos.example.
+
+### A3-06 burla
+Aviso MB WAY: Foi efetuado um pedido de associacao de um novo telemovel a sua conta bancaria. Caso nao tenha autorizado esta operacao, cancele imediatamente em https://mbway-seguranca-pt.example.
+
+### A3-07 burla
+Caro utilizador, a sua caixa de correio eletronico atingiu o limite de armazenamento e deixara de receber mensagens hoje. Atualize a sua palavra-passe gratuitamente em https://webmail-atualizar.example.
+
+### A3-08 burla
+Sorteio Especial Lidl Portugal: O seu contacto foi selecionado para receber um cabaz alimentar no valor de 150 EUR. Confirme a sua morada e pague 2,00 EUR de envio em https://lidl-cabaz-pt.example.
+
+### A3-09 burla
+Oportunidade de investimento exclusivo: Multiplique as suas poupancas com retorno garantido de 25% por semana numa plataforma regulada. Fale com um gestor financeiro pelo telefone 900 000 519.
+
+### A3-10 burla
+Apoio ao Cliente Banco Millenium: Detetamos um acesso suspeito a partir do estrangeiro. Para proteger o seu saldo, instale a aplicacao de seguranca disponivel em https://millennium-protecao.example e siga as instrucoes.
+
+### A3-11 burla
+Fatura Agua e Saneamento: O pagamento mensal de 39,40 EUR nao foi processado. Para evitar o corte imediato do servico, utilize a referencia Multibanco Entidade 21880 Referencia 402 918 773 nas proximas 12 horas.
+
+### A3-12 burla
+Arrendamento T2 no centro do Porto por 420 EUR com despesas incluidas. Como estou a trabalhar no estrangeiro, peco o pagamento de uma caucao de reserva antes de enviar as chaves por transportadora. Contacte por email.
+
+### A3-13 burla
+GNR - Guarda Nacional Republicana: Consta um auto de contraordenacao rodoviaria por excesso de velocidade associado a sua viatura. Consulte a fotografia e pague a coima de 90 EUR em https://gnr-contraordenacoes.example.
+
+### A3-14 burla dificil
+Bom dia, escrevo em nome da associacao de apoio aos bombeiros voluntarios da regiao. Estamos a realizar a recolha anual de donativos para equipamento de protecao individual e agradeciamos qualquer contributo atraves da referencia indicada na nossa pagina https://apoio-bombeiros.example.
+
+### A3-15 burla dificil
+Caro cliente, informamos que a sua apolice de seguro automovel sera renovada automaticamente no proximo dia 15 com um agravamento de tarifa. Caso pretenda manter o valor anterior sem penalizacao, confirme os seus dados de contacto em https://seguros-renovacao.example.
+
+### A3-16 burla dificil
+Ola, boa tarde. Estive a falar com a tua irma ontem e ela deu-me o teu numero porque precisava de confirmar contigo uma transferencia que ficou pendente da partilha das despesas da casa. Podes verificar se recebeste o comprovativo?
+
+### A3-17 legitima
+Bom dia, mae. Ja fui ao centro de saude levantar a receita medica e passei na farmacia. Ao fim da tarde passo por tua casa para te deixar os medicamentos e tomar um cha contigo. Beijinhos.
+
+### A3-18 legitima
+Boa tarde, envio o comprovativo da transferencia de 75,00 EUR referente a minha parte da prenda de aniversario do avo. Quando puderes confirma-me se ja ficou disponivel na tua conta.
+
+### A3-19 legitima
+CTT: A sua encomenda registada sera entregue hoje na morada indicada. Caso nao se encontre no domicilio, ficara disponivel para levantamento na loja CTT mais proxima durante 5 dias uteis.
+
+### A3-20 legitima
+Banco BPI: Informamos que o seu extrato mensal integrado ja se encontra disponivel para consulta no BPI Net e na App BPI. Obrigado pela sua preferencia.
+
+### A3-21 legitima
+Centro Hospitalar de Sao Joao: Lembramos a sua consulta de cardiologia agendada para o dia 11/12 pelas 09:45 no piso 2. Por favor, apresente-se 15 minutos antes com o Cartao de Cidadao.
+
+### A3-22 legitima
+EDP Comercial: Informamos que o valor da sua proxima fatura de eletricidade e de 54,20 EUR e sera debitado na sua conta bancaria no dia 22 deste mes. Consulte em https://areacliente.edp.example.
+
+### A3-23 legitima
+Cartao Continente: Obrigado pela sua compra de hoje no valor de 41,85 EUR. Acumulou 2,10 EUR em saldo no seu cartao, disponivel a partir de amanha em qualquer loja.
+
+### A3-24 legitima
+Junta de Freguesia: Informamos todos os fregueses que a inscricao para o passeio senior de dezembro decorre ate sexta-feira na secretaria da Junta, entre as 09:00 e as 17:00.
+
+### A3-25 legitima
+Codigo de verificacao Microsoft: 519304. Utilize este codigo apenas se foi voce a iniciar sessao na sua conta. Nao o partilhe por telefone nem por mensagem.
+
+### A3-26 legitima
+Administracao do Condominio: Informamos que na proxima quarta-feira sera efetuada a limpeza anual das caleiras e do telhado do predio, pelo que agradecemos que mantenham as janelas fechadas durante a manha.
+
+### A3-27 legitima
+Bertrand Livreiros: Agradecemos a sua encomenda #773910. Assim que os livros forem expedidos pela transportadora recebera uma nova notificacao com o codigo de acompanhamento.
+
+### A3-28 legitima
+Ola vizinha, encontrei uma chave com um porta-chaves azul no patamar do segundo andar. Deixei-a guardada comigo, quando chegar a casa toque a minha campainha. Cumprimentos, Dona Helena.
+
+### A3-29 legitima
+Servicos Municipalizados de Agua: Relembramos que pode comunicar a leitura do seu contador ate ao final do mes atraves do telefone gratuito 800 000 412 ou em https://leituras.smas-porto.example.
+
+### A3-30 legitima
+Bom dia, confirmo que a aula de ginastica senior de amanha se realiza no horario habitual das 10:00 no pavilhao municipal. Tragam roupa confortavel e garrafa de agua.
+
+### A3-31 legitima dificil
+Caixa Geral de Depositos: Para confirmar a transferencia nacional de 650,00 EUR para o IBAN terminado em 9941, introduza o codigo de autorizacao 394810. Se nao reconhece esta operacao, contacte imediatamente a linha 210 000 700.
+
+### A3-32 legitima dificil
+Boa tarde, falo da secretaria da Clinica Medica da Boavista. Tivemos uma desistencia hoje e conseguimos antecipar o seu exame para amanha as 08:30, mas precisamos que confirme urgentemente ate as 18:00 atraves de https://confirmacoes.clinicaboavista.example ou ligando para 210 000 615.
+
+### A3-33 legitima dificil
+Cartao Universo: Detetamos uma utilizacao atipica de 215,90 EUR numa compra online efetuada hoje. Por precaucao, bloqueamos temporariamente o cartao. Para desbloquear ou reportar fraude, aceda a App Universo ou ligue 210 000 920.

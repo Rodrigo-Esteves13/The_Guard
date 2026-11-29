@@ -1,0 +1,599 @@
+### A0-001 burla
+ola mae parti o meu telemovel este e o meu numero novo manda msg pro whatsapp pfv preciso de ajuda urgente
+
+### A0-002 burla
+Pai, o meu tlm caiu á agua e fiquei sem acesso ao banco. Consegues fazer uma transferencia de 380€ hoje para pagar o arranjo e uma conta? Amanha devolvo-te tudo sem falta.
+
+### A0-003 burla
+Oi tudo bem? Mudei de numero porque perdi o cartao antigo. Guarda este! Olha precisava mesmo de um favor, consegues emprestar-me 150 euros ate sexta feira? Estou aqui num aperto na oficina.
+
+### A0-004 burla
+Madrinha, sou eu! Estou com um número provisório porque o ecrã do outro avariou. Preciso mesmo de pagar uma propina hoje até às 17h e o meu homebanking está bloqueado neste aparelho. Podes transferir 245,00 € para este IBAN: PT50 0000 0000 1111 2222 3333 4?
+
+### A0-005 burla
+ola tia desculpa incomodar mas estou sem saldo no outro tlm e preciso de pagar uma encomenda urgente antes que volte para tras manda me 65€ por mbway para este numero 900 000 111 obg
+
+### A0-006 burla
+Bom dia pai, guarde este novo contacto. O meu telemóvel antigo deixou de funcionar e ainda não consegui recuperar a app do banco. Preciso liquidar um pagamento de 490€ com urgência hoje, pode ajudar-me?
+
+### A0-007 burla
+Primo, mudei de operadora e fiquei com este número. Tive um imprevisto com o carro aqui na autoestrada e o reboque só aceita pagamento imediato. Consegues transferir 190€ para o NIB do mecânico? Depois acerto contigo.
+
+### A0-008 burla
+mae nao me ligues para o numero velho q fui assaltado levaram me a carteira e o telemovel estou a falar de um emprestado preciso de 310 euros ja para resolver isto na esquadra e voltar para casa
+
+### A0-009 burla dificil
+Olá, tudo bem? Este é o meu novo contacto, mudei de tarifário hoje. Precisava de fechar a encomenda da prenda do avô ainda hoje antes das 19h, depois diz-me se dá para acertar a minha parte por transferência.
+
+### A0-010 burla dificil
+Boa tarde, fala o teu primo Gonçalo. Troquei de telemóvel e perdi alguns contactos. Ainda tens o mesmo IBAN para te enviar a minha parte do jantar de família, ou preferes acertar de outra forma?
+
+### A0-011 burla
+MBWAY: Recebeu um pedido de pagamento de 145,00 EUR. Para aceitar e receber o valor na sua conta confirme os seus dados em: https://mbway-receber.example/validar
+
+### A0-012 burla
+Ola vi o seu anuncio no OLX e quero ficar com o artigo! Ja fiz o pagamento por mbway empresa mas tem de carregar em aceitar no link para o dinheiro cair na sua conta: http://olx-mbway-pt.example
+
+### A0-013 burla
+Aviso MB WAY: O seu servico foi suspenso por motivos de seguranca. Reative a sua conta nas proximas 2 horas para evitar bloqueio definitivo em https://seguranca-mbway.example/ativar
+
+### A0-014 burla
+Boa tarde, sou o comprador da bicicleta. Como tenho conta comercial no MBWAY, enviei-lhe uma notificação. Por favor aceite o pedido na aplicação para libertar a transferência de 220€ para o seu saldo.
+
+### A0-015 burla
+MBWAY ALERTA: Foi associada uma nova aplicacao ao seu numero 900 000 222. Se nao reconhece esta operacao cancele imediatamente em https://cancelar.mbway-acesso.example
+
+### A0-016 burla
+olá boa noite ainda tem o sofá à venda? posso pagar já por mbway mas precisa de ir ao multibanco gerar um codigo para eu conseguir transferir o valor todo do seguro de transporte
+
+### A0-017 burla
+SIBS / MB WAY: Tem um reembolso pendente de 84,50 EUR referente a taxas cobradas em duplicado. Resgate hoje em https://reembolso-sibs.example/mbway
+
+### A0-018 burla
+Amigo, ja mandei os 90 euros pelo mb way mas como e conta profissional aparece la "pagar" em vez de "receber", e normal, aceita rapido antes que expire o codigo!
+
+### A0-019 burla dificil
+Boa tarde. Enviei há pouco 55,00 € por MB WAY por engano para o seu número ao enganar-me num dígito. Quando confirmar no extrato, agradecia que devolvesse o valor para este contacto. Obrigado.
+
+### A0-020 burla dificil
+Olá, boa tarde. Tenho interesse no artigo que publicou e gostaria de pagar por MB WAY comercial. Para o montante ficar visível, valide a receção em https://mbway-empresa-pt.example/autorizar quando lhe der jeito.
+
+### A0-021 burla
+CTT Expresso: A sua encomenda PT990011223 está retida no centro de distribuição por falta de número de porta. Atualize a morada em 24h: https://ctt-morada-pt.example/atualizar
+
+### A0-022 burla
+DHL: Taxa alfandegaria pendente de 2,99 EUR para o pacote 000998877. Pague agora para evitar a devolucao ao remetente: https://dhl-alfandega-pt.example/pagar
+
+### A0-023 burla
+DPD Portugal: Tentamos entregar o seu volume hoje mas nao estava ninguem em casa. Reagende a entrega com taxa de 1,85€ em http://dpd-reagendar.example
+
+### A0-024 burla
+GLS: A sua entrega foi suspensa devido a dados incompletos no codigo postal. Confirme os seus dados bancarios para validacao do envio em https://entrega.gls-portugal.example
+
+### A0-025 burla
+CORREIOS: O seu pacote internacional chegou ao terminal de Lisboa mas falta liquidar o IVA aduaneiro (4,50 EUR). Regularize hoje: https://desalfandegamento-pt.example
+
+### A0-026 burla
+UPS Aviso: Falha na entrega da encomenda 1Z999000111222. Clique em https://tracking.ups-encomendas-pt.example para escolher novo horario ou ponto de recolha.
+
+### A0-027 burla
+ctt informa: o seu envio encontra-se parado por falta de pagamento de portes adicionais (3,20€). pague ja em http://pagar-portes-ctt.example antes que seja destruido
+
+### A0-028 burla
+Transportadora Express: Recebemos uma encomenda em seu nome. Confirme o seu NIF e cartao para autorizar o despacho aduaneiro em https://despacho.transportadora-express.example
+
+### A0-029 burla dificil
+Boa tarde. A sua encomenda internacional PT00045821 chegou ao armazém de triagem. Para concluir o despacho e agendar a entrega até amanhã, liquide a taxa de 3,40 € em https://despacho.ctt-alfandega-pt.example/00045
+
+### A0-030 burla dificil
+Da parte dos serviços de logística, comunicamos que o volume dirigido à sua morada apresenta uma divergência no código postal. Para reagendar a entrega durante a próxima semana, responda com o endereço correto.
+
+### A0-031 burla
+CGD: O seu acesso ao Caixadirecta foi temporariamente limitado por tentativa de acesso suspeita. Valide a sua identidade em https://caixadirecta-seguranca.example
+
+### A0-032 burla
+Millennium bcp: Detetamos uma transferencia de 650,00 EUR agendada na sua conta. Se nao foi voce, cancele imediatamente aqui: https://millennium-cancelar.example
+
+### A0-033 burla
+Santander Totta: O seu cartao de debito sera bloqueado hoje as 20h por falta de atualizacao de seguranca. Atualize em http://santander-cartao-pt.example
+
+### A0-034 burla
+Novo Banco Aviso: A sua chave de autorizacao digital expira hoje. Renove gratuitamente para nao perder acesso a conta em https://renovar.novobanco-chave.example
+
+### A0-035 burla
+BPI Net: Foi efetuada uma compra online de 389,90 EUR com o seu cartao. Para bloquear a operacao aceda ja a https://bpi-alerta-fraude.example
+
+### A0-036 burla
+ActivoBank: Por motivos regulamentares do Banco de Portugal precisa confirmar os seus dados ate ao fim do dia em https://validacao.activobank-pt.example
+
+### A0-037 burla
+Credito Agricola: Conta bloqueada preventivamente. Desbloqueie o seu acesso introduzindo o codigo recebido por SMS em https://desbloqueio.ca-online.example
+
+### A0-038 burla
+Revolut Portugal: A sua conta foi restringida devido a verificacao fiscal em falta. Evite o encerramento em https://revolut-verificacao-pt.example
+
+### A0-039 burla dificil
+Bom dia. No âmbito da atualização periódica dos registos bancários prevista na lei, agradecemos que confirme a sua morada fiscal e dados profissionais em https://atualizar-dados-banco.example/kyc para manter o cartão ativo.
+
+### A0-040 burla dificil
+Bom dia. O departamento de cartões informa que foi emitida uma segunda via do seu cartão com isenção de anuidade. Para ativar o envio gratuito, responda confirmando os últimos quatro dígitos do cartão atual.
+
+### A0-041 burla
+Autoridade Tributaria: Tem um reembolso de IRS aprovado no valor de 342,18 EUR. Submeta o seu IBAN para transferencia imediata em https://financas-reembolso-pt.example
+
+### A0-042 burla
+Seguranca Social: Foi-lhe atribuido um apoio extraordinario de 240,00 EUR. Atualize os seus dados bancarios ate hoje as 18h em https://seg-social-apoio.example
+
+### A0-043 burla
+ANSR / PSP: Consta uma coima de transito por pagar no valor de 120,00 EUR. Evite a apreensao da carta de conducao pagando em https://multas-ansr-pt.example
+
+### A0-044 burla
+PORTAL DAS FINANCAS: Aviso de divida fiscal em execucao (87,50 EUR). Regularize nas proximas 12 horas para evitar penhora de conta: https://execucao.financas-at-pt.example
+
+### A0-045 burla
+SNS 24 / Ministerio da Saude: O seu cartao do utente precisa ser renovado com urgencia para manter acesso a consultas gratuitas. Aceda a https://sns-renovar-utente.example
+
+### A0-046 burla
+GNR - Divisao de Transito: Auto de contraordenacao pendente por excesso de velocidade. Consulte a foto do radar e pague com desconto em http://gnr-auto-radar.example
+
+### A0-047 burla
+Segurança Social Direta: O pagamento da sua prestação foi suspenso por falta de validação do NIB. Regularize hoje em https://validar.seg-social-direta.example
+
+### A0-048 burla
+Tribunal Judicial: Notificacao eletronica urgente referente ao processo 000/26. Consulte a intimacao obrigatoria em https://notificacao.tribunal-pt.example
+
+### A0-049 burla dificil
+Exmo. Sr. Contribuinte, foi apurado um crédito fiscal a seu favor no valor de 195,40 € após revisão das deduções. Para concluir a transferência, valide o seu IBAN em https://portal.at-reembolso-pt.example/iban
+
+### A0-050 burla dificil
+Da parte dos serviços de atendimento da Segurança Social, informamos que a atualização dos seus dados familiares está em fase final. Para que o subsídio seja depositado sem atrasos, confirme o seu NIF e data de nascimento.
+
+### A0-051 burla
+EDP Comercial: A sua fatura de 114,80 EUR encontra-se em atraso. O corte de energia esta agendado para amanha. Pague ja: Entidade 99021 Ref 123 456 789 ou https://edp-pagar-fatura.example
+
+### A0-052 burla
+MEO: Ultimo aviso antes da suspensao dos seus servicos de TV e Internet por fatura vencida (58,90 EUR). Regularize em https://conta.meo-regularizar.example
+
+### A0-053 burla
+EPAL / Aguas: Detectamos uma fatura por liquidar no valor de 43,20 EUR. Evite o corte de abastecimento hoje pagando em http://aguas-fatura-online.example
+
+### A0-054 burla
+Vodafone Portugal: Falha no debito direto da sua mensalidade (49,99 EUR). Atualize o metodo de pagamento em 24h para evitar custos de religacao: https://faturacao.vodafone-pt.example
+
+### A0-055 burla
+Endesa Energia: Aviso de corte de eletricidade por falta de pagamento. Liquide 96,40 EUR imediatamente atraves de https://endesa-aviso-corte.example
+
+### A0-056 burla
+NOS Comunicacoes: Tem uma fatura em divida de 62,15 EUR. Para nao ficar sem telemovel e internet pague hoje em https://pagamentos.nos-cliente.example
+
+### A0-057 burla
+Galp Energia: Acertamento de leitura de gas em atraso (78,30 EUR). Pague ate as 19h para evitar penalizacao: Entidade 99034 Ref 987 654 321 ou https://galp-fatura-gas.example
+
+### A0-058 burla
+Goldenergy: O seu contrato sera cancelado hoje por incumprimento financeiro. Liquide o valor pendente de 88,00 EUR em http://liquidar.goldenergy-faturas.example
+
+### A0-059 burla dificil
+Boa tarde. Após a leitura anual do contador na sua zona, foi apurado um acerto de 47,60 €. Para evitar que o valor acumule com juros na fatura de sexta-feira, pague já via Entidade 99045 Ref 234 567 890.
+
+### A0-060 burla dificil
+Da parte da faturação de telecomunicações, comunicamos que existe uma nota de débito de 29,90 € relativa ao ajuste anual de tarifário. Para manter o desconto de fidelização ativo, responda a pedir os dados Multibanco.
+
+### A0-061 burla
+PARABENS! O seu numero foi selecionado no sorteio de aniversario Continente e ganhou um vale de 500 EUR! Reivindique ja em https://premio-continente-pt.example
+
+### A0-062 burla
+Worten: Ganhou um iPhone 16 Pro no nosso passatempo de clientes! Pague apenas 2,00 EUR de envio para receber em casa: https://worten-sorteio-pt.example
+
+### A0-063 burla
+Tem 4.850 pontos de fidelizacao a expirar hoje! Troque por dinheiro ou premios exclusivos antes da meia-noite em https://resgate.pontos-fidelidade.example
+
+### A0-064 burla
+TAP Air Portugal: Devido a atrasos operacionais tem direito a um reembolso de 250,00 EUR em bilhetes. Solicite ja em https://tap-compensacao-voo.example
+
+### A0-065 burla
+Pingo Doce: Foi escolhido para receber um cabaz alimentar gratuito no valor de 150 EUR. Confirme a sua morada em http://oferta.pingodoce-cabaz.example
+
+### A0-066 burla
+Amazon Portugal: O seu pedido #000-998877 foi sorteado para reembolso total de 199,00 EUR! Clique para receber no cartao: https://amazon-pt-reembolso.example
+
+### A0-067 burla
+FNAC Clube: O seu saldo promocional de 120,00 EUR vence hoje as 23:59. Use ja na loja online em https://saldo.fnac-clube-pt.example
+
+### A0-068 burla
+EUROMILHOES: O seu bilhete digital foi premiado com 1.500,00 EUR no sorteio especial! Valide o seu NIF e IBAN em https://premio.jogos-euromilhoes.example
+
+### A0-069 burla dificil
+Bom dia. O seu contacto foi apurado no programa anual de fidelização para receber um cartão-oferta de 100,00 €. Para emitir o voucher antes do fecho da campanha amanhã, confirme os dados em https://vale-fidelizacao-pt.example/resgate
+
+### A0-070 burla dificil
+Boa tarde. No seguimento da sua participação num inquérito de satisfação comercial, foi-lhe atribuído um reembolso promocional de 75,00 €. Para receber o vale digital sem custos, responda confirmando o seu email.
+
+### A0-071 burla
+Oferta de emprego remoto! Ganhe entre 80€ e 250€ por dia apenas a dar likes em videos no TikTok e YouTube a partir de casa. Comece hoje: https://trabalho-videos-pt.example
+
+### A0-072 burla
+Ola! Sou recrutadora de recursos humanos e o seu perfil foi selecionado para trabalho em part-time online (30 min/dia, pagamento diario por MBWAY). Fale connosco: https://vagas.rh-emprego-pt.example
+
+### A0-073 burla
+Invista apenas 250€ na nova plataforma de inteligencia artificial apoiada por grandes empresarios portugueses e lucre 1.800€ por semana! Inscreva-se: https://investimento-ia-lucro.example
+
+### A0-074 burla
+Vagas abertas para avaliador de produtos online! Sem experiencia, horario flexivel e salario de 65€ por hora pagos no proprio dia. Candidate-se em http://candidatura.avaliar-produtos.example
+
+### A0-075 burla
+Crypto Portugal: O Bitcoin subiu e temos sinais exclusivos com 98% de acerto. Deposite hoje e duplique o seu capital em 48 horas: https://sinais-cripto-pt.example
+
+### A0-076 burla
+Precisa de dinheiro extra este mes? Emprestimo pessoal aprovado na hora sem consulta ao Banco de Portugal e sem fiador! Simule ja em https://simulacao.credito-rapido-pt.example
+
+### A0-077 burla
+Recrutamento urgente: Trabalhe a partir do telemovel a responder a inqueritos simples. Ganhos garantidos de 400€ por semana. Registe-se em https://inqueritos-pagos-pt.example
+
+### A0-078 burla
+Grupo VIP de Investimentos: Transforme 100 euros em 950 euros num fim de semana com gestao automatica. Ultimas 5 vagas em http://acesso.grupo-vip-invest.example
+
+### A0-079 burla dificil
+Bom dia. O nosso departamento de recrutamento está a selecionar colaboradores em teletrabalho para revisão de catálogos digitais, com remuneração diária média de 60,00 €. Consulte as condições em https://vagas.teletrabalho-pt.example/info
+
+### A0-080 burla dificil
+Olá, boa tarde. Represento uma consultora de estudos de mercado em Portugal e convidamos novos participantes para avaliar serviços a partir de casa, com pagamento por transferência após cada tarefa. Diga-nos se tem interesse.
+
+### A0-081 burla
+Ola desculpa o incomodo, mandei por engano um codigo de 6 digitos do WhatsApp para o teu numero, podes reenviar-me por favor e muito importante!
+
+### A0-082 burla
+Apoio Tecnico Microsoft: Detetamos um virus grave no seu computador e telemovel. Instale ja a aplicacao de suporte remoto em https://suporte-tecnico-pc.example
+
+### A0-083 burla
+WhatsApp Seguranca: Alguem tentou registar a sua conta noutro dispositivo. Confirme o seu codigo PIN de verificacao em 2 passos em https://whatsapp-verificar-pin.example
+
+### A0-084 burla
+Google Alerta: A sua conta Gmail sera eliminada em 24 horas por violacao de seguranca. Introduza o codigo enviado por SMS em https://recuperar.conta-google-pt.example
+
+### A0-085 burla
+Suporte Bancario: Para concluir o bloqueio da tentativa de fraude, descarregue a app de protecao oficial AnySupport em http://app-protecao-banco.example e indique o ID ao operador.
+
+### A0-086 burla
+Instagram: A sua conta recebeu uma denuncia de direitos de autor e sera desativada. Preencha o formulario e valide o codigo SMS em https://ajuda.instagram-seguranca.example
+
+### A0-087 burla
+Apple ID: O seu iCloud foi bloqueado por atividade suspeita em Lisboa. Desbloqueie introduzindo a sua palavra-passe e codigo de 6 digitos em https://appleid-suporte-pt.example
+
+### A0-088 burla
+Operadora Movel: Para atualizar o seu cartao SIM para 5G sem custos, envie-nos o codigo de verificacao que acabou de receber por SMS.
+
+### A0-089 burla dificil
+Boa tarde. Desculpe o incómodo, mas ao recuperar o meu email coloquei o seu número por engano como contacto alternativo. Preciso mesmo de concluir isto antes que a conta bloqueie hoje; recebeu um código de seis dígitos por SMS?
+
+### A0-090 burla dificil
+A equipa de manutenção técnica informa que estamos a atualizar os certificados de segurança do seu operador. Para garantir a compatibilidade antes da intervenção, indique o modelo do telemóvel e o código recebido por SMS.
+
+### A0-091 burla
+T2 mobilado no centro do Porto por apenas 350€/mes com despesas incluidas! Estou a trabalhar no estrangeiro, para reservar a visita tem de transferir 1 mes de caucao hoje.
+
+### A0-092 burla
+Ola meu amor, finalmente consegui Wi-Fi aqui na plataforma petrolifera. A minha encomenda com as minhas poupancas ficou presa na alfandega e preciso que pagues 450€ de taxa para eu poder viajar ate Portugal para te ver.
+
+### A0-093 burla
+AVISO SERIO: Instalei um programa na sua webcam e gravei videos comprometedores seus. Se nao transferir 600 EUR em Bitcoin nas proximas 24 horas envio tudo para os seus contactos e familia.
+
+### A0-094 burla
+Ajude as familias afetadas pelos incendios! Cada euro conta para comprar comida e roupa hoje mesmo. Faca o seu donativo rapido em https://ajuda-incendios-pt.example
+
+### A0-095 burla
+Apartamento T1 renovado em Lisboa junto ao metro, 400€ tudo incluido. Muitos interessados! Preencha a ficha e pague 150€ de sinal para garantir prioridade em https://reserva.arrendar-direto-pt.example
+
+### A0-096 burla
+Querido, estou no hospital aqui em Londres e o meu seguro so ativa amanha. Podes enviar-me 280 euros por transferencia internacional para pagar os medicamentos? Amo-te muito.
+
+### A0-097 burla
+Sabemos o que andaste a pesquisar na internet. Temos o teu historico e fotografias privadas. Paga 500€ atraves do link https://resolver-privacidade.example ou divulgamos tudo nas redes sociais.
+
+### A0-098 burla
+Associacao Apoio Animal Urgente: O abrigo vai fechar amanha por falta de racao e medicamentos. Ajude com 10€ ou 20€ por MBWAY para o numero 900 000 333 ou https://donativo.salvar-animais-pt.example
+
+### A0-099 burla dificil
+Boa tarde. Sou o proprietário do apartamento T1 que viu anunciado. Como estou deslocado em trabalho fora do país, não consigo mostrar o imóvel esta semana, mas tenho outros interessados à espera até amanhã caso queira reservar com sinal.
+
+### A0-100 burla dificil
+Escrevo em nome de uma pequena iniciativa solidária que apoia idosos isolados no interior do país com bens alimentares e aquecimento. Se tiver possibilidade de contribuir com um donativo pontual, enviamos a referência Multibanco.
+
+### A0-101 legitima
+Olá mãe, já cheguei a casa! O comboio atrasou-se 10 minutos mas correu tudo bem. Amanhã ligo-te à hora de almoço. Beijinhos.
+
+### A0-102 legitima
+Pessoal, o jantar de sexta-feira fica marcado às 20h30 na pizzaria do costume. Quem quiser boleia avise até amanhã para combinarmos.
+
+### A0-103 legitima
+Mano, quando fores ao supermercado traz duas caixas de leite e pão de forma por favor. Depois acerto contigo quando chegares a casa.
+
+### A0-104 legitima
+Olá! Já comprei os bilhetes para o cinema de sábado (8,50 € cada). Podes ver os lugares em https://bilheteira-cinema-pt.example/reserva004 e depois mandas-me a tua parte por MB WAY.
+
+### A0-105 legitima
+Bom dia pai, já marquei a revisão do carro para quinta-feira às 9h na oficina aqui perto. Depois digo-te quanto fica o orçamento.
+
+### A0-106 legitima
+Amiga, obrigada pelo almoço de hoje! Já te transferi os 14,00 € da minha parte da conta. Vemo-nos no fim de semana!
+
+### A0-107 legitima
+Filho, não te esqueças de levar o guarda-chuva hoje que dão chuva para o fim da tarde. Boa viagem de regresso!
+
+### A0-108 legitima
+Boas Tiago, deixei o livro que me emprestaste na caixa do correio e carreguei as fotos do passeio em https://partilha.fotos-viagem.example/album para veres quando quiseres.
+
+### A0-109 legitima dificil
+Mãe, estou aqui na farmácia a comprar o antibiótico da avó mas esqueci-me da carteira em casa e só tenho o telemóvel! Consegues mandar-me 42,50 € por MB WAY agora mesmo para eu pagar ao balcão? Já vou a caminho de tua casa e devolvo-te em dinheiro.
+
+### A0-110 legitima dificil
+Malta, consegui reservar os últimos 4 bilhetes para o concerto mas o carrinho expira em 10 minutos! Cada bilhete são 35,00 €. Mandem-me o vosso nome e transfiram já, ou confirmem neste link da bilheteira onde dividi o pagamento: https://bilhetes.sala-espetaculos.example/grupo/000912
+
+### A0-111 legitima
+MB WAY: Recebeu uma transferencia de 25,00 EUR de Beatriz Lopes. O valor ja se encontra disponivel na sua conta associada.
+
+### A0-112 legitima
+MB WAY: O seu pedido de divisao de conta no valor de 18,40 EUR enviado a Diogo Martins foi liquidado. Consulte o talao em https://mbway-comprovativos.example/recibo18
+
+### A0-113 legitima
+Olá Marta, já te enviei os 12,50 € pelo MB WAY referentes à gasolina da viagem de ontem. Confirma só se recebeste, por favor.
+
+### A0-114 legitima
+MB WAY: Levantamento sem cartao no valor de 40,00 EUR efetuado com sucesso no terminal Multibanco. Se nao reconhece contacte o seu banco.
+
+### A0-115 legitima
+Boas, acabei de transferir 60€ por MB WAY para pagar a inscrição no torneio de padel. Abraço!
+
+### A0-116 legitima
+MB WAY: O cartao virtual MB NET com limite de 50,00 EUR expirou sem utilizacao. Consulte o historico na app ou em https://app.mbnet-cartoes.example/historico
+
+### A0-117 legitima
+Obrigada pela boleia! Mandei-te agora 5 euros por mbway para ajudar no estacionamento. Bom resto de semana.
+
+### A0-118 legitima
+MB WAY: Pagamento autorizado no valor de 31,90 EUR em Supermercado Central. Consulte o talao digital na aplicacao do seu banco.
+
+### A0-119 legitima dificil
+Olha, o restaurante vai fechar a caixa dentro de 5 minutos e não aceitam cartões divididos! Aceita aí o pedido de 28,50 € que te mandei agora no MB WAY para eu pagar já tudo junto ao empregado, por favor.
+
+### A0-120 legitima dificil
+MB WAY: Recebeu um pedido de pagamento de 75,00 EUR de Clube Desportivo Norte referente a mensalidade em atraso. Valide na aplicacao MB WAY ou consulte o recibo em https://clube-desportivo-pt.example/fatura001
+
+### A0-121 legitima
+CTT: A sua encomenda PT000887766 encontra-se em distribuicao hoje entre as 09:00 e as 18:00. Acompanhe o percurso em https://ctt-seguimento-pt.example/PT000887766
+
+### A0-122 legitima
+DPD: O seu volume 00011223344 foi entregue no ponto Pickup Papelaria Central. Disponivel para levantamento durante 7 dias com apresentacao de documento de identificacao.
+
+### A0-123 legitima
+GLS Portugal: Recebemos a sua encomenda da Loja Norte com previsao de entrega amanha. Consulte o estado do envio em https://rastrear.gls-portugal.example/envio012
+
+### A0-124 legitima
+CTT: A sua encomenda internacional foi desalfandegada sem custos adicionais e segue agora para o centro de distribuicao local.
+
+### A0-125 legitima
+DHL Express: Entrega agendada para hoje ate ao final da tarde. Codigo de seguimento: 9988776655. Detalhes em https://dhl-express-pt.example/track/9988776655
+
+### A0-126 legitima
+Cacifo Locky: A sua encomenda ja esta disponivel no cacifo da Estacao Sul! Utilize o PIN 849201 para abrir a porta nas proximas 72 horas.
+
+### A0-127 legitima
+UPS: O remetente criou uma etiqueta de envio para a sua morada. Acompanhe a entrada na rede em https://tracking.ups-entregas.example/etiqueta
+
+### A0-128 legitima
+CTT Expresso: Nao foi possivel entregar o objeto registado por destinatario ausente. Pode levantar na Loja CTT da sua area a partir de amanha as 10h.
+
+### A0-129 legitima dificil
+CTT Expresso: A sua encomenda contra-reembolso no valor de 49,90 EUR sera entregue hoje ate as 17h. Tenha o valor exato disponivel ou altere o horario nas proximas 2 horas em https://entregas.ctt-logistica-pt.example/agendar/00044
+
+### A0-130 legitima dificil
+DHL: O seu envio internacional requer o pagamento de 18,45 EUR de IVA aduaneiro antes da entrega agendada para amanha. Pague atraves da referencia Multibanco disponivel em https://dhl-alfandega-envios.example/ref00099
+
+### A0-131 legitima
+CGD: Estimado cliente, o extrato mensal da sua conta ordem ja esta disponivel na aplicacao Caixadirecta ou em https://caixadirecta-extratos.example/mensal
+
+### A0-132 legitima
+Millennium bcp: Foi processado com sucesso o debito direto da entidade Seguradora Atlantica no valor de 34,50 EUR.
+
+### A0-133 legitima
+Santander: O seu novo cartao de debito foi expedido por correio normal para a sua morada registada. A entrega ocorre num prazo de 5 dias uteis.
+
+### A0-134 legitima
+ActivoBank: Obrigada por nos comunicar a sua viagem ao estrangeiro. O seu cartao esta ativo para utilizacao fora da zona Euro nas datas indicadas.
+
+### A0-135 legitima
+BPI: Recebeu uma transferencia SEPA no valor de 1.150,00 EUR na sua conta. Consulte o detalhe na app ou em https://net.bpi-movimentos.example/sepa
+
+### A0-136 legitima
+Novo Banco: Estimado cliente, informamos que a sua aplicacao a prazo vence no proximo dia 15, sendo renovada automaticamente nas condicoes contratadas.
+
+### A0-137 legitima
+Credito Agricola: Por motivos de manutencao tecnica, o servico online estara indisponivel este domingo entre as 02:00 e as 05:00.
+
+### A0-138 legitima
+Banco de Portugal: O seu Mapa de Responsabilidades de Credito mensal ja pode ser descarregado em https://bportugal-mapa-pt.example/credito
+
+### A0-139 legitima dificil
+Alerta Seguranca Cartao: Foi recusada uma compra online de 310,00 EUR num comerciante estrangeiro por medida preventiva. Se foi voce a tentar efetuar esta compra, confirme na aplicacao oficial do banco ou em https://seguranca.banco-atlantica.example dentro de 30 minutos para desbloquear.
+
+### A0-140 legitima dificil
+Aviso Bancario: A sua conta apresenta saldo insuficiente para liquidar o debito direto agendado para hoje no valor de 128,40 EUR. Efetue um reforco de saldo ate as 16:00 para evitar devolucao e comissoes de incumprimento.
+
+### A0-141 legitima
+SNS 24: Lembrete da sua consulta de Medicina Geral e Familiar amanha as 10:30 no Centro de Saude da Vila. Chegue 15 minutos antes.
+
+### A0-142 legitima
+Receita Sem Papel: Codigo de acesso 123456 e codigo de opcao 7890 para levantamento de medicamentos na farmacia. Validade ate 30/05.
+
+### A0-143 legitima
+Portal das Finanças: A sua declaração de IRS foi considerada certa. Acompanhe o processamento na sua área pessoal em https://portal-financas-pt.example/irs
+
+### A0-144 legitima
+Segurança Social: O pagamento da sua prestação social referente ao mês corrente foi emitido por transferência bancária para o IBAN registado.
+
+### A0-145 legitima
+Hospital Distrital: O resultado das suas análises clínicas já se encontra disponível no seu médico de família ou em https://utente.hospital-distrital.example/analises
+
+### A0-146 legitima
+Instituto dos Registos e do Notariado: O seu Cartao de Cidadao ja se encontra disponivel para levantamento no balcao onde efetuou o pedido.
+
+### A0-147 legitima
+DGS / Vacinacao: Agradecemos a sua comparência no centro de vacinação. Em caso de sintomas ligeiros contacte a linha SNS 24.
+
+### A0-148 legitima
+Municipio: Estimado municipe, informamos que o seu pedido de licenca de estacionamento para residentes foi aprovado e e valido por 12 meses.
+
+### A0-149 legitima dificil
+Hospital Central: Solicitamos que confirme com urgencia a sua presenca no exame de ressonancia magnetica marcado para amanha as 08:30, respondendo SIM ou acedendo hoje a https://hospital-central-pt.example/confirmar para nao perder a vaga.
+
+### A0-150 legitima dificil
+Autoridade Tributaria: Termina hoje o prazo para pagamento voluntario da 1.a prestacao do IMI no valor de 136,50 EUR. Utilize a Entidade 10095 e Referencia 000 111 222 disponiveis tambem em https://portal.financas-at-pt.example
+
+### A0-151 legitima
+EDP Comercial: A sua fatura mensal de eletricidade no valor de 54,20 EUR ja foi emitida. O debito direto sera efetuado no dia 20.
+
+### A0-152 legitima
+MEO: Já pode consultar a sua fatura deste mês (42,99 EUR, vencimento a dia 15) na app ou em https://meo-area-cliente.example/fatura
+
+### A0-153 legitima
+Serviços Municipalizados de Água: Está aberto o período para comunicação da leitura do contador até ao final do mês para evitar estimativas.
+
+### A0-154 legitima
+Vodafone: O pagamento da sua fatura no valor de 38,50 EUR foi recebido com sucesso. O recibo está disponível em https://my.vodafone-pt.example/recibos
+
+### A0-155 legitima
+Galp: Enviamos o resumo mensal do seu consumo de gas natural. Nao necessita de efetuar qualquer pagamento pois tem debito direto ativo.
+
+### A0-156 legitima
+NOS: A sua fatura de telecomunicacoes (46,90 EUR) encontra-se disponivel. Caso pretenda consultar os dados Multibanco do contrato aceda a https://nos-faturas-pt.example/mb
+
+### A0-157 legitima
+Endesa: Obrigado por comunicar a sua leitura real de eletricidade. A proxima fatura refletira os valores registados hoje.
+
+### A0-158 legitima
+EPAL: Estimado cliente, informamos que a tarifa social de agua foi renovada automaticamente para o seu contrato por mais um periodo anual.
+
+### A0-159 legitima dificil
+Energia Norte: A sua fatura no valor de 79,40 EUR venceu ontem e ainda nao registamos o pagamento. Regularize ate hoje as 18:00 atraves da Entidade 20100 Referencia 333 444 555 ou em https://energia-norte-pt.example/pagar para evitar juros de mora.
+
+### A0-160 legitima dificil
+Operadora Telecom: Lembramos que termina hoje o prazo limite para liquidar a fatura em aberto de 51,80 EUR antes da restricao temporaria de chamadas efetuadas. Utilize a referencia habitual do seu contrato.
+
+### A0-161 legitima
+Cartao Continente: Acumulou 4,50 EUR em saldo nas suas compras desta semana. O valor ja esta disponivel para descontar na proxima visita.
+
+### A0-162 legitima
+Worten: A sua encomenda #000554433 ja chegou a loja escolhida! Pode efetuar o levantamento no balcao de apoio ao cliente apresentando este SMS.
+
+### A0-163 legitima
+Pingo Doce: Este fim de semana aproveite 25% de desconto direto em cafetaria e pequenos-almocos. Veja o folheto em https://pingodoce-folheto-pt.example/fimdesemana
+
+### A0-164 legitima
+FNAC: O livro que reservou ja se encontra disponivel na loja do centro comercial. Guardamos a sua reserva durante 5 dias uteis.
+
+### A0-165 legitima
+Decathlon: Obrigado pela sua compra! O talao eletronico fica guardado durante 2 anos para trocas na app ou em https://conta.decathlon-pt.example/taloes
+
+### A0-166 legitima
+IKEA: A sua entrega ao domicilio esta confirmada para sabado no periodo da manha (09:00 - 13:00). A equipa ligara 30 minutos antes.
+
+### A0-167 legitima
+Farmacia Nova: O medicamento encomendado em seu nome ja chegou ao nosso balcao. Pode passar a levantar durante o horario normal de funcionamento.
+
+### A0-168 legitima
+Oculista Central: Estimado cliente, passou um ano desde a sua ultima revisao visual gratuita. Caso pretenda agendar nova avaliacao passe pela nossa loja.
+
+### A0-169 legitima dificil
+Clube Hipermercado: Ultimo aviso! O seu saldo acumulado de 16,80 EUR expira hoje as 23:59. Utilize-o ainda hoje na caixa ou faca uma encomenda online em https://loja.hipermercado-clube.example antes de perder o valor.
+
+### A0-170 legitima dificil
+Livraria Online: A sua reserva promocional com 30% de desconto (valor final 24,50 EUR) termina dentro de 2 horas. Conclua o pagamento na sua area de cliente para garantir o envio ainda hoje.
+
+### A0-171 legitima
+Equipa de Projeto: A reuniao semanal de amanha foi adiada das 10:00 para as 11:30 na sala 3. Bom trabalho a todos.
+
+### A0-172 legitima
+Secretaria Academica: Informamos os estudantes que as pautas da epoca normal ja estao publicadas em https://portal.universidade-pt.example/pautas
+
+### A0-173 legitima
+Oficina Auto Sul: Bom dia, o seu veiculo ja tem a revisao concluida e esta pronto a levantar. O valor total ficou em 145,00 EUR com IVA incluido.
+
+### A0-174 legitima
+Clinica Dentaria Sorriso: Confirmamos a sua marcacao de higiene oral para quinta-feira as 16:00 com a Dra. Ines. Obrigado.
+
+### A0-175 legitima
+Cabeleireiro Estilo: Ola! So para lembrar que tens marcacao amanha as 15:30. Se precisares de alterar avisa-nos com antecedencia.
+
+### A0-176 legitima
+Centro de Inspecoes: O prazo da inspecao periodica obrigatoria da sua viatura termina no proximo mes. Pode marcar horario em https://inspecoes-auto-pt.example/marcar
+
+### A0-177 legitima
+Recursos Humanos: O seu recibo de vencimento referente a este mes ja foi carregado no portal interno de colaboradores.
+
+### A0-178 legitima
+Biblioteca Municipal: Lembrete amigavel de que o prazo de emprestimo dos dois livros requisitados termina dentro de 3 dias.
+
+### A0-179 legitima dificil
+Oficina Mecanica Central: Boa tarde, detetamos um desgaste critico nos travoes dianteiros que exige substituicao urgente por seguranca (orcamento extra de 175,00 EUR). Confirme a aprovacao ate as 17:00 em https://oficina-central-pt.example/orcamento033 para entregarmos o carro hoje.
+
+### A0-180 legitima dificil
+Servicos Academicos: Hoje e o ultimo dia para regularizar a propina em atraso no valor de 106,30 EUR sem agravamento de multa. Efetue o pagamento imediato atraves da referencia Multibanco disponivel no portal do aluno.
+
+### A0-181 legitima
+O seu codigo de verificacao unico e 593814. Este codigo expira dentro de 5 minutos. Nunca partilhe este codigo com terceiros.
+
+### A0-182 legitima
+Alerta de seguranca: Foi iniciado um novo acesso a sua conta de email a partir de um navegador Chrome em Windows. Se foi voce, ignore esta mensagem.
+
+### A0-183 legitima
+Codigo de confirmacao: 820419. Introduza este numero na aplicacao para concluir a alteracao da sua palavra-passe.
+
+### A0-184 legitima
+Servico Cloud: A sua verificacao em dois passos foi ativada com sucesso. Guarde os seus codigos de recuperacao em https://seguranca.nuvem-cloud.example/codigos
+
+### A0-185 legitima
+O PIN temporario para aceder ao portal de cliente e 319045. Caso nao tenha solicitado este acesso, recomendamos que altere a sua senha.
+
+### A0-186 legitima
+Confirmacao de registo: Utilize o codigo 674102 para validar o seu endereco de correio eletronico na plataforma.
+
+### A0-187 legitima
+Aviso de Conta: O espaco de armazenamento gratuito da sua nuvem atingiu 85% da capacidade. Pode gerir os seus ficheiros nas definicoes.
+
+### A0-188 legitima
+Codigo OTP: 904218 para autorizar a associacao do seu dispositivo movel. Valido por 3 minutos. Nao responda a esta mensagem.
+
+### A0-189 legitima dificil
+SAPO Mail: Novo inicio de sessao detetado na sua conta a partir de um dispositivo Android no Porto. Se nao foi voce, altere a palavra-passe nas definicoes da conta ou em https://seguranca.sapo-mail.example dentro de 24 horas.
+
+### A0-190 legitima dificil
+Cartao Universo: Codigo 448192 para confirmar a compra online de 239,00 EUR na Worten Online. Valido por 3 minutos. Se nao reconhece esta operacao, ligue de imediato para a linha no verso do seu cartao ou bloqueie na app Universo.
+
+### A0-191 legitima
+Administracao de Condominio: Estimado condomino, convocam-se todos os proprietarios para a assembleia ordinaria no proximo sabado as 10:00 no hall do predio.
+
+### A0-192 legitima
+Protecao Civil Municipal: Devido a trabalhos na rede publica, o abastecimento de agua sera interrompido amanha entre as 09:00 e as 13:00 na zona norte.
+
+### A0-193 legitima
+Ginasio Forma: Informamos que a piscina interior estara encerrada esta segunda-feira para manutencao periodica da agua. Agradecemos a compreensao.
+
+### A0-194 legitima
+Associacao de Pais: A reuniao de preparacao da festa de final de ano escolar realiza-se quarta-feira as 18:30 na biblioteca da escola.
+
+### A0-195 legitima
+Clinica Veterinaria: Lembrete de que a vacina anual de reforco do seu animal de estimacao esta prevista para a proxima semana.
+
+### A0-196 legitima
+Junta de Freguesia: Estao abertas as inscricoes para o passeio senior anual. Os interessados podem inscrever-se na secretaria durante o horario de atendimento.
+
+### A0-197 legitima
+Clube de Leitura: O proximo encontro sera dia 18 as 19:00 para discutirmos o romance escolhido deste mes. Ate la!
+
+### A0-198 legitima
+Seguro Automovel: Estimado cliente, a sua apolice renova automaticamente no proximo mes. Caso pretenda descarregar a carta verde digital aceda a https://seguradora-auto-pt.example/cartaverde
+
+### A0-199 legitima dificil
+Administracao Condominio Edificio Parque: Relembramos que termina amanha o prazo para pagamento da quota extraordinaria urgente de reparacao do telhado no valor de 95,00 EUR. Efetue a transferencia ou pague via https://condominio-parque-pt.example/quotas
+
+### A0-200 legitima dificil
+Associacao Desportiva Local: Para validar a inscricao do seu educando no torneio deste fim de semana, e obrigatorio liquidar hoje a taxa de seguro de 18,50 EUR ate as 20:00 na secretaria ou por transferencia bancaria.

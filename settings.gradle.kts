@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "The_Guard"
 include(":app")
+include(":core")

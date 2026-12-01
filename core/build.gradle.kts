@@ -30,3 +30,13 @@ tasks.register<JavaExec>("validateData") {
     // Sem isto, os acentos aparecem trocados na consola do Windows.
     jvmArgs("-Dstdout.encoding=UTF-8")
 }
+
+// ./gradlew :core:ruleReport mostra o efeito das regras. Só lê data/desenvolvimento.
+tasks.register<JavaExec>("ruleReport") {
+    group = "verification"
+    description = "Efeito de cada regra nas mensagens de desenvolvimento (nunca no teste)."
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass.set("com.theguard.core.rules.RuleReportKt")
+    args(rootProject.file("data").absolutePath)
+    jvmArgs("-Dstdout.encoding=UTF-8")
+}

@@ -6,8 +6,8 @@ burlas por mensagem e a reagir. Funciona no telemóvel, sem servidor e sem permi
 
 ## Estado
 
-Fase inicial: a app mostra um primeiro ecrã e o módulo `core` lê e valida os ficheiros de
-mensagens. A análise de mensagens ainda não está implementada.
+Em desenvolvimento: a app mostra um primeiro ecrã. O módulo `core` lê e valida os ficheiros de
+mensagens e analisa uma mensagem com o detetor por regras. A app ainda não usa o detetor.
 
 ## Requisitos
 
@@ -56,7 +56,10 @@ Com um telemóvel ligado (depuração USB ativa) ou um emulador aberto:
 | Caminho | Conteúdo |
 |---|---|
 | `app/` | Aplicação Android (ecrãs em Jetpack Compose) |
-| `core/` | Kotlin puro, sem Android: modelo, leitura e validação dos dados |
+| `core/` | Kotlin puro, sem Android: modelo, leitura e validação dos dados, análise de mensagens |
+| `core/.../text/` | Preparação do texto (minúsculas, sem acentos, palavras, limite de tamanho) |
+| `core/.../detect/` | Resultado da análise, interface comum dos detetores, casos limite |
+| `core/.../rules/` | Detetor por regras: lista de regras, pesos e limiar |
 | `data/desenvolvimento/` | Mensagens para afinar regras e treinar o modelo |
 | `data/teste/` | Mensagens para a avaliação final |
 | `gradle/libs.versions.toml` | Versões das dependências |
@@ -101,6 +104,62 @@ texto antes do primeiro cabeçalho, cabeçalho mal formado, identificador invál
 desconhecida, mensagem sem texto, e identificador ou texto repetido, mesmo entre os dois
 conjuntos (o texto é comparado sem contar maiúsculas nem espaços). Com um erro, nenhum dado
 é carregado.
+
+## Detetor por regras
+
+Cada regra tem um identificador, um motivo em linguagem simples, um peso (`WEAK` 1 ponto,
+`MEDIUM` 2, `STRONG` 3) e a forma de procurar. Os pontos das regras que disparam somam-se: a
+partir do limiar (`RuleDetector.ALERT_THRESHOLD`) a mensagem dá alerta com os motivos. Abaixo
+do limiar o resultado é "sem sinais detetados", nunca "segura". As regras estão em
+`core/src/main/kotlin/com/theguard/core/rules/RuleBook.kt` e só procuram no texto: não analisam
+sites, domínios nem endereços.
+
+| Regra | Peso | O que procura |
+|---|---|---|
+| `new-number` | forte | alguém diz que tem um número novo |
+| `mbway-receive` | forte | pede para aceitar ou confirmar algo para receber dinheiro |
+| `asks-for-code` | forte | pede que lhe enviem um código |
+| `remote-access` | forte | vírus ou programa de apoio à distância |
+| `blackmail` | forte | ameaça divulgar fotografias ou dados privados |
+| `phone-excuse` | média | telemóvel estragado, perdido, ou outro telemóvel |
+| `mentions-code` | média | fala de um código recebido ou a gerar |
+| `prize-or-refund` | média | prémio, sorteio ou reembolso |
+| `easy-money` | média | emprego, lucro ou empréstimo fácil |
+| `upfront-fee` | média | taxa, caução ou sinal antes de receber |
+| `threat` | média | bloqueio, corte, multa ou perda de acesso |
+| `asks-for-data` | média | pede dados pessoais ou do banco |
+| `by-mistake` | média | algo feito "por engano" |
+| `has-link` | fraca | existe uma ligação, com ou sem `http` (o endereço não é analisado) |
+| `urgency` | fraca | pressa para agir |
+| `money` | fraca | valores em euros ou formas de pagar |
+
+Casos limite tratados antes das regras: mensagem vazia ou só com emoji ou símbolos (não é
+analisada), muito longa (só os primeiros 5000 caracteres, com aviso) e em inglês (aviso: a
+deteção só foi feita para português). Caracteres invisíveis, espaços especiais e letras
+decoradas são limpos antes de procurar.
+
+Ver, nas mensagens de desenvolvimento (nunca lê o conjunto de teste), onde dispara cada regra,
+o que acontece sem ela, o efeito de outros limiares e as mensagens falhadas:
+
+```powershell
+.\gradlew.bat :core:ruleReport
+```
+
+Os números de desenvolvimento são otimistas, porque as regras foram afinadas com essas
+mensagens. A avaliação usa o conjunto de teste.
+
+### Casos documentados
+
+Correm com `.\gradlew.bat test`.
+
+| Caso | Resultado | Teste |
+|---|---|---|
+| Normal: burla típica | alerta com os motivos | `RuleScenariosTest` |
+| Falha: burla calma sem sinais conhecidos | escapa, "sem sinais detetados" | `RuleScenariosTest` |
+| Limite: só um sinal fraco | sem alerta, sinal registado | `RuleScenariosTest` |
+| Limite: aviso verdadeiro, urgente, com ligação e pagamento | falso alarme | `RuleScenariosTest` |
+| Limite: avisos sobre códigos e palavras de ameaça em contexto comum | sem alerta | `RuleScenariosTest` |
+| Limite: vazia, só emoji, muito longa, inglês | não analisada, ou analisada com aviso | `MessageAnalyzerTest` |
 
 ## Licença
 

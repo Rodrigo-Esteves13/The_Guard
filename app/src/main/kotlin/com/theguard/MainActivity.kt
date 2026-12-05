@@ -7,45 +7,56 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import com.theguard.guide.PreferencesProgressStore
+import com.theguard.guide.ScamGuide
+import com.theguard.navigation.NavigationViewModel
 import com.theguard.share.SharedInput
+import com.theguard.share.isNewShare
 import com.theguard.share.readSharedInput
 import com.theguard.speech.AndroidSpeechEngine
 import com.theguard.speech.Speaker
-import com.theguard.ui.analysis.AnalysisScreen
+import com.theguard.ui.GuardApp
 import com.theguard.ui.analysis.AnalysisViewModel
-import com.theguard.ui.family.CallFamilyButton
 import com.theguard.ui.theme.GuardTheme
 
-/** Ponto de entrada da app. Entrega o que foi partilhado ao ViewModel e mostra o ecrã. */
+private const val KEY_SCREEN = "screen"
+
+/** Ponto de entrada da app. Entrega o que foi partilhado e mostra os ecrãs. */
 class MainActivity : ComponentActivity() {
     private val viewModel: AnalysisViewModel by viewModels()
+    private val navigation: NavigationViewModel by viewModels()
     private lateinit var speaker: Speaker
+    private lateinit var scamGuide: ScamGuide
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         hideFromRecents()
         speaker = Speaker(AndroidSpeechEngine(this))
-        // Só uma partilha nova conta. Quando a atividade é recriada (rotação, processo morto
-        // ou regresso pelos recentes), o Android volta a entregar a partilha antiga.
-        if (savedInstanceState == null && !openedFromRecents(intent)) {
+        scamGuide = ScamGuide(PreferencesProgressStore(this))
+        if (savedInstanceState != null) {
+            navigation.restore(savedInstanceState.getString(KEY_SCREEN))
+        }
+        if (isNewShare(recreated = savedInstanceState != null, intentFlags = intent.flags)) {
             handleShare(intent)
         }
         setContent {
             GuardTheme {
-                AnalysisScreen(
-                    state = viewModel.state,
-                    onMessageChange = viewModel::onMessageChange,
-                    onAnalyze = viewModel::analyze,
-                    onPaste = viewModel::paste,
-                    onClear = viewModel::clear,
-                    speech = speaker.state,
-                    onListen = speaker::speak,
-                    onStopListening = speaker::stop,
-                    familyCall = { CallFamilyButton() },
-                )
+                GuardApp(navigation, viewModel, scamGuide, speaker)
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // Uma partilha abre outra janela da app, que pode ter avançado o guia.
+        scamGuide.reload()
+    }
+
+    /** O ecrã aberto volta depois de o Android fechar a app. A mensagem não é guardada. */
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(KEY_SCREEN, navigation.screen.name)
     }
 
     /** Fora do ecrã a app cala-se. */
@@ -74,11 +85,10 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun openedFromRecents(intent: Intent): Boolean =
-        intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
-
     private fun handleShare(intent: Intent) {
-        viewModel.onShared(sharedInputFrom(intent))
+        val input = sharedInputFrom(intent)
+        viewModel.onShared(input)
+        navigation.onShared(input)
     }
 
     private fun sharedInputFrom(intent: Intent): SharedInput {

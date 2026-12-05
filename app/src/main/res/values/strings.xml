@@ -46,4 +46,52 @@
     <string name="call_family_hint">Escolha um número que já tinha guardado, nunca o da mensagem. A chamada só começa quando carregar no botão de chamada.</string>
     <string name="call_problem_no_number">Esse contacto não tem número de telefone. Carregue outra vez e escolha outro.</string>
     <string name="call_problem_no_phone">Não foi possível abrir o telefone neste aparelho. Ligue a partir de outro telefone para um número que já conhece.</string>
+
+    <!-- Comuns aos ecrãs -->
+    <string name="back_home">Voltar ao início</string>
+    <string name="numbered_item">%1$d. %2$s</string>
+
+    <!-- Início -->
+    <string name="home_intro">Escolha o que precisa.</string>
+    <string name="home_analysis_hint">Verificar uma mensagem que recebi</string>
+    <string name="home_family_check_hint">Alguém da família pede dinheiro ou diz que mudou de número</string>
+    <string name="home_guide_hint">O que fazer agora, passo a passo</string>
+    <string name="home_guide_resume">Parou no passo %1$d de %2$d.</string>
+
+    <!-- Guia "É mesmo da família?" -->
+    <string name="family_check_title">É mesmo da família?</string>
+    <string name="family_check_intro">Para quando alguém diz ser da família e pede dinheiro, um código, ou diz que mudou de número.</string>
+    <string name="family_check_wait">Não envie dinheiro nem códigos já, mesmo que digam que é urgente ou segredo.</string>
+    <string name="family_check_known_number">Ligue para o número dessa pessoa que já tinha guardado. Não use o número novo nem o que vem na mensagem.</string>
+    <string name="family_check_ask">Se atender, pergunte se foi mesmo essa pessoa que fez o pedido.</string>
+    <string name="family_check_no_answer">Se não atender, não pague. Tente mais tarde ou ligue a outro familiar que possa confirmar.</string>
+    <string name="family_check_voice">Não confie só na voz nem na fotografia: podem ser copiadas.</string>
+    <string name="family_check_already_sent">Já enviei dinheiro ou códigos</string>
+
+    <!-- Guia "Já caí numa burla" -->
+    <string name="guide_title">Já caí numa burla</string>
+    <string name="guide_intro">Um passo de cada vez. Pode fechar a app: ela volta ao mesmo passo.</string>
+    <string name="guide_progress">Passo %1$d de %2$d</string>
+    <string name="guide_next">Passo seguinte</string>
+    <string name="guide_previous">Passo anterior</string>
+    <string name="guide_finish">Terminar</string>
+    <string name="guide_restart">Recomeçar do início</string>
+    <string name="guide_resumed">Está a continuar onde parou. Se é uma burla nova, recomece do início.</string>
+
+    <string name="guide_stop_title">Pare já</string>
+    <string name="guide_stop_body">Não pague mais nada e não responda. Se está numa chamada, desligue. Se instalou uma aplicação que lhe pediram, ou deu acesso ao telemóvel, desligue o Wi-Fi e os dados móveis: as chamadas continuam a funcionar. Só volte a ligar depois de alguém de confiança ver o telemóvel. Não apague as mensagens, porque são a sua prova.</string>
+    <string name="guide_bank_title">Ligue ao seu banco</string>
+    <string name="guide_bank_body">Use o número que está no verso do cartão ou nos papéis do banco, nunca o da mensagem. Diga que foi vítima de burla. Peça para travar o pagamento, bloquear o cartão e mudar o acesso à conta. Quanto mais depressa, melhor. Se não deu dinheiro nem dados do banco, passe ao passo seguinte.</string>
+    <string name="guide_help_title">Peça ajuda a alguém de confiança</string>
+    <string name="guide_help_body">Não tenha vergonha: estas burlas são feitas para enganar qualquer pessoa. Um familiar pode ajudar nos passos seguintes.</string>
+    <string name="guide_device_title">Se instalou uma aplicação</string>
+    <string name="guide_device_body">Se instalou uma aplicação que lhe pediram, ou deu acesso ao telemóvel ou ao computador, não escreva palavras-passe nesse aparelho. Leve-o a uma loja ou a um técnico que já conheça. Não aceite ajuda de quem lhe ligar a oferecer-se. Se não instalou nada, passe ao passo seguinte.</string>
+    <string name="guide_passwords_title">Mude as palavras-passe</string>
+    <string name="guide_passwords_body">Faça isto se escreveu uma palavra-passe ou deu um código. Comece pelo banco e pelo email, depois as redes sociais. Se o código era do WhatsApp, peça ajuda para recuperar a conta e avise os seus contactos.</string>
+    <string name="guide_evidence_title">Guarde as provas</string>
+    <string name="guide_evidence_body">Não apague nada. Fotografe o ecrã com as mensagens e as chamadas recebidas. Junte os comprovativos de pagamento. Escreva num papel a data, o valor, o número que fez o contacto e para onde foi o dinheiro.</string>
+    <string name="guide_report_title">Faça queixa</string>
+    <string name="guide_report_body">Vá à PSP, à GNR ou à Polícia Judiciária e leve as provas. Também pode fazer queixa no Ministério Público ou pela Queixa Eletrónica, na internet. Faça-o assim que puder.</string>
+    <string name="guide_second_scam_title">Cuidado com uma segunda burla</string>
+    <string name="guide_second_scam_body">Alguém pode voltar a ligar ou a escrever a prometer devolver o dinheiro, dizendo que é do banco ou da polícia. Não pague nada nem dê códigos. Desligue e ligue para um número que já conhece.</string>
 </resources>

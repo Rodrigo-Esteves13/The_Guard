@@ -6,20 +6,13 @@ import android.text.Html
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -34,21 +27,20 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.theguard.R
 import com.theguard.core.detect.Analysis
 import com.theguard.core.detect.Signal
 import com.theguard.speech.SpeechState
 import com.theguard.ui.common.BigTonalButton
 import com.theguard.ui.common.ButtonMinHeight
+import com.theguard.ui.common.GuardScreen
+import com.theguard.ui.common.ItemSpacing
+import com.theguard.ui.common.ScreenHeader
 import com.theguard.ui.theme.GuardTheme
 
-private val ScreenPadding = 24.dp
-private val ItemSpacing = 16.dp
 private const val MESSAGE_MIN_LINES = 4
 private const val MESSAGE_MAX_LINES = 10
 
@@ -69,6 +61,7 @@ fun AnalysisScreen(
     onPaste: (String?) -> Unit,
     onClear: () -> Unit,
     modifier: Modifier = Modifier,
+    onBack: (() -> Unit)? = null,
     speech: SpeechState = SpeechState.IDLE,
     onListen: (String) -> Unit = {},
     onStopListening: () -> Unit = {},
@@ -98,49 +91,37 @@ fun AnalysisScreen(
         showRequests++
     }
 
-    Scaffold(modifier = modifier.fillMaxSize()) { systemBarsPadding ->
+    GuardScreen(modifier = modifier, onBack = onBack) {
+        ScreenHeader(title = R.string.analysis_title, intro = R.string.analysis_intro)
+        MessageField(message = state.message, onMessageChange = onMessageChange)
+        ActionButtons(
+            showClear = state.message.isNotEmpty() || state.result != null,
+            onPaste = { runAndShowResult { onPaste(readClipboardText(context)) } },
+            onAnalyze = { runAndShowResult(onAnalyze) },
+            onClear = onClear,
+        )
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(systemBarsPadding)
-                // Evita que o espaço da barra de baixo conte outra vez no espaço do teclado.
-                .consumeWindowInsets(systemBarsPadding)
-                .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(ScreenPadding),
+                .fillMaxWidth()
+                .bringIntoViewRequester(feedbackRequester),
             verticalArrangement = Arrangement.spacedBy(ItemSpacing),
         ) {
-            ScreenHeader()
-            MessageField(message = state.message, onMessageChange = onMessageChange)
-            ActionButtons(
-                showClear = state.message.isNotEmpty() || state.result != null,
-                onPaste = { runAndShowResult { onPaste(readClipboardText(context)) } },
-                onAnalyze = { runAndShowResult(onAnalyze) },
-                onClear = onClear,
-            )
-            Column(
+            // Antes do cartão, para quem tem dificuldade em ler ver logo o botão.
+            state.result?.let { result ->
+                ListenControls(result, speech, onListen, onStopListening)
+            }
+            // Existe sempre, para o TalkBack anunciar o que aparece lá dentro.
+            AnalysisFeedback(
+                problem = state.problem,
+                result = state.result,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .bringIntoViewRequester(feedbackRequester),
-                verticalArrangement = Arrangement.spacedBy(ItemSpacing),
-            ) {
-                // Antes do cartão, para quem tem dificuldade em ler ver logo o botão.
-                state.result?.let { result ->
-                    ListenControls(result, speech, onListen, onStopListening)
-                }
-                // Existe sempre, para o TalkBack anunciar o que aparece lá dentro.
-                AnalysisFeedback(
-                    problem = state.problem,
-                    result = state.result,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .semantics(mergeDescendants = true) {
-                            liveRegion = LiveRegionMode.Polite
-                        },
-                )
-            }
-            familyCall()
+                    .semantics(mergeDescendants = true) {
+                        liveRegion = LiveRegionMode.Polite
+                    },
+            )
         }
+        familyCall()
     }
 }
 
@@ -187,21 +168,6 @@ private fun Hint(@StringRes text: Int, modifier: Modifier = Modifier) {
         style = MaterialTheme.typography.bodyLarge,
         modifier = modifier,
     )
-}
-
-@Composable
-private fun ScreenHeader() {
-    Column(verticalArrangement = Arrangement.spacedBy(ItemSpacing)) {
-        Text(
-            text = stringResource(R.string.analysis_title),
-            style = MaterialTheme.typography.headlineLarge,
-            modifier = Modifier.semantics { heading() },
-        )
-        Text(
-            text = stringResource(R.string.analysis_intro),
-            style = MaterialTheme.typography.titleLarge,
-        )
-    }
 }
 
 @Composable

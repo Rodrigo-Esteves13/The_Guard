@@ -17,6 +17,15 @@ sealed interface SharedInput {
 }
 
 /**
+ * Só uma partilha nova conta. Quando a atividade é recriada (rotação, processo morto) ou
+ * aberta pelos ecrãs recentes, o Android volta a entregar a partilha antiga.
+ *
+ * @param recreated a atividade está a ser reposta, em vez de criada de novo.
+ */
+fun isNewShare(recreated: Boolean, intentFlags: Int): Boolean =
+    !recreated && intentFlags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0
+
+/**
  * Decide o que fazer com os dados do intent. Os dados vêm de outra app, por isso confirma-se
  * a ação, o tipo e o conteúdo. Recebe valores soltos, e não o intent, para se testar sem
  * telemóvel.

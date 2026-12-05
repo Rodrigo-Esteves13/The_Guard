@@ -6,26 +6,38 @@ burlas por mensagem e a reagir. Funciona no telemóvel, sem servidor e sem permi
 
 ## Estado
 
-Em desenvolvimento: a app tem o ecrã "Isto é burla?", que analisa uma mensagem com o detetor
-por regras do módulo `core`, mostra os sinais encontrados, lê o resultado em voz alta e ajuda a
-ligar a um familiar. O `core` tem também a segunda abordagem, Naive Bayes; a escolha final
-depende da avaliação no conjunto de teste. Faltam os guias de ajuda.
+Em desenvolvimento: a app tem os três percursos. "Isto é burla?" analisa uma mensagem com o
+detetor por regras do módulo `core`, mostra os sinais encontrados, lê o resultado em voz alta e
+ajuda a ligar a um familiar. "É mesmo da família?" e "Já caí numa burla" são guias. O `core`
+tem também a segunda abordagem, Naive Bayes; a escolha final depende da avaliação no conjunto
+de teste.
 
 ## Usar
 
-- **Colar:** copiar o texto da mensagem, abrir a app e carregar em "Colar mensagem".
-- **Escrever:** escrever no campo e carregar em "Analisar".
+O início tem três botões. Em cada percurso, "Voltar ao início" ou o voltar do telemóvel
+regressam a ele.
+
+- **Colar:** copiar o texto da mensagem, abrir a app, carregar em "Isto é burla?" e depois em
+  "Colar mensagem".
+- **Escrever:** em "Isto é burla?", escrever no campo e carregar em "Analisar".
 - **Partilhar:** noutra app, selecionar o texto, escolher "Partilhar" e depois "O Segurança".
+  Abre logo a análise.
 - **Ouvir:** com um resultado no ecrã, carregar em "Ouvir em voz alta". Lê o resultado, nunca a
   mensagem recebida. Usa a voz em português do telemóvel; sem ela, a app avisa e o texto
   continua no ecrã.
 - **Ligar a um familiar:** escolher um número na lista de contactos do telemóvel; abre o
   marcador com esse número e a pessoa é que faz a chamada.
+- **É mesmo da família?:** o que fazer antes de enviar dinheiro ou códigos a alguém que diz
+  ser da família.
+- **Já caí numa burla:** oito passos, um de cada vez. A app lembra o passo, mesmo depois de
+  fechada.
 
 A app não pede permissões nem usa a internet. O texto fica só em memória: não é gravado nem
 registado, e no Android 13 ou superior não aparece na miniatura dos ecrãs recentes. Os
-contactos não são guardados: o Android só entrega o número que a pessoa escolher. A voz é um
-serviço do telemóvel, que pode precisar de internet se não tiver a voz portuguesa instalada.
+contactos não são guardados: o Android só entrega o número que a pessoa escolher. A única
+coisa guardada é o passo do guia "Já caí numa burla", que fica no telemóvel e se apaga ao
+terminar ou recomeçar. A voz é um serviço do telemóvel, que pode precisar de internet se não
+tiver a voz portuguesa instalada.
 
 ## Requisitos
 
@@ -78,7 +90,10 @@ Com um telemóvel ligado (depuração USB ativa) ou um emulador aberto:
 | `app/.../ui/analysis/` | Ecrã "Isto é burla?": estado, `ViewModel` e apresentação |
 | `app/.../speech/` | Leitura em voz alta: decisão (`Speaker`) e voz do Android |
 | `app/.../family/` | Ligar a um familiar: contactos, marcador e problemas possíveis |
-| `app/.../ui/family/`, `app/.../ui/common/` | Botão de ligar e botão grande reutilizável |
+| `app/.../guide/` | Guia "Já caí numa burla": passos e passo guardado |
+| `app/.../navigation/` | Que ecrã está aberto |
+| `app/.../ui/home/`, `app/.../ui/guide/` | Ecrã de início e ecrã do guia |
+| `app/.../ui/family/`, `app/.../ui/common/` | Botão de ligar, "É mesmo da família?" e peças comuns |
 | `core/` | Kotlin puro, sem Android: modelo, leitura e validação dos dados, análise de mensagens |
 | `core/.../text/` | Preparação do texto (minúsculas, sem acentos, palavras, limite de tamanho) |
 | `core/.../detect/` | Resultado da análise, interface comum dos detetores, casos limite |
@@ -189,7 +204,8 @@ Correm com `.\gradlew.bat test`.
 ### Casos da aplicação
 
 Com `.\gradlew.bat test` (`SharedInputTest`, `AnalysisViewModelTest`, `SpeakerTest`,
-`FamilyCallTest` e `ResultTextTest`) e à mão, num telemóvel ou emulador com a app instalada:
+`FamilyCallTest`, `ResultTextTest`, `ScamGuideTest` e `NavigationViewModelTest`) e à mão, num
+telemóvel ou emulador com a app instalada. Os casos de análise começam em "Isto é burla?":
 
 | Caso | Passos | Resultado esperado |
 |---|---|---|
@@ -208,9 +224,16 @@ Com `.\gradlew.bat test` (`SharedInputTest`, `AnalysisViewModelTest`, `SpeakerTe
 | Ligar | Carregar em "Ligar a um familiar" e escolher um contacto | Abre o marcador com o número |
 | Contacto sem número | Escolher um contacto sem número | Explica e deixa escolher outro |
 | Sem app de contactos | Telemóvel sem lista de contactos | Abre o marcador vazio |
+| App fechada a meio do guia | No guia, avançar até ao passo 3, fechar a app nos recentes e abrir outra vez | O início diz "Parou no passo 3 de 8"; o guia abre no passo 3 e oferece recomeçar |
+| Terminar o guia | Carregar em "Terminar" no passo 8 | Volta ao início; o guia recomeça no passo 1 |
+| Voltar à análise | Analisar uma mensagem, voltar ao início e abrir "Isto é burla?" | Ecrã limpo |
+| Partilha a meio de um guia | Com um guia aberto, partilhar uma mensagem | Abre a análise; o guia mantém o passo |
+| Sair a ouvir | Com a voz a ler, carregar em "Voltar ao início" | A leitura para |
+| Sem internet | Em modo de avião, abrir os três percursos | Funcionam; só a voz depende do telemóvel |
 
 Os testes automáticos cobrem as decisões. As peças que falam com o Android
-(`AndroidSpeechEngine`, `PhoneIntents.kt` e o botão de ligar) só se verificam à mão.
+(`AndroidSpeechEngine`, `PhoneIntents.kt`, `PreferencesProgressStore`, o botão de ligar e os
+ecrãs) só se verificam à mão.
 
 ## Detetor Naive Bayes
 

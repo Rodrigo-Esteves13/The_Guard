@@ -74,6 +74,7 @@ Com um telemóvel ligado (depuração USB ativa) ou um emulador aberto:
 | `core/.../detect/` | Resultado da análise, interface comum dos detetores, casos limite |
 | `core/.../rules/` | Detetor por regras: lista de regras, pesos e limiar |
 | `core/.../bayes/` | Detetor Naive Bayes: contagem de palavras e pontuação |
+| `core/.../eval/` | Comparação das duas abordagens e medidas |
 | `data/desenvolvimento/` | Mensagens para afinar regras e treinar o modelo |
 | `data/teste/` | Mensagens para a avaliação final |
 | `gradle/libs.versions.toml` | Versões das dependências |
@@ -206,6 +207,24 @@ legítimas. Cada palavra vale `ln P(palavra | burla) - ln P(palavra | legítima)
 
 Testes em `core/src/test/kotlin/com/theguard/core/bayes/`, com um treino pequeno cujas contas
 se fazem à mão.
+
+## Comparação das duas abordagens
+
+```powershell
+.\gradlew.bat :core:compare
+```
+
+Lê só o desenvolvimento. Mostra burlas detetadas, falsos alarmes, precisão, F1, matriz de
+confusão, casos difíceis, tempo e as mensagens em que as duas discordam (só identificadores).
+As regras são avaliadas diretamente; o Naive Bayes por validação cruzada em 10 grupos.
+
+| Desenvolvimento | Regras | Naive Bayes |
+|---|---|---|
+| Burlas detetadas | 90 de 100 | 81 de 100 |
+| Falsos alarmes | 9 de 100 | 25 de 100 |
+
+Os dois números não são comparáveis entre si: as regras foram afinadas com estas mensagens.
+A escolha faz-se com o conjunto de teste, numa única execução.
 
 ## Licença
 

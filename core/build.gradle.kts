@@ -31,6 +31,16 @@ tasks.register<JavaExec>("validateData") {
     jvmArgs("-Dstdout.encoding=UTF-8")
 }
 
+// ./gradlew :core:compare compara regras e Naive Bayes. Só lê data/desenvolvimento.
+tasks.register<JavaExec>("compare") {
+    group = "verification"
+    description = "Compara as duas abordagens no desenvolvimento (nunca no teste)."
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass.set("com.theguard.core.eval.CompareApproachesKt")
+    args(rootProject.file("data").absolutePath)
+    jvmArgs("-Dstdout.encoding=UTF-8")
+}
+
 // ./gradlew :core:ruleReport mostra o efeito das regras. Só lê data/desenvolvimento.
 tasks.register<JavaExec>("ruleReport") {
     group = "verification"

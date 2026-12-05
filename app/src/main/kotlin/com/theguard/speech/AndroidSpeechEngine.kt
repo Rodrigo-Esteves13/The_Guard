@@ -1,0 +1,85 @@
+package com.theguard.speech
+
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
+
+private val Portuguese: Locale = Locale.forLanguageTag("pt-PT")
+private const val PREPARE_TIMEOUT_MILLIS = 8_000L
+
+/** [SpeechEngine] feito com a voz do próprio telemóvel. Responde sempre na linha principal. */
+class AndroidSpeechEngine(context: Context) : SpeechEngine {
+    private val appContext = context.applicationContext
+    private val mainThread = Handler(Looper.getMainLooper())
+
+    // O Android avisa noutra linha de execução, por isso o mapa tem de a aguentar.
+    private val waitingForEnd = ConcurrentHashMap<String, (Boolean) -> Unit>()
+    private var textToSpeech: TextToSpeech? = null
+    private var readings = 0
+
+    private val listener = object : UtteranceProgressListener() {
+        override fun onStart(utteranceId: String) = Unit
+
+        override fun onDone(utteranceId: String) = finish(utteranceId, true)
+
+        override fun onStop(utteranceId: String, interrupted: Boolean) = finish(utteranceId, true)
+
+        @Deprecated("O Android ainda obriga a implementar")
+        override fun onError(utteranceId: String) = finish(utteranceId, false)
+
+        override fun onError(utteranceId: String, errorCode: Int) = finish(utteranceId, false)
+    }
+
+    override fun prepare(onReady: (Boolean) -> Unit) {
+        var answered = false
+        fun answer(ready: () -> Boolean) {
+            if (answered) return
+            answered = true
+            onReady(ready())
+        }
+        textToSpeech = TextToSpeech(appContext) { status ->
+            // Sem voz instalada o Android responde antes de o construtor acabar: adiar a
+            // resposta garante que o textToSpeech já está guardado.
+            mainThread.post { answer { status == TextToSpeech.SUCCESS && usePortuguese() } }
+        }
+        // Há motores de voz que nunca respondem (desativados ou a atualizar): sem este prazo
+        // o ecrã ficava para sempre a dizer que está a ler.
+        mainThread.postDelayed({ answer { false } }, PREPARE_TIMEOUT_MILLIS)
+    }
+
+    override fun speak(text: String, onFinished: (Boolean) -> Unit): Boolean {
+        val voice = textToSpeech ?: return false
+        val id = "reading-${++readings}"
+        waitingForEnd[id] = onFinished
+        val started = voice.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) == TextToSpeech.SUCCESS
+        if (!started) waitingForEnd.remove(id)
+        return started
+    }
+
+    override fun stop() {
+        textToSpeech?.stop()
+    }
+
+    override fun shutdown() {
+        waitingForEnd.clear()
+        textToSpeech?.shutdown()
+        textToSpeech = null
+    }
+
+    private fun usePortuguese(): Boolean {
+        val voice = textToSpeech ?: return false
+        // Valores negativos: falta a voz ou o português não é suportado.
+        if (voice.setLanguage(Portuguese) < TextToSpeech.LANG_AVAILABLE) return false
+        voice.setOnUtteranceProgressListener(listener)
+        return true
+    }
+
+    private fun finish(id: String, finishedWell: Boolean) {
+        val onFinished = waitingForEnd.remove(id) ?: return
+        mainThread.post { onFinished(finishedWell) }
+    }
+}

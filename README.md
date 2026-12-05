@@ -7,18 +7,25 @@ burlas por mensagem e a reagir. Funciona no telemóvel, sem servidor e sem permi
 ## Estado
 
 Em desenvolvimento: a app tem o ecrã "Isto é burla?", que analisa uma mensagem com o detetor
-por regras do módulo `core` e mostra os sinais encontrados. O `core` tem também a segunda
-abordagem, Naive Bayes, ainda por comparar. Faltam a voz, o contacto de um familiar e os guias
-de ajuda.
+por regras do módulo `core`, mostra os sinais encontrados, lê o resultado em voz alta e ajuda a
+ligar a um familiar. O `core` tem também a segunda abordagem, Naive Bayes; a escolha final
+depende da avaliação no conjunto de teste. Faltam os guias de ajuda.
 
 ## Usar
 
 - **Colar:** copiar o texto da mensagem, abrir a app e carregar em "Colar mensagem".
 - **Escrever:** escrever no campo e carregar em "Analisar".
 - **Partilhar:** noutra app, selecionar o texto, escolher "Partilhar" e depois "O Segurança".
+- **Ouvir:** com um resultado no ecrã, carregar em "Ouvir em voz alta". Lê o resultado, nunca a
+  mensagem recebida. Usa a voz em português do telemóvel; sem ela, a app avisa e o texto
+  continua no ecrã.
+- **Ligar a um familiar:** escolher um número na lista de contactos do telemóvel; abre o
+  marcador com esse número e a pessoa é que faz a chamada.
 
 A app não pede permissões nem usa a internet. O texto fica só em memória: não é gravado nem
-registado, e no Android 13 ou superior não aparece na miniatura dos ecrãs recentes.
+registado, e no Android 13 ou superior não aparece na miniatura dos ecrãs recentes. Os
+contactos não são guardados: o Android só entrega o número que a pessoa escolher. A voz é um
+serviço do telemóvel, que pode precisar de internet se não tiver a voz portuguesa instalada.
 
 ## Requisitos
 
@@ -69,6 +76,9 @@ Com um telemóvel ligado (depuração USB ativa) ou um emulador aberto:
 | `app/` | Aplicação Android (ecrãs em Jetpack Compose) |
 | `app/.../share/` | Validação do texto que chega por "Partilhar" |
 | `app/.../ui/analysis/` | Ecrã "Isto é burla?": estado, `ViewModel` e apresentação |
+| `app/.../speech/` | Leitura em voz alta: decisão (`Speaker`) e voz do Android |
+| `app/.../family/` | Ligar a um familiar: contactos, marcador e problemas possíveis |
+| `app/.../ui/family/`, `app/.../ui/common/` | Botão de ligar e botão grande reutilizável |
 | `core/` | Kotlin puro, sem Android: modelo, leitura e validação dos dados, análise de mensagens |
 | `core/.../text/` | Preparação do texto (minúsculas, sem acentos, palavras, limite de tamanho) |
 | `core/.../detect/` | Resultado da análise, interface comum dos detetores, casos limite |
@@ -178,8 +188,8 @@ Correm com `.\gradlew.bat test`.
 
 ### Casos da aplicação
 
-Com `.\gradlew.bat test` (`SharedInputTest` e `AnalysisViewModelTest`) e à mão, num telemóvel
-ou emulador com a app instalada:
+Com `.\gradlew.bat test` (`SharedInputTest`, `AnalysisViewModelTest`, `SpeakerTest`,
+`FamilyCallTest` e `ResultTextTest`) e à mão, num telemóvel ou emulador com a app instalada:
 
 | Caso | Passos | Resultado esperado |
 |---|---|---|
@@ -192,6 +202,15 @@ ou emulador com a app instalada:
 | Partilha repetida | Partilhar duas mensagens seguidas | Mostra sempre a última |
 | Rotação | Rodar o ecrã com um resultado visível | O resultado mantém-se |
 | App fechada pelo sistema | Voltar à app depois de o sistema a fechar | Ecrã vazio, sem a mensagem antiga |
+| Ouvir | Com um resultado, carregar em "Ouvir em voz alta" | Lê o resultado; "Parar de ouvir" cala |
+| Voz indisponível | Desativar o serviço de voz nas definições e carregar em "Ouvir em voz alta" | Avisa que não conseguiu ler; o texto fica no ecrã |
+| Resultado novo a meio | Com a voz a ler, limpar ou analisar outra mensagem | A leitura para |
+| Ligar | Carregar em "Ligar a um familiar" e escolher um contacto | Abre o marcador com o número |
+| Contacto sem número | Escolher um contacto sem número | Explica e deixa escolher outro |
+| Sem app de contactos | Telemóvel sem lista de contactos | Abre o marcador vazio |
+
+Os testes automáticos cobrem as decisões. As peças que falam com o Android
+(`AndroidSpeechEngine`, `PhoneIntents.kt` e o botão de ligar) só se verificam à mão.
 
 ## Detetor Naive Bayes
 

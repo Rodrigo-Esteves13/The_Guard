@@ -88,25 +88,9 @@ private fun NoAlertCard(result: Analysis.NoAlert) {
 
 @Composable
 private fun UnreadableCard(reason: UnreadableReason) {
-    val title: Int
-    val help: Int
-    when (reason) {
-        UnreadableReason.EMPTY -> {
-            title = R.string.unreadable_empty_title
-            help = R.string.unreadable_empty_help
-        }
-        UnreadableReason.NO_WORDS -> {
-            title = R.string.unreadable_no_words_title
-            help = R.string.unreadable_no_words_help
-        }
-        UnreadableReason.TOO_LONG -> {
-            title = R.string.unreadable_too_long_title
-            help = R.string.unreadable_too_long_help
-        }
-    }
     NeutralCard {
-        CardTitle(title)
-        BodyText(help)
+        CardTitle(unreadableTitle(reason))
+        BodyText(unreadableHelp(reason))
     }
 }
 
@@ -170,11 +154,5 @@ private fun SignalList(signals: List<Signal>) {
 /** Avisos sobre a forma como a mensagem foi lida. */
 @Composable
 private fun NoteList(notes: Set<InputNote>) {
-    notes.forEach { note ->
-        val text = when (note) {
-            InputNote.TRUNCATED -> R.string.note_truncated
-            InputNote.MAYBE_NOT_PORTUGUESE -> R.string.note_maybe_not_portuguese
-        }
-        BodyText(text)
-    }
+    notes.forEach { note -> BodyText(noteText(note)) }
 }

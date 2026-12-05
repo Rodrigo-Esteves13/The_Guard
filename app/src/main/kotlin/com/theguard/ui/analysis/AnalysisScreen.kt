@@ -3,6 +3,7 @@ package com.theguard.ui.analysis
 import android.content.ClipboardManager
 import android.content.Context
 import android.text.Html
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -16,7 +17,6 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -42,17 +42,24 @@ import androidx.compose.ui.unit.dp
 import com.theguard.R
 import com.theguard.core.detect.Analysis
 import com.theguard.core.detect.Signal
+import com.theguard.speech.SpeechState
+import com.theguard.ui.common.BigTonalButton
+import com.theguard.ui.common.ButtonMinHeight
 import com.theguard.ui.theme.GuardTheme
 
 private val ScreenPadding = 24.dp
 private val ItemSpacing = 16.dp
-private val ButtonMinHeight = 56.dp
 private const val MESSAGE_MIN_LINES = 4
 private const val MESSAGE_MAX_LINES = 10
 
 /**
  * Ecrã "Isto é burla?". Só mostra o [state] e avisa quem o chama do que a pessoa fez.
  * A análise é feita fora daqui.
+ *
+ * @param speech estado da leitura em voz alta.
+ * @param onListen pede para ler o texto dado (o do resultado, nunca a mensagem).
+ * @param familyCall o botão de ligar a um familiar; vem de fora para as pré-visualizações
+ * não precisarem de uma atividade.
  */
 @Composable
 fun AnalysisScreen(
@@ -62,6 +69,10 @@ fun AnalysisScreen(
     onPaste: (String?) -> Unit,
     onClear: () -> Unit,
     modifier: Modifier = Modifier,
+    speech: SpeechState = SpeechState.IDLE,
+    onListen: (String) -> Unit = {},
+    onStopListening: () -> Unit = {},
+    familyCall: @Composable () -> Unit = {},
 ) {
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
@@ -76,6 +87,9 @@ fun AnalysisScreen(
             feedbackRequester.bringIntoView()
         }
     }
+
+    // Um resultado novo (ou nenhum) cala a leitura do anterior.
+    LaunchedEffect(state.result) { onStopListening() }
 
     // Fecha o teclado, faz a ação e pede para mostrar o resultado.
     fun runAndShowResult(action: () -> Unit) {
@@ -104,17 +118,75 @@ fun AnalysisScreen(
                 onAnalyze = { runAndShowResult(onAnalyze) },
                 onClear = onClear,
             )
-            // Existe sempre, para o TalkBack anunciar o que aparece lá dentro.
-            AnalysisFeedback(
-                problem = state.problem,
-                result = state.result,
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .bringIntoViewRequester(feedbackRequester)
-                    .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+                    .bringIntoViewRequester(feedbackRequester),
+                verticalArrangement = Arrangement.spacedBy(ItemSpacing),
+            ) {
+                // Antes do cartão, para quem tem dificuldade em ler ver logo o botão.
+                state.result?.let { result ->
+                    ListenControls(result, speech, onListen, onStopListening)
+                }
+                // Existe sempre, para o TalkBack anunciar o que aparece lá dentro.
+                AnalysisFeedback(
+                    problem = state.problem,
+                    result = state.result,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .semantics(mergeDescendants = true) {
+                            liveRegion = LiveRegionMode.Polite
+                        },
+                )
+            }
+            familyCall()
+        }
+    }
+}
+
+/** "Ouvir" ou "Parar", com a explicação quando o telemóvel não consegue falar. */
+@Composable
+private fun ListenControls(
+    result: Analysis,
+    speech: SpeechState,
+    onListen: (String) -> Unit,
+    onStopListening: () -> Unit,
+) {
+    val text = joinForSpeech(
+        spokenLines(result).map { line ->
+            when (line) {
+                is Line.Resource -> stringResource(line.id)
+                is Line.Plain -> line.text
+            }
+        },
+    )
+    val speaking = speech == SpeechState.SPEAKING
+    Column(verticalArrangement = Arrangement.spacedBy(ItemSpacing)) {
+        // Um só botão que muda de nome: com dois, o TalkBack perdia o foco na troca.
+        BigTonalButton(
+            text = if (speaking) R.string.speech_stop else R.string.speech_listen,
+            onClick = { if (speaking) onStopListening() else onListen(text) },
+        )
+        // O conselho do volume não é anunciado: o TalkBack falaria por cima da leitura.
+        if (speaking) {
+            Hint(R.string.speech_volume_hint)
+        }
+        if (speech == SpeechState.UNAVAILABLE) {
+            Hint(
+                text = R.string.speech_unavailable,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
     }
+}
+
+@Composable
+private fun Hint(@StringRes text: Int, modifier: Modifier = Modifier) {
+    Text(
+        text = stringResource(text),
+        style = MaterialTheme.typography.bodyLarge,
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -157,10 +229,7 @@ private fun ActionButtons(
         .heightIn(min = ButtonMinHeight)
 
     Column(verticalArrangement = Arrangement.spacedBy(ItemSpacing)) {
-        // Preenchido em tom claro: um botão só com contorno vê-se mal.
-        FilledTonalButton(onClick = onPaste, modifier = buttonModifier) {
-            ButtonLabel(stringResource(R.string.analysis_paste))
-        }
+        BigTonalButton(R.string.analysis_paste, onClick = onPaste)
         Button(onClick = onAnalyze, modifier = buttonModifier) {
             ButtonLabel(stringResource(R.string.analysis_analyze))
         }

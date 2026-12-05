@@ -2,6 +2,13 @@
 <!-- Não pede permissões: a app não usa a internet e as mensagens ficam no telemóvel. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Android 11 ou superior: sem isto a app não vê a voz do telemóvel (ler em voz alta). -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"

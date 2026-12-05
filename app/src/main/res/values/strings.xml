@@ -34,4 +34,16 @@
     <!-- Avisos sobre a leitura -->
     <string name="note_truncated">Atenção: a mensagem é muito longa. Só o início foi analisado.</string>
     <string name="note_maybe_not_portuguese">Atenção: a mensagem parece estar em inglês. A deteção só foi feita para português.</string>
+
+    <!-- Ler em voz alta -->
+    <string name="speech_listen">Ouvir em voz alta</string>
+    <string name="speech_stop">Parar de ouvir</string>
+    <string name="speech_volume_hint">Se não ouvir nada, aumente o volume do telemóvel.</string>
+    <string name="speech_unavailable">Este telemóvel não conseguiu ler em voz alta em português. O resultado está escrito neste ecrã. Pode pedir a um familiar que instale a voz em português nas definições do telemóvel e abrir a app outra vez.</string>
+
+    <!-- Ligar a um familiar -->
+    <string name="call_family">Ligar a um familiar</string>
+    <string name="call_family_hint">Escolha um número que já tinha guardado, nunca o da mensagem. A chamada só começa quando carregar no botão de chamada.</string>
+    <string name="call_problem_no_number">Esse contacto não tem número de telefone. Carregue outra vez e escolha outro.</string>
+    <string name="call_problem_no_phone">Não foi possível abrir o telefone neste aparelho. Ligue a partir de outro telefone para um número que já conhece.</string>
 </resources>

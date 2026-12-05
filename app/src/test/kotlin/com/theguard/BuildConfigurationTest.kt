@@ -5,7 +5,7 @@ import org.junit.Test
 
 /**
  * Teste mínimo: confirma que `./gradlew test` compila e corre testes.
- * Os testes da deteção de burlas chegam com o módulo `core`.
+ * Os testes da deteção de burlas estão no módulo `core`.
  */
 class BuildConfigurationTest {
     @Test

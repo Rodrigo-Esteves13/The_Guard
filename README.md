@@ -6,8 +6,19 @@ burlas por mensagem e a reagir. Funciona no telemóvel, sem servidor e sem permi
 
 ## Estado
 
-Em desenvolvimento: a app mostra um primeiro ecrã. O módulo `core` lê e valida os ficheiros de
-mensagens e analisa uma mensagem com o detetor por regras. A app ainda não usa o detetor.
+Em desenvolvimento: a app tem o ecrã "Isto é burla?", que analisa uma mensagem com o detetor
+por regras do módulo `core` e mostra os sinais encontrados. O `core` tem também a segunda
+abordagem, Naive Bayes, ainda por comparar. Faltam a voz, o contacto de um familiar e os guias
+de ajuda.
+
+## Usar
+
+- **Colar:** copiar o texto da mensagem, abrir a app e carregar em "Colar mensagem".
+- **Escrever:** escrever no campo e carregar em "Analisar".
+- **Partilhar:** noutra app, selecionar o texto, escolher "Partilhar" e depois "O Segurança".
+
+A app não pede permissões nem usa a internet. O texto fica só em memória: não é gravado nem
+registado, e no Android 13 ou superior não aparece na miniatura dos ecrãs recentes.
 
 ## Requisitos
 
@@ -56,10 +67,13 @@ Com um telemóvel ligado (depuração USB ativa) ou um emulador aberto:
 | Caminho | Conteúdo |
 |---|---|
 | `app/` | Aplicação Android (ecrãs em Jetpack Compose) |
+| `app/.../share/` | Validação do texto que chega por "Partilhar" |
+| `app/.../ui/analysis/` | Ecrã "Isto é burla?": estado, `ViewModel` e apresentação |
 | `core/` | Kotlin puro, sem Android: modelo, leitura e validação dos dados, análise de mensagens |
 | `core/.../text/` | Preparação do texto (minúsculas, sem acentos, palavras, limite de tamanho) |
 | `core/.../detect/` | Resultado da análise, interface comum dos detetores, casos limite |
 | `core/.../rules/` | Detetor por regras: lista de regras, pesos e limiar |
+| `core/.../bayes/` | Detetor Naive Bayes: contagem de palavras e pontuação |
 | `data/desenvolvimento/` | Mensagens para afinar regras e treinar o modelo |
 | `data/teste/` | Mensagens para a avaliação final |
 | `gradle/libs.versions.toml` | Versões das dependências |
@@ -160,6 +174,38 @@ Correm com `.\gradlew.bat test`.
 | Limite: aviso verdadeiro, urgente, com ligação e pagamento | falso alarme | `RuleScenariosTest` |
 | Limite: avisos sobre códigos e palavras de ameaça em contexto comum | sem alerta | `RuleScenariosTest` |
 | Limite: vazia, só emoji, muito longa, inglês | não analisada, ou analisada com aviso | `MessageAnalyzerTest` |
+
+### Casos da aplicação
+
+Com `.\gradlew.bat test` (`SharedInputTest` e `AnalysisViewModelTest`) e à mão, num telemóvel
+ou emulador com a app instalada:
+
+| Caso | Passos | Resultado esperado |
+|---|---|---|
+| Normal | Escrever "mudei de número, guarda este" e carregar em "Analisar" | "Cuidado: pode ser burla", com o motivo |
+| Sem sinais | Escrever "Levas o pão para o jantar?" e analisar | "Sem sinais detetados", pede confirmação |
+| Vazia | Analisar com o campo vazio | Pede para colar ou escrever |
+| Só emoji | Analisar só com emoji | Diz que não há palavras |
+| Muito longa | Colar um texto com mais de 5000 caracteres | Analisa o início e avisa |
+| Nada copiado | Carregar em "Colar mensagem" sem texto copiado | Explica como copiar |
+| Partilha repetida | Partilhar duas mensagens seguidas | Mostra sempre a última |
+| Rotação | Rodar o ecrã com um resultado visível | O resultado mantém-se |
+| App fechada pelo sistema | Voltar à app depois de o sistema a fechar | Ecrã vazio, sem a mensagem antiga |
+
+## Detetor Naive Bayes
+
+Escrito de raiz, sem bibliotecas. Treinar é contar as palavras das burlas e das mensagens
+legítimas. Cada palavra vale `ln P(palavra | burla) - ln P(palavra | legítima)`, com suavização
+"mais um"; a mensagem é burla se a soma, com o ponto de partida do treino, passar de 0.
+
+- Cada ligação conta como uma só marca (o endereço não é aprendido) e cada número como outra.
+- Palavras nunca vistas são ignoradas. Sem nenhuma palavra conhecida, não há alerta e o motivo
+  diz que a mensagem não foi reconhecida.
+- Os motivos são as até três palavras que mais puxam para burla.
+- Usa a mesma interface `Detector` que as regras. A app usa as regras até à comparação.
+
+Testes em `core/src/test/kotlin/com/theguard/core/bayes/`, com um treino pequeno cujas contas
+se fazem à mão.
 
 ## Licença
 

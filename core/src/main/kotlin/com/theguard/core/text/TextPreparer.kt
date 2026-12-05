@@ -65,7 +65,7 @@ object TextPreparer {
     private fun clean(text: String): String =
         text.replace(invisible, "").replace(whitespace, " ").trim()
 
-    private fun words(normalized: String): List<String> =
+    internal fun words(normalized: String): List<String> =
         wordPattern.findAll(normalized).map { it.value }.toList()
 
     /**

@@ -1,7 +1,7 @@
 package com.theguard.core.detect
 
 /**
- * Uma coisa suspeita encontrada na mensagem.
+ * Uma coisa a ter em atenção: um motivo de suspeita, ou um aviso do próprio detetor.
  *
  * @property id de onde veio: o identificador da regra (ou, no Naive Bayes, da palavra).
  * @property reason explicação em linguagem simples, para mostrar à pessoa.

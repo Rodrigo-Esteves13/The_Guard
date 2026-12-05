@@ -5,11 +5,6 @@ import com.theguard.core.rules.Matcher.AnyOf
 import com.theguard.core.rules.Matcher.AnyPhrase
 import com.theguard.core.rules.Matcher.Pattern
 
-// Conselho repetido em várias regras.
-private const val CONFIRM_ELSEWHERE =
-    "Confirme ligando para o número que está no seu cartão, na fatura ou no site oficial. " +
-        "Não use o número nem a ligação da mensagem."
-
 /**
  * O livro de regras: a lista que o [RuleDetector] usa. Acrescentar uma regra é acrescentar um
  * item a [rules] e os exemplos dela em `RuleBookTest`.
@@ -24,8 +19,8 @@ object RuleBook {
         // Fortes: quase só aparecem em burlas. Uma sozinha dá alerta.
         Rule(
             id = "new-number",
-            reason = "Alguém diz que tem um número novo. Muitas burlas começam assim, a fingir " +
-                "ser um familiar. Antes de responder ou pagar, ligue para o número que já tinha.",
+            reason = "Diz que tem um número novo. É assim que muitas burlas fingem ser um " +
+                "familiar.",
             // Falso alarme aceite: quem mudou mesmo de número também recebe o aviso.
             weight = Weight.STRONG,
             // Expressões na primeira pessoa: "o seu novo número de cliente" não conta.
@@ -46,8 +41,7 @@ object RuleBook {
         ),
         Rule(
             id = "mbway-receive",
-            reason = "Pede que aceite, confirme ou valide alguma coisa para receber dinheiro. " +
-                "Para receber não precisa de aceitar, pagar nem ir ao multibanco. No MB WAY, " +
+            reason = "Pede que aceite ou confirme algo para receber dinheiro. No MB WAY, " +
                 "aceitar um pedido de dinheiro é pagar.",
             weight = Weight.STRONG,
             matcher = AnyOf(
@@ -69,9 +63,8 @@ object RuleBook {
         ),
         Rule(
             id = "asks-for-code",
-            reason = "Pede um código ou uma palavra-passe. Quem os tiver pode entrar nas suas " +
-                "contas ou tirar dinheiro. O banco, a polícia e a família não precisam deles. " +
-                "Não os diga a ninguém.",
+            reason = "Pede um código ou uma palavra-passe. Quem os tiver pode entrar nas " +
+                "suas contas.",
             weight = Weight.STRONG,
             // Só pedidos diretos. "Introduza o código recebido" fica para "mentions-code".
             matcher = AnyOf(
@@ -89,9 +82,8 @@ object RuleBook {
         ),
         Rule(
             id = "remote-access",
-            reason = "Fala de um vírus ou de um programa de apoio à distância. Com ele, outra " +
-                "pessoa pode controlar o seu telemóvel. Não instale nada. Se já instalou, " +
-                "desligue a internet e ligue ao seu banco.",
+            reason = "Fala de um vírus ou de apoio à distância. Não instale nada: outra " +
+                "pessoa pode controlar o telemóvel.",
             weight = Weight.STRONG,
             matcher = AnyPhrase(
                 "suporte remoto", "acesso remoto", "assistencia remota",
@@ -102,8 +94,8 @@ object RuleBook {
         ),
         Rule(
             id = "blackmail",
-            reason = "Ameaça divulgar fotografias ou dados privados em troca de dinheiro. Não " +
-                "pague nem responda. Peça ajuda a um familiar ou à polícia.",
+            reason = "Ameaça divulgar fotografias ou dados privados. Peça ajuda a um " +
+                "familiar ou à polícia.",
             weight = Weight.STRONG,
             matcher = AnyPhrase(
                 "comprometedor*", "fotografias privadas", "fotos privadas", "fotos intimas",
@@ -116,8 +108,8 @@ object RuleBook {
         // Médias: comuns em burlas, mas com explicações normais. Precisam de mais um sinal.
         Rule(
             id = "phone-excuse",
-            reason = "Diz que o telemóvel se estragou, desapareceu ou que está a usar outro. É " +
-                "uma desculpa frequente para pedir dinheiro. Ligue para o número que já tinha.",
+            reason = "Diz que o telemóvel se estragou ou que está a usar outro. É uma " +
+                "desculpa comum para pedir dinheiro.",
             weight = Weight.MEDIUM,
             matcher = AnyPhrase(
                 // Telemóvel estragado ou perdido.
@@ -133,8 +125,8 @@ object RuleBook {
         ),
         Rule(
             id = "mentions-code",
-            reason = "Fala de um código que recebeu ou que tem de gerar. Nunca o diga nem o " +
-                "escreva só porque uma mensagem pede.",
+            reason = "Fala de um código. Não o diga nem o escreva só porque uma mensagem " +
+                "pede.",
             weight = Weight.MEDIUM,
             matcher = AnyPhrase(
                 "codigo recebido", "codigo que recebeu", "codigo que recebeste",
@@ -145,8 +137,8 @@ object RuleBook {
         ),
         Rule(
             id = "prize-or-refund",
-            reason = "Promete um prémio ou dinheiro a receber. As burlas usam isto para pedir " +
-                "dados ou um pagamento. Não pague nem dê dados para o receber.",
+            reason = "Promete um prémio ou dinheiro a receber. Pode servir para pedir dados " +
+                "ou um pagamento.",
             weight = Weight.MEDIUM,
             // "parabens", "premio" e "passatempo" sozinhos ficam de fora: aniversários,
             // prémios de seguro e tempos livres.
@@ -166,8 +158,7 @@ object RuleBook {
         ),
         Rule(
             id = "easy-money",
-            reason = "Promete dinheiro fácil, um emprego ou lucros sem esforço. Estas ofertas " +
-                "costumam pedir dinheiro ou dados mais tarde.",
+            reason = "Promete dinheiro fácil ou um emprego sem esforço.",
             weight = Weight.MEDIUM,
             matcher = AnyPhrase(
                 // Emprego.
@@ -182,8 +173,7 @@ object RuleBook {
         ),
         Rule(
             id = "upfront-fee",
-            reason = "Pede uma taxa, uma caução ou um sinal antes de receber alguma coisa. " +
-                CONFIRM_ELSEWHERE,
+            reason = "Pede uma taxa, uma caução ou um sinal antes de receber alguma coisa.",
             weight = Weight.MEDIUM,
             matcher = AnyPhrase(
                 // Taxas para receber uma encomenda.
@@ -196,8 +186,7 @@ object RuleBook {
         ),
         Rule(
             id = "threat",
-            reason = "Ameaça com bloqueio, corte, multa ou perda de acesso. As burlas assustam " +
-                "para que aja sem pensar. " + CONFIRM_ELSEWHERE,
+            reason = "Ameaça com bloqueio, corte ou multa, para que aja sem pensar.",
             weight = Weight.MEDIUM,
             // Com um contexto: "farmácia encerrada" ou "estrada bloqueada" não contam.
             matcher = AnyPhrase(
@@ -220,8 +209,7 @@ object RuleBook {
         ),
         Rule(
             id = "asks-for-data",
-            reason = "Pede dados pessoais ou do banco. Não os envie por mensagem. " +
-                CONFIRM_ELSEWHERE,
+            reason = "Pede dados pessoais ou do banco.",
             weight = Weight.MEDIUM,
             matcher = AnyPhrase(
                 "confirme os dados", "confirme os seus dados", "confirmar os seus dados",
@@ -236,8 +224,8 @@ object RuleBook {
         ),
         Rule(
             id = "by-mistake",
-            reason = "Diz que fez alguma coisa por engano. É uma forma comum de pedir dinheiro " +
-                "ou um código. Se disser que lhe enviou dinheiro, fale primeiro com o seu banco.",
+            reason = "Diz que fez algo por engano. Se disser que lhe enviou dinheiro, fale " +
+                "primeiro com o seu banco.",
             weight = Weight.MEDIUM,
             matcher = AnyPhrase(
                 "por engano", "por lapso", "enganei me no numero",
@@ -248,15 +236,14 @@ object RuleBook {
         // Fracas: aparecem também em muitas mensagens verdadeiras. Só contam juntas.
         Rule(
             id = "has-link",
-            reason = "Tem uma ligação (link). As burlas usam ligações para levar a páginas " +
-                "falsas que pedem dados ou pagamentos. Não carregue sem confirmar.",
+            reason = "Tem uma ligação (link), que pode levar a uma página falsa.",
             weight = Weight.WEAK,
             // Só vê se existe uma ligação, com ou sem "http". Nunca lê nem avalia o endereço.
             matcher = Pattern("""https?://|www\.|[a-z0-9]\.[a-z]{2,}/"""),
         ),
         Rule(
             id = "urgency",
-            reason = "Pressiona para agir depressa. Pare e confirme antes de fazer alguma coisa.",
+            reason = "Pressiona para agir depressa.",
             weight = Weight.WEAK,
             matcher = AnyPhrase(
                 "urgent*", "urgencia", "imediat*", "hoje", "agora", "rapido", "o quanto antes",
@@ -266,8 +253,7 @@ object RuleBook {
         ),
         Rule(
             id = "money",
-            reason = "Fala de dinheiro ou de pagamentos. Antes de pagar, confirme por outro " +
-                "meio, por exemplo ligando para um número que já conhece.",
+            reason = "Fala de dinheiro ou de pagamentos.",
             weight = Weight.WEAK,
             // Valores e formas de pagar contam uma só vez.
             matcher = AnyOf(

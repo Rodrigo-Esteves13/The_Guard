@@ -1,6 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">O Segurança</string>
-    <string name="home_intro">Ajuda a reconhecer burlas em mensagens.</string>
-    <string name="home_in_progress">Aplicação em construção.</string>
+
+    <!-- Ecrã "Isto é burla?" -->
+    <string name="analysis_title">Isto é burla?</string>
+    <string name="analysis_intro">Cole ou escreva a mensagem que recebeu. Depois carregue em «Analisar».</string>
+    <string name="analysis_message_label">Mensagem recebida</string>
+    <string name="analysis_paste">Colar mensagem</string>
+    <string name="analysis_analyze">Analisar</string>
+    <string name="analysis_clear">Limpar</string>
+
+    <!-- Quando não se consegue obter texto -->
+    <string name="problem_clipboard_empty">Não há texto copiado. Abra a mensagem, copie o texto e carregue outra vez em «Colar mensagem».</string>
+    <string name="problem_share_without_text">O que partilhou não tem texto. Copie o texto da mensagem e carregue em «Colar mensagem».</string>
+
+    <!-- Resultado -->
+    <string name="result_list_item">• %1$s</string>
+    <string name="result_alert_title">Cuidado: pode ser burla</string>
+    <string name="result_alert_advice">Não responda, não pague e não carregue em ligações. Confirme por outro canal: ligue para um número que já conhece, como o do cartão ou da fatura. Não use o número da mensagem.</string>
+    <string name="result_reasons_title">Porquê</string>
+    <string name="result_no_alert_title">Sem sinais detetados</string>
+    <string name="result_no_alert_explanation">Isto não garante que a mensagem seja verdadeira. Antes de responder ou pagar, confirme por outro canal, por exemplo ligando para um número que já tem.</string>
+    <string name="result_weak_signals_title">Pontos a ter em atenção</string>
+
+    <!-- Mensagens que não se conseguem analisar -->
+    <string name="unreadable_empty_title">Não há mensagem para analisar</string>
+    <string name="unreadable_empty_help">Cole ou escreva a mensagem no campo e carregue em «Analisar».</string>
+    <string name="unreadable_no_words_title">Não encontrámos palavras</string>
+    <string name="unreadable_no_words_help">O texto não tem letras. Copie a mensagem completa, cole-a no campo e carregue em «Analisar». Se tiver dúvidas, confirme por outro canal.</string>
+    <string name="unreadable_too_long_title">A mensagem é demasiado longa</string>
+    <string name="unreadable_too_long_help">Não encontrámos palavras na parte que foi lida. Carregue em «Limpar», copie só a parte com palavras e tente outra vez.</string>
+
+    <!-- Avisos sobre a leitura -->
+    <string name="note_truncated">Atenção: a mensagem é muito longa. Só o início foi analisado.</string>
+    <string name="note_maybe_not_portuguese">Atenção: a mensagem parece estar em inglês. A deteção só foi feita para português.</string>
 </resources>

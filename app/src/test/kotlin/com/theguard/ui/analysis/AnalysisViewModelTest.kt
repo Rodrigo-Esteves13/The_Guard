@@ -1,0 +1,171 @@
+package com.theguard.ui.analysis
+
+import com.theguard.core.detect.Analysis
+import com.theguard.core.detect.InputNote
+import com.theguard.core.detect.UnreadableReason
+import com.theguard.share.SharedInput
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+private const val SCAM = "Ola, mudei de numero. Guarda este contacto."
+private const val ORDINARY = "Levas o pao para o jantar?"
+private const val EMOJI = "😀"
+
+class AnalysisViewModelTest {
+    private val viewModel = AnalysisViewModel()
+    private val limit = AnalysisViewModel.MAX_INPUT_CHARS
+
+    @Test
+    fun `comeca vazio`() {
+        assertEquals(AnalysisUiState(), viewModel.state)
+    }
+
+    @Test
+    fun `uma burla da alerta`() {
+        viewModel.onMessageChange(SCAM)
+        viewModel.analyze()
+
+        assertTrue(viewModel.state.result is Analysis.Alert)
+    }
+
+    @Test
+    fun `analisar sem texto da ilegivel`() {
+        viewModel.analyze()
+
+        assertEquals(Analysis.Unreadable(UnreadableReason.EMPTY), viewModel.state.result)
+    }
+
+    @Test
+    fun `mudar o texto apaga o resultado`() {
+        viewModel.paste(SCAM)
+
+        viewModel.onMessageChange(ORDINARY)
+
+        assertEquals(AnalysisUiState(message = ORDINARY), viewModel.state)
+    }
+
+    @Test
+    fun `mudar o texto apaga o problema`() {
+        viewModel.paste(null)
+
+        viewModel.onMessageChange(ORDINARY)
+
+        assertNull(viewModel.state.problem)
+    }
+
+    @Test
+    fun `a entrada e cortada no limite`() {
+        viewModel.onMessageChange("a".repeat(limit + 100))
+
+        assertEquals(limit, viewModel.state.message.length)
+    }
+
+    @Test
+    fun `o corte nao deixa meio emoji`() {
+        // O emoji ocupa dois caracteres e o limite calha entre os dois.
+        viewModel.onMessageChange("a".repeat(limit - 1) + EMOJI)
+
+        assertEquals("a".repeat(limit - 1), viewModel.state.message)
+    }
+
+    @Test
+    fun `um emoji que cabe no limite fica inteiro`() {
+        val text = "a".repeat(limit - 2) + EMOJI
+
+        viewModel.onMessageChange(text + "b")
+
+        assertEquals(text, viewModel.state.message)
+    }
+
+    @Test
+    fun `uma mensagem enorme avisa que foi cortada`() {
+        viewModel.paste("ola ".repeat(limit))
+
+        val result = viewModel.state.result as Analysis.NoAlert
+        assertTrue(InputNote.TRUNCATED in result.notes)
+    }
+
+    @Test
+    fun `colar poe o texto e analisa`() {
+        viewModel.paste(SCAM)
+
+        assertEquals(SCAM, viewModel.state.message)
+        assertTrue(viewModel.state.result is Analysis.Alert)
+    }
+
+    @Test
+    fun `colar sem texto mantem o que estava`() {
+        viewModel.paste(SCAM)
+        val before = viewModel.state
+
+        for (empty in listOf(null, "", "   ")) {
+            viewModel.paste(empty)
+
+            assertEquals(before.copy(problem = InputProblem.CLIPBOARD_EMPTY), viewModel.state)
+        }
+    }
+
+    @Test
+    fun `analisar depois de colar sem texto apaga o problema`() {
+        viewModel.paste(null)
+
+        viewModel.analyze()
+
+        assertNull(viewModel.state.problem)
+    }
+
+    @Test
+    fun `texto partilhado e analisado`() {
+        viewModel.onShared(SharedInput.Text(SCAM))
+
+        assertEquals(SCAM, viewModel.state.message)
+        assertTrue(viewModel.state.result is Analysis.Alert)
+    }
+
+    @Test
+    fun `uma segunda partilha substitui a primeira e o resultado`() {
+        viewModel.onShared(SharedInput.Text(ORDINARY))
+
+        viewModel.onShared(SharedInput.Text(SCAM))
+
+        assertEquals(SCAM, viewModel.state.message)
+        assertTrue(viewModel.state.result is Analysis.Alert)
+    }
+
+    @Test
+    fun `uma partilha sem texto apaga o resultado anterior`() {
+        viewModel.onShared(SharedInput.Text(SCAM))
+
+        viewModel.onShared(SharedInput.Unsupported)
+
+        assertNull(viewModel.state.result)
+    }
+
+    @Test
+    fun `partilha sem texto mostra o problema`() {
+        viewModel.onShared(SharedInput.Unsupported)
+
+        assertEquals(
+            AnalysisUiState(problem = InputProblem.SHARE_WITHOUT_TEXT),
+            viewModel.state,
+        )
+    }
+
+    @Test
+    fun `abrir sem partilha nao muda nada`() {
+        viewModel.onShared(SharedInput.None)
+
+        assertEquals(AnalysisUiState(), viewModel.state)
+    }
+
+    @Test
+    fun `limpar volta ao inicio`() {
+        viewModel.paste(SCAM)
+
+        viewModel.clear()
+
+        assertEquals(AnalysisUiState(), viewModel.state)
+    }
+}

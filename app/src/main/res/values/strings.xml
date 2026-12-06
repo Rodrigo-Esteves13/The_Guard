@@ -58,6 +58,29 @@
     <string name="home_guide_hint">O que fazer agora, passo a passo</string>
     <string name="home_guide_resume">Parou no passo %1$d de %2$d.</string>
 
+    <!-- Arena: as duas abordagens lado a lado (para a demonstração do projeto) -->
+    <string name="arena_open">Para a demonstração: comparar as duas abordagens</string>
+    <string name="arena_title">Duas abordagens</string>
+    <string name="arena_intro">Escreva ou cole uma mensagem e carregue em «Analisar». Veja o que dizem as regras escritas à mão e o Naive Bayes, que aprendeu com exemplos.</string>
+    <!-- O mesmo nome que no ecrã normal: os textos de "não há mensagem" mandam carregar em «Analisar». -->
+    <string name="arena_compare">Analisar</string>
+    <string name="arena_message_label">Mensagem para comparar</string>
+    <string name="arena_app_uses">A app usa as regras no ecrã «Isto é burla?».</string>
+    <string name="arena_agreement_title">Resultado da comparação</string>
+    <string name="arena_agreement_both_alert">As duas abordagens dão alerta.</string>
+    <string name="arena_agreement_only_rules">Só as regras dão alerta. As abordagens nem sempre concordam: em caso de dúvida, confirme por outro canal.</string>
+    <string name="arena_agreement_only_bayes">Só o Naive Bayes dá alerta. As abordagens nem sempre concordam: em caso de dúvida, confirme por outro canal.</string>
+    <string name="arena_agreement_neither">Nenhuma das duas dá alerta. Isto não garante que a mensagem seja verdadeira: confirme por outro canal.</string>
+    <string name="arena_rules_title">Regras escritas à mão</string>
+    <string name="arena_rules_about">Cada regra tem um motivo escrito em palavras simples, que se pode ler e alterar.</string>
+    <string name="arena_bayes_title">Naive Bayes</string>
+    <string name="arena_bayes_about">Aprendeu com mensagens inventadas, contando as palavras de cada tipo. Os motivos são as palavras que mais pesaram.</string>
+    <string name="arena_agreement_bayes_unknown">O Naive Bayes não reconhece nenhuma palavra desta mensagem e não a avaliou. Só as regras têm opinião. Confirme sempre por outro canal.</string>
+    <string name="arena_verdict_not_evaluated">Não avaliou</string>
+    <string name="arena_verdict_alert">Dá alerta</string>
+    <string name="arena_verdict_no_alert">Sem alerta</string>
+    <string name="arena_problem_model_unavailable">Não foi possível carregar o Naive Bayes neste telemóvel. O ecrã «Isto é burla?» continua a funcionar.</string>
+
     <!-- Guia "É mesmo da família?" -->
     <string name="family_check_title">É mesmo da família?</string>
     <string name="family_check_intro">Para quando alguém diz ser da família e pede dinheiro, um código, ou diz que mudou de número.</string>

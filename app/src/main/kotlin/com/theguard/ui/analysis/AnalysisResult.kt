@@ -95,7 +95,7 @@ private fun UnreadableCard(reason: UnreadableReason) {
 }
 
 @Composable
-private fun NeutralCard(content: @Composable () -> Unit) {
+internal fun NeutralCard(content: @Composable () -> Unit) {
     ResultCard(
         containerColor = MaterialTheme.colorScheme.surfaceVariant,
         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -104,7 +104,7 @@ private fun NeutralCard(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun ResultCard(
+internal fun ResultCard(
     containerColor: Color,
     contentColor: Color,
     content: @Composable () -> Unit,
@@ -126,23 +126,23 @@ private fun ResultCard(
 }
 
 @Composable
-private fun CardTitle(@StringRes text: Int) {
+internal fun CardTitle(@StringRes text: Int) {
     Text(text = stringResource(text), style = MaterialTheme.typography.headlineSmall)
 }
 
 @Composable
-private fun SectionTitle(@StringRes text: Int) {
+internal fun SectionTitle(@StringRes text: Int) {
     Text(text = stringResource(text), style = MaterialTheme.typography.titleLarge)
 }
 
 @Composable
-private fun BodyText(@StringRes text: Int) {
+internal fun BodyText(@StringRes text: Int) {
     Text(text = stringResource(text), style = MaterialTheme.typography.bodyLarge)
 }
 
 /** Um motivo por linha. */
 @Composable
-private fun SignalList(signals: List<Signal>) {
+internal fun SignalList(signals: List<Signal>) {
     signals.forEach { signal ->
         Text(
             text = stringResource(R.string.result_list_item, signal.reason),
@@ -153,6 +153,6 @@ private fun SignalList(signals: List<Signal>) {
 
 /** Avisos sobre a forma como a mensagem foi lida. */
 @Composable
-private fun NoteList(notes: Set<InputNote>) {
+internal fun NoteList(notes: Set<InputNote>) {
     notes.forEach { note -> BodyText(noteText(note)) }
 }

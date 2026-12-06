@@ -18,6 +18,8 @@ import com.theguard.remote.RemoteControlApps
 import com.theguard.speech.Speaker
 import com.theguard.ui.analysis.AnalysisScreen
 import com.theguard.ui.analysis.AnalysisViewModel
+import com.theguard.ui.arena.ArenaScreen
+import com.theguard.ui.arena.ArenaViewModel
 import com.theguard.ui.family.CallFamilyButton
 import com.theguard.ui.family.FamilyCheckScreen
 import com.theguard.ui.guide.ScamGuideScreen
@@ -42,6 +44,7 @@ private fun remoteApps(step: ScamStep): List<String> {
 fun GuardApp(
     navigation: NavigationViewModel,
     analysis: AnalysisViewModel,
+    arena: ArenaViewModel,
     guide: ScamGuide,
     speaker: Speaker,
 ) {
@@ -49,8 +52,9 @@ fun GuardApp(
         // A leitura em voz alta é do ecrã de análise.
         speaker.stop()
         // Ao voltar a "Isto é burla?" o ecrã está limpo: a mensagem anterior não fica à vista
-        // nem o resultado antigo se confunde com o de outra mensagem.
+        // nem o resultado antigo se confunde com o de outra mensagem. O mesmo na arena.
         analysis.clear()
+        arena.clear()
         navigation.open(Screen.HOME)
     }
 
@@ -95,6 +99,15 @@ fun GuardApp(
             },
             onBack = ::goHome,
             familyCall = { CallFamilyButton() },
+        )
+
+        Screen.ARENA -> ArenaScreen(
+            state = arena.state,
+            onMessageChange = arena::onMessageChange,
+            onCompare = arena::compare,
+            onPaste = arena::paste,
+            onClear = arena::clear,
+            onBack = ::goHome,
         )
     }
 }

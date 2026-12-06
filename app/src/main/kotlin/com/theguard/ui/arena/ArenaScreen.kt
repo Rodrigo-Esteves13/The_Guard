@@ -1,0 +1,125 @@
+package com.theguard.ui.arena
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
+import com.theguard.R
+import com.theguard.core.detect.Analysis
+import com.theguard.core.detect.Signal
+import com.theguard.core.detect.SideBySide
+import com.theguard.ui.common.GuardScreen
+import com.theguard.ui.common.MessageActions
+import com.theguard.ui.common.MessageField
+import com.theguard.ui.common.ScreenHeader
+import com.theguard.ui.common.readClipboardText
+import com.theguard.ui.theme.GuardTheme
+
+/**
+ * Ecrã "Duas abordagens": a mesma mensagem analisada pelas regras e pelo Naive Bayes, lado a
+ * lado, para ver onde concordam e onde não. Só mostra o [state]; a comparação é feita fora.
+ */
+@Composable
+fun ArenaScreen(
+    state: ArenaUiState,
+    onMessageChange: (String) -> Unit,
+    onCompare: () -> Unit,
+    onPaste: (String?) -> Unit,
+    onClear: () -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
+    val feedbackRequester = remember { BringIntoViewRequester() }
+    // Conta os pedidos para voltar a mostrar o resultado, mesmo quando ele não muda.
+    var showRequests by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(state.result, state.problem, showRequests) {
+        if (state.result != null || state.problem != null) {
+            // Espera um fotograma para o resultado já ter posição no ecrã.
+            withFrameNanos { }
+            feedbackRequester.bringIntoView()
+        }
+    }
+
+    // Fecha o teclado, faz a ação e pede para mostrar o resultado.
+    fun runAndShowResult(action: () -> Unit) {
+        focusManager.clearFocus()
+        action()
+        showRequests++
+    }
+
+    GuardScreen(modifier = modifier, onBack = onBack) {
+        ScreenHeader(title = R.string.arena_title, intro = R.string.arena_intro)
+        Text(
+            text = stringResource(R.string.arena_app_uses),
+            style = MaterialTheme.typography.bodyLarge,
+        )
+        MessageField(
+            message = state.message,
+            onMessageChange = onMessageChange,
+            label = R.string.arena_message_label,
+        )
+        MessageActions(
+            showClear = state.message.isNotEmpty() || state.result != null,
+            pasteLabel = R.string.analysis_paste,
+            submitLabel = R.string.arena_compare,
+            clearLabel = R.string.analysis_clear,
+            onPaste = { runAndShowResult { onPaste(readClipboardText(context)) } },
+            onSubmit = { runAndShowResult(onCompare) },
+            onClear = onClear,
+        )
+        // Existe sempre, para o TalkBack anunciar o que aparece lá dentro.
+        Column(modifier = Modifier.bringIntoViewRequester(feedbackRequester)) {
+            ArenaFeedback(
+                problem = state.problem,
+                result = state.result,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun ArenaPreview() {
+    GuardTheme {
+        ArenaScreen(
+            state = ArenaUiState(
+                message = "Mensagem de exemplo.",
+                result = SideBySide(
+                    rules = Analysis.Alert(
+                        signals = listOf(Signal("exemplo-pagamento", "Pede um pagamento.")),
+                        notes = emptySet(),
+                    ),
+                    bayes = Analysis.NoAlert(weakSignals = emptyList(), notes = emptySet()),
+                ),
+            ),
+            onMessageChange = {},
+            onCompare = {},
+            onPaste = {},
+            onClear = {},
+            onBack = {},
+        )
+    }
+}

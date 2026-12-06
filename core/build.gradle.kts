@@ -55,6 +55,32 @@ tasks.register<JavaExec>("finalEvaluation") {
     jvmArgs("-Dstdout.encoding=UTF-8")
 }
 
+// O modelo de Naive Bayes que a app traz: só contagens de palavras, treinadas com
+// data/desenvolvimento (nunca com o teste). Ver ModelFile.kt.
+val bundledModel = rootProject.file("app/src/main/assets/bayes-model.txt").absolutePath
+
+// ./gradlew :core:exportModel grava o modelo; :core:checkModel confirma que está em dia.
+tasks.register<JavaExec>("exportModel") {
+    group = "build"
+    description = "Treina o Naive Bayes no desenvolvimento e grava o modelo que a app traz."
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass.set("com.theguard.core.bayes.ExportModelKt")
+    args(rootProject.file("data").absolutePath, bundledModel, "write")
+    jvmArgs("-Dstdout.encoding=UTF-8")
+}
+
+tasks.register<JavaExec>("checkModel") {
+    group = "verification"
+    description = "Confirma que o modelo que a app traz corresponde aos dados de desenvolvimento."
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass.set("com.theguard.core.bayes.ExportModelKt")
+    args(rootProject.file("data").absolutePath, bundledModel, "check")
+    jvmArgs("-Dstdout.encoding=UTF-8")
+}
+
+// ./gradlew check confere também o modelo da app. Só lê data/desenvolvimento; ./gradlew test não.
+tasks.named("check") { dependsOn("checkModel") }
+
 // ./gradlew :core:ruleReport mostra o efeito das regras. Só lê data/desenvolvimento.
 tasks.register<JavaExec>("ruleReport") {
     group = "verification"

@@ -4,6 +4,7 @@ import com.theguard.core.detect.Analysis
 import com.theguard.core.detect.InputNote
 import com.theguard.core.detect.UnreadableReason
 import com.theguard.share.SharedInput
+import com.theguard.ui.common.MAX_INPUT_CHARS
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -15,7 +16,7 @@ private const val EMOJI = "😀"
 
 class AnalysisViewModelTest {
     private val viewModel = AnalysisViewModel()
-    private val limit = AnalysisViewModel.MAX_INPUT_CHARS
+    private val limit = MAX_INPUT_CHARS
 
     @Test
     fun `comeca vazio`() {

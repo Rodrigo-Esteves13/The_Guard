@@ -6,8 +6,8 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import com.theguard.core.detect.MessageAnalyzer
 import com.theguard.core.rules.RuleDetector
-import com.theguard.core.text.TextPreparer
 import com.theguard.share.SharedInput
+import com.theguard.ui.common.limitInput
 
 /**
  * Guarda o estado do ecrã "Isto é burla?" e trata as ações da pessoa. Sobrevive à rotação do
@@ -22,7 +22,7 @@ class AnalysisViewModel(
 
     /** O texto mudou: o resultado e o problema anteriores deixam de valer. */
     fun onMessageChange(text: String) {
-        state = AnalysisUiState(message = limit(text))
+        state = AnalysisUiState(message = limitInput(text))
     }
 
     fun analyze() {
@@ -58,20 +58,5 @@ class AnalysisViewModel(
     private fun showAndAnalyze(text: String) {
         onMessageChange(text)
         analyze()
-    }
-
-    /** Corta em [MAX_INPUT_CHARS] sem deixar metade de um emoji (que ocupa dois caracteres). */
-    private fun limit(text: String): String {
-        if (text.length <= MAX_INPUT_CHARS) return text
-        val cut = text.take(MAX_INPUT_CHARS)
-        return if (cut.last().isHighSurrogate()) cut.dropLast(1) else cut
-    }
-
-    companion object {
-        /**
-         * Um pouco acima do que o `core` aceita em bruto, para o corte feito aqui também dar o
-         * aviso de mensagem cortada. São 2 a mais porque o corte pode tirar meio emoji.
-         */
-        const val MAX_INPUT_CHARS = TextPreparer.MAX_RAW_CHARS + 2
     }
 }

@@ -7,6 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import com.theguard.arena.loadBundledArena
 import com.theguard.guide.PreferencesProgressStore
 import com.theguard.guide.ScamGuide
 import com.theguard.navigation.NavigationViewModel
@@ -17,6 +18,7 @@ import com.theguard.speech.AndroidSpeechEngine
 import com.theguard.speech.Speaker
 import com.theguard.ui.GuardApp
 import com.theguard.ui.analysis.AnalysisViewModel
+import com.theguard.ui.arena.ArenaViewModel
 import com.theguard.ui.theme.GuardTheme
 
 private const val KEY_SCREEN = "screen"
@@ -24,6 +26,9 @@ private const val KEY_SCREEN = "screen"
 /** Ponto de entrada da app. Entrega o que foi partilhado e mostra os ecrãs. */
 class MainActivity : ComponentActivity() {
     private val viewModel: AnalysisViewModel by viewModels()
+    private val arenaViewModel: ArenaViewModel by viewModels {
+        ArenaViewModel.factory { loadBundledArena(applicationContext) }
+    }
     private val navigation: NavigationViewModel by viewModels()
     private lateinit var speaker: Speaker
     private lateinit var scamGuide: ScamGuide
@@ -42,7 +47,7 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             GuardTheme {
-                GuardApp(navigation, viewModel, scamGuide, speaker)
+                GuardApp(navigation, viewModel, arenaViewModel, scamGuide, speaker)
             }
         }
     }
@@ -88,6 +93,8 @@ class MainActivity : ComponentActivity() {
     private fun handleShare(intent: Intent) {
         val input = sharedInputFrom(intent)
         viewModel.onShared(input)
+        // Uma partilha vai para a análise: o que estava na arena não fica em memória.
+        if (input != SharedInput.None) arenaViewModel.clear()
         navigation.onShared(input)
     }
 

@@ -9,12 +9,13 @@ burlas por mensagem e a reagir. Funciona no telemóvel, sem servidor e sem permi
 Em desenvolvimento: a app tem os três percursos. "Isto é burla?" analisa uma mensagem com o
 detetor por regras do módulo `core`, mostra os sinais encontrados, lê o resultado em voz alta e
 ajuda a ligar a um familiar. "É mesmo da família?" e "Já caí numa burla" são guias. O `core`
-tem também a segunda abordagem, Naive Bayes; a escolha final depende da avaliação no conjunto
-de teste.
+tem também a segunda abordagem, Naive Bayes, e a app tem um ecrã que as mostra lado a lado; a
+escolha final depende da avaliação no conjunto de teste.
 
 ## Usar
 
-O início tem três botões. Em cada percurso, "Voltar ao início" ou o voltar do telemóvel
+O início tem três botões, um por percurso, e no fim um botão discreto para a demonstração do
+projeto (as duas abordagens lado a lado). Em cada percurso, "Voltar ao início" ou o voltar do telemóvel
 regressam a ele.
 
 - **Colar:** copiar o texto da mensagem, abrir a app, carregar em "Isto é burla?" e depois em
@@ -34,6 +35,10 @@ regressam a ele.
   controlo remoto conhecida (AnyDesk, TeamViewer QuickSupport ou Host, AirDroid e as suas
   versões de apoio e empresa, Splashtop SOS, Zoho Assist, RustDesk). Não encontrar nenhuma não
   aparece como boa notícia: nada se mostra.
+- **Duas abordagens:** no fim do início, "Para a demonstração: comparar as duas abordagens".
+  Mostra a mesma mensagem analisada pelas regras e pelo Naive Bayes, com os motivos de cada uma e
+  se concordam. É para a demonstração do projeto: o ecrã "Isto é burla?" continua a usar só as
+  regras. O Naive Bayes vem já treinado num ficheiro de contagens de palavras (ver abaixo).
 
 A app não pede permissões ao utilizador nem usa a internet (o Android junta uma permissão
 interna da própria app, que não aparece a ninguém). O texto fica só em memória: não é gravado nem
@@ -111,13 +116,15 @@ de fora da loja).
 | `app/.../guide/` | Guia "Já caí numa burla": passos e passo guardado |
 | `app/.../navigation/` | Que ecrã está aberto |
 | `app/.../remote/` | Aplicações de controlo remoto conhecidas e como saber se estão instaladas |
+| `app/.../arena/`, `app/.../ui/arena/` | Ecrã "Duas abordagens": leitura do modelo que a app traz, estado e apresentação |
+| `app/src/main/assets/bayes-model.txt` | O Naive Bayes já treinado (só contagens de palavras); gerado por `:core:exportModel` |
 | `app/.../ui/home/`, `app/.../ui/guide/` | Ecrã de início e ecrã do guia |
 | `app/.../ui/family/`, `app/.../ui/common/` | Botão de ligar, "É mesmo da família?" e peças comuns |
 | `core/` | Kotlin puro, sem Android: modelo, leitura e validação dos dados, análise de mensagens |
 | `core/.../text/` | Preparação do texto (minúsculas, sem acentos, palavras, limite de tamanho) |
-| `core/.../detect/` | Resultado da análise, interface comum dos detetores, casos limite |
+| `core/.../detect/` | Resultado da análise, interface comum dos detetores, casos limite, comparação lado a lado (`Arena`) |
 | `core/.../rules/` | Detetor por regras: lista de regras, pesos e limiar |
-| `core/.../bayes/` | Detetor Naive Bayes: contagem de palavras e pontuação |
+| `core/.../bayes/` | Detetor Naive Bayes: contagem de palavras, pontuação e ficheiro do modelo (`ModelFile`) |
 | `core/.../eval/` | Comparação das duas abordagens, medidas, regra de decisão e execução no teste |
 | `data/desenvolvimento/` | Mensagens para afinar regras e treinar o modelo |
 | `data/teste/` | Mensagens para a avaliação final |
@@ -224,7 +231,8 @@ Correm com `.\gradlew.bat test`.
 
 Com `.\gradlew.bat test` (`SharedInputTest`, `AnalysisViewModelTest`, `SpeakerTest`,
 `FamilyCallTest`, `ResultTextTest`, `ScamGuideTest`, `NavigationViewModelTest`,
-`RemoteControlAppsTest` e `ManifestTest`) e à mão, num telemóvel ou emulador com a app
+`RemoteControlAppsTest`, `ManifestTest`, `ArenaViewModelTest`, `BundledArenaTest` e
+`StringsTest`) e à mão, num telemóvel ou emulador com a app
 instalada. Os casos de análise começam em "Isto é burla?":
 
 | Caso | Passos | Resultado esperado |
@@ -253,6 +261,11 @@ instalada. Os casos de análise começam em "Isto é burla?":
 | Controlo remoto instalado | Instalar uma das aplicações da lista (por exemplo AnyDesk) e abrir o passo 4 do guia | Cartão "Controlo remoto neste telemóvel" com o nome da aplicação |
 | Sem controlo remoto | Abrir o passo 4 sem nenhuma dessas aplicações | Só o texto do passo; nenhum cartão, nenhuma frase de descanso |
 | Desinstalar e voltar | Com o cartão visível, desinstalar a aplicação nas definições e voltar à app | O cartão desaparece |
+| Arena, burla típica | No início, "Para a demonstração...", escrever "Ola, mudei de numero. Guarda este contacto. Preciso de dinheiro urgente." e analisar | Dois cartões em tons de alerta, os dois com "Dá alerta" e os seus motivos (`BundledArenaTest`) |
+| Arena, sem sinais | Escrever "Levas o pao para o jantar?" e analisar | Os dois "Sem alerta", em tons neutros, com a frase de confirmar por outro canal |
+| Arena, palavras desconhecidas | Escrever "zzzzqqqq xxxxwwww" e analisar | O cartão do Naive Bayes diz "Não avaliou" e que não reconhece as palavras; só as regras têm opinião |
+| Arena, caso limite | Analisar vazio, só emoji ou um texto enorme | Um só cartão com o motivo, ou os dois com o aviso de corte |
+| Arena, sem modelo | Apagar `bayes-model.txt` de `assets/` e compilar de novo (depois, `:core:exportModel` repõe-no) | O ecrã avisa que o Naive Bayes não carregou; "Isto é burla?" continua a funcionar |
 
 Os testes automáticos cobrem as decisões. As peças que falam com o Android
 (`AndroidSpeechEngine`, `PhoneIntents.kt`, `PreferencesProgressStore`, o botão de ligar e os
@@ -269,6 +282,23 @@ legítimas. Cada palavra vale `ln P(palavra | burla) - ln P(palavra | legítima)
   diz que a mensagem não foi reconhecida.
 - Os motivos são as até três palavras que mais puxam para burla.
 - Usa a mesma interface `Detector` que as regras. A app usa as regras até à comparação.
+
+A app traz o modelo já treinado em `app/src/main/assets/bayes-model.txt`: só as contagens de
+cada palavra nas burlas e nas legítimas, nunca os textos das mensagens. As palavras são as das
+mensagens inventadas do desenvolvimento, incluindo nomes e códigos fictícios. Treinou-se só com
+o desenvolvimento. Gera-se e confere-se com:
+
+```powershell
+.\gradlew.bat :core:exportModel
+```
+
+```powershell
+.\gradlew.bat :core:checkModel
+```
+
+O segundo falha se o ficheiro estiver desatualizado em relação a `data/desenvolvimento/`, e
+corre também com `.\gradlew.bat check`. O formato está explicado em `ModelFile.kt` e tem testes
+(`ModelFileTest`).
 
 Testes em `core/src/test/kotlin/com/theguard/core/bayes/`, com um treino pequeno cujas contas
 se fazem à mão.

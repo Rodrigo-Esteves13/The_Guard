@@ -1,20 +1,13 @@
 package com.theguard.ui.analysis
 
-import android.content.ClipboardManager
-import android.content.Context
-import android.text.Html
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,21 +26,15 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.theguard.R
 import com.theguard.core.detect.Analysis
 import com.theguard.core.detect.Signal
-import com.theguard.core.text.TextPreparer
 import com.theguard.speech.SpeechState
 import com.theguard.ui.common.BigTonalButton
-import com.theguard.ui.common.ButtonMinHeight
 import com.theguard.ui.common.GuardScreen
 import com.theguard.ui.common.ItemSpacing
+import com.theguard.ui.common.MessageActions
+import com.theguard.ui.common.MessageField
 import com.theguard.ui.common.ScreenHeader
+import com.theguard.ui.common.readClipboardText
 import com.theguard.ui.theme.GuardTheme
-
-private const val MESSAGE_MIN_LINES = 4
-private const val MESSAGE_MAX_LINES = 10
-
-// O HTML tem etiquetas, por isso cabe mais do que no texto simples. Limita o trabalho de o
-// converter, que se faz antes do corte da mensagem.
-private const val MAX_HTML_CHARS = 4 * TextPreparer.MAX_RAW_CHARS
 
 /**
  * Ecrã "Isto é burla?". Só mostra o [state] e avisa quem o chama do que a pessoa fez.
@@ -98,11 +85,18 @@ fun AnalysisScreen(
 
     GuardScreen(modifier = modifier, onBack = onBack) {
         ScreenHeader(title = R.string.analysis_title, intro = R.string.analysis_intro)
-        MessageField(message = state.message, onMessageChange = onMessageChange)
-        ActionButtons(
+        MessageField(
+            message = state.message,
+            onMessageChange = onMessageChange,
+            label = R.string.analysis_message_label,
+        )
+        MessageActions(
             showClear = state.message.isNotEmpty() || state.result != null,
+            pasteLabel = R.string.analysis_paste,
+            submitLabel = R.string.analysis_analyze,
+            clearLabel = R.string.analysis_clear,
             onPaste = { runAndShowResult { onPaste(readClipboardText(context)) } },
-            onAnalyze = { runAndShowResult(onAnalyze) },
+            onSubmit = { runAndShowResult(onAnalyze) },
             onClear = onClear,
         )
         Column(
@@ -173,61 +167,6 @@ private fun Hint(@StringRes text: Int, modifier: Modifier = Modifier) {
         style = MaterialTheme.typography.bodyLarge,
         modifier = modifier,
     )
-}
-
-@Composable
-private fun MessageField(message: String, onMessageChange: (String) -> Unit) {
-    OutlinedTextField(
-        value = message,
-        onValueChange = onMessageChange,
-        label = { Text(stringResource(R.string.analysis_message_label)) },
-        textStyle = MaterialTheme.typography.bodyLarge,
-        minLines = MESSAGE_MIN_LINES,
-        maxLines = MESSAGE_MAX_LINES,
-        modifier = Modifier.fillMaxWidth(),
-    )
-}
-
-@Composable
-private fun ActionButtons(
-    showClear: Boolean,
-    onPaste: () -> Unit,
-    onAnalyze: () -> Unit,
-    onClear: () -> Unit,
-) {
-    val buttonModifier = Modifier
-        .fillMaxWidth()
-        .heightIn(min = ButtonMinHeight)
-
-    Column(verticalArrangement = Arrangement.spacedBy(ItemSpacing)) {
-        BigTonalButton(R.string.analysis_paste, onClick = onPaste)
-        Button(onClick = onAnalyze, modifier = buttonModifier) {
-            ButtonLabel(stringResource(R.string.analysis_analyze))
-        }
-        if (showClear) {
-            TextButton(onClick = onClear, modifier = buttonModifier) {
-                ButtonLabel(stringResource(R.string.analysis_clear))
-            }
-        }
-    }
-}
-
-@Composable
-private fun ButtonLabel(text: String) {
-    Text(text = text, style = MaterialTheme.typography.titleMedium)
-}
-
-/**
- * Texto copiado, ou nulo se não houver texto. Algumas apps copiam só HTML: nesse caso fica o
- * texto sem a formatação. Nunca abre ligações nem ficheiros da área de transferência.
- */
-private fun readClipboardText(context: Context): String? {
-    val clip = context.getSystemService(ClipboardManager::class.java)?.primaryClip ?: return null
-    if (clip.itemCount == 0) return null
-    val item = clip.getItemAt(0)
-    val text = item.text
-        ?: item.htmlText?.take(MAX_HTML_CHARS)?.let { Html.fromHtml(it, Html.FROM_HTML_MODE_LEGACY) }
-    return text?.toString()
 }
 
 @Preview(showBackground = true)

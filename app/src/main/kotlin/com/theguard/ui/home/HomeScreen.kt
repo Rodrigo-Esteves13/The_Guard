@@ -5,9 +5,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -16,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.theguard.R
 import com.theguard.guide.ScamStep
 import com.theguard.navigation.Screen
+import com.theguard.ui.common.ButtonMinHeight
 import com.theguard.ui.common.GuardScreen
 import com.theguard.ui.common.ScreenHeader
 import com.theguard.ui.theme.GuardTheme
@@ -53,6 +56,15 @@ fun HomeScreen(
             note = resumeStep?.let { stringResource(R.string.home_guide_resume, it, totalSteps) },
             onClick = { onOpen(Screen.SCAM_GUIDE) },
         )
+        // Para a demonstração do projeto, não para quem usa a app: fica discreto, no fim.
+        TextButton(
+            onClick = { onOpen(Screen.ARENA) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = ButtonMinHeight),
+        ) {
+            Text(text = stringResource(R.string.arena_open), style = MaterialTheme.typography.titleMedium)
+        }
     }
 }
 

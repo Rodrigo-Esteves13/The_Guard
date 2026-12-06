@@ -1,0 +1,141 @@
+package com.theguard.ui.arena
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import com.theguard.R
+import com.theguard.core.detect.Agreement
+import com.theguard.core.detect.Analysis
+import com.theguard.core.detect.SideBySide
+import com.theguard.core.detect.UnreadableReason
+import com.theguard.ui.analysis.BodyText
+import com.theguard.ui.analysis.CardTitle
+import com.theguard.ui.analysis.NeutralCard
+import com.theguard.ui.analysis.NoteList
+import com.theguard.ui.analysis.ResultCard
+import com.theguard.ui.analysis.SectionTitle
+import com.theguard.ui.analysis.SignalList
+import com.theguard.ui.analysis.unreadableHelp
+import com.theguard.ui.analysis.unreadableTitle
+import com.theguard.ui.common.ItemSpacing
+
+/**
+ * Zona por baixo dos botões: o problema, se o houve, e as respostas das duas abordagens à
+ * mesma mensagem. Nada aqui é clicável, para ninguém abrir uma ligação que venha numa mensagem.
+ */
+@Composable
+internal fun ArenaFeedback(
+    problem: ArenaProblem?,
+    result: SideBySide?,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(ItemSpacing)) {
+        if (problem != null) {
+            NeutralCard { BodyText(problemText(problem)) }
+        }
+        if (result != null) {
+            ArenaResult(result)
+        }
+    }
+}
+
+@StringRes
+private fun problemText(problem: ArenaProblem): Int = when (problem) {
+    ArenaProblem.CLIPBOARD_EMPTY -> R.string.problem_clipboard_empty
+    ArenaProblem.MODEL_UNAVAILABLE -> R.string.arena_problem_model_unavailable
+}
+
+@StringRes
+private fun agreementText(agreement: Agreement): Int = when (agreement) {
+    Agreement.BOTH_ALERT -> R.string.arena_agreement_both_alert
+    Agreement.ONLY_RULES -> R.string.arena_agreement_only_rules
+    Agreement.ONLY_BAYES -> R.string.arena_agreement_only_bayes
+    Agreement.NEITHER_ALERT -> R.string.arena_agreement_neither
+    Agreement.BAYES_NOT_EVALUATED -> R.string.arena_agreement_bayes_unknown
+    // Nunca é mostrado: sem texto para analisar, o cartão de texto ilegível trata do caso.
+    Agreement.UNREADABLE -> R.string.unreadable_empty_help
+}
+
+@Composable
+private fun ArenaResult(result: SideBySide) {
+    // Sem texto para analisar as duas dizem o mesmo: um só cartão, como no ecrã normal.
+    if (result.agreement == Agreement.UNREADABLE) {
+        val reason = listOf(result.rules, result.bayes)
+            .filterIsInstance<Analysis.Unreadable>()
+            .firstOrNull()?.reason ?: UnreadableReason.EMPTY
+        NeutralCard {
+            CardTitle(unreadableTitle(reason))
+            BodyText(unreadableHelp(reason))
+        }
+        return
+    }
+
+    NeutralCard {
+        CardTitle(R.string.arena_agreement_title)
+        BodyText(agreementText(result.agreement))
+    }
+    ApproachCard(R.string.arena_rules_title, R.string.arena_rules_about, result.rules)
+    ApproachCard(
+        title = R.string.arena_bayes_title,
+        about = R.string.arena_bayes_about,
+        analysis = result.bayes,
+        evaluated = result.bayesEvaluated,
+    )
+}
+
+/**
+ * O cartão de uma abordagem. Só o alerta é destacado; "sem alerta" nunca fica a verde.
+ *
+ * @param evaluated falso quando a abordagem não conseguiu avaliar a mensagem: o cartão diz "Não
+ * avaliou" em vez de "Sem alerta".
+ */
+@Composable
+private fun ApproachCard(
+    @StringRes title: Int,
+    @StringRes about: Int,
+    analysis: Analysis,
+    evaluated: Boolean = true,
+) {
+    when (analysis) {
+        is Analysis.Alert -> ResultCard(
+            containerColor = MaterialTheme.colorScheme.errorContainer,
+            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        ) {
+            CardHeader(title, about, R.string.arena_verdict_alert)
+            SectionTitle(R.string.result_reasons_title)
+            SignalList(analysis.signals)
+            NoteList(analysis.notes)
+        }
+
+        is Analysis.NoAlert -> NeutralCard {
+            val verdict =
+                if (evaluated) R.string.arena_verdict_no_alert else R.string.arena_verdict_not_evaluated
+            CardHeader(title, about, verdict)
+            if (analysis.weakSignals.isNotEmpty()) {
+                SectionTitle(R.string.result_weak_signals_title)
+                SignalList(analysis.weakSignals)
+            }
+            NoteList(analysis.notes)
+        }
+
+        // Nunca chega aqui: o texto sem palavras já foi tratado antes dos cartões.
+        is Analysis.Unreadable -> Unit
+    }
+}
+
+@Composable
+private fun CardHeader(@StringRes title: Int, @StringRes about: Int, @StringRes verdict: Int) {
+    CardTitle(title)
+    BodyText(about)
+    Text(
+        text = stringResource(verdict),
+        style = MaterialTheme.typography.titleLarge,
+        fontWeight = FontWeight.Bold,
+    )
+}

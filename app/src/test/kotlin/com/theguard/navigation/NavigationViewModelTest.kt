@@ -52,6 +52,24 @@ class NavigationViewModelTest {
     }
 
     @Test
+    fun `a arena abre e repoe-se pelo nome`() {
+        navigation.open(Screen.ARENA)
+        assertEquals(Screen.ARENA, navigation.screen)
+
+        navigation.restore(Screen.ARENA.name)
+        assertEquals(Screen.ARENA, navigation.screen)
+    }
+
+    @Test
+    fun `partilha com texto sai da arena para a analise`() {
+        navigation.open(Screen.ARENA)
+
+        navigation.onShared(SharedInput.Text("mensagem inventada"))
+
+        assertEquals(Screen.ANALYSIS, navigation.screen)
+    }
+
+    @Test
     fun `nome desconhecido ou ausente leva ao inicio`() {
         navigation.open(Screen.ANALYSIS)
         navigation.restore("OUTRO")

@@ -86,6 +86,11 @@
     <string name="guide_help_body">Não tenha vergonha: estas burlas são feitas para enganar qualquer pessoa. Um familiar pode ajudar nos passos seguintes.</string>
     <string name="guide_device_title">Se instalou uma aplicação</string>
     <string name="guide_device_body">Se instalou uma aplicação que lhe pediram, ou deu acesso ao telemóvel ou ao computador, não escreva palavras-passe nesse aparelho. Leve-o a uma loja ou a um técnico que já conheça. Não aceite ajuda de quem lhe ligar a oferecer-se. Se não instalou nada, passe ao passo seguinte.</string>
+    <string name="guide_remote_title">Controlo remoto neste telemóvel</string>
+    <plurals name="guide_remote_body">
+        <item quantity="one">Encontrámos uma aplicação que deixa outra pessoa ver e usar o telemóvel: %1$s. Se foi alguém que lhe pediu para a instalar, não a abra e peça ajuda a alguém de confiança. Se tiver dúvidas, peça a alguém de confiança que verifique.</item>
+        <item quantity="other">Encontrámos aplicações que deixam outra pessoa ver e usar o telemóvel: %1$s. Se foi alguém que lhe pediu para as instalar, não as abra e peça ajuda a alguém de confiança. Se tiver dúvidas, peça a alguém de confiança que verifique.</item>
+    </plurals>
     <string name="guide_passwords_title">Mude as palavras-passe</string>
     <string name="guide_passwords_body">Faça isto se escreveu uma palavra-passe ou deu um código. Comece pelo banco e pelo email, depois as redes sociais. Se o código era do WhatsApp, peça ajuda para recuperar a conta e avise os seus contactos.</string>
     <string name="guide_evidence_title">Guarde as provas</string>

@@ -41,10 +41,20 @@ sealed interface Matcher {
         }
 
         /** Procura as palavras da expressão, seguidas, em qualquer ponto da mensagem. */
-        private fun containsInOrder(words: List<String>, phrase: List<PhraseWord>): Boolean =
-            words.windowed(phrase.size).any { window ->
-                window.zip(phrase).all { (word, expected) -> expected.accepts(word) }
+        private fun containsInOrder(words: List<String>, phrase: List<PhraseWord>): Boolean {
+            // Ciclos simples, sem criar listas por cada posição: a mensagem pode ter milhares
+            // de palavras e há centenas de expressões.
+            var start = 0
+            while (start + phrase.size <= words.size) {
+                var offset = 0
+                while (offset < phrase.size && phrase[offset].accepts(words[start + offset])) {
+                    offset++
+                }
+                if (offset == phrase.size) return true
+                start++
             }
+            return false
+        }
 
         private data class PhraseWord(val text: String, val isPrefix: Boolean) {
             fun accepts(word: String): Boolean =

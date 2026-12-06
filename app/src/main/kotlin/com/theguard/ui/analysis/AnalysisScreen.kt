@@ -33,6 +33,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.theguard.R
 import com.theguard.core.detect.Analysis
 import com.theguard.core.detect.Signal
+import com.theguard.core.text.TextPreparer
 import com.theguard.speech.SpeechState
 import com.theguard.ui.common.BigTonalButton
 import com.theguard.ui.common.ButtonMinHeight
@@ -43,6 +44,10 @@ import com.theguard.ui.theme.GuardTheme
 
 private const val MESSAGE_MIN_LINES = 4
 private const val MESSAGE_MAX_LINES = 10
+
+// O HTML tem etiquetas, por isso cabe mais do que no texto simples. Limita o trabalho de o
+// converter, que se faz antes do corte da mensagem.
+private const val MAX_HTML_CHARS = 4 * TextPreparer.MAX_RAW_CHARS
 
 /**
  * Ecrã "Isto é burla?". Só mostra o [state] e avisa quem o chama do que a pessoa fez.
@@ -220,7 +225,8 @@ private fun readClipboardText(context: Context): String? {
     val clip = context.getSystemService(ClipboardManager::class.java)?.primaryClip ?: return null
     if (clip.itemCount == 0) return null
     val item = clip.getItemAt(0)
-    val text = item.text ?: item.htmlText?.let { Html.fromHtml(it, Html.FROM_HTML_MODE_LEGACY) }
+    val text = item.text
+        ?: item.htmlText?.take(MAX_HTML_CHARS)?.let { Html.fromHtml(it, Html.FROM_HTML_MODE_LEGACY) }
     return text?.toString()
 }
 

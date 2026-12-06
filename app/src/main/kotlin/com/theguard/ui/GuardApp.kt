@@ -2,9 +2,19 @@ package com.theguard.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.theguard.guide.ScamGuide
+import com.theguard.guide.ScamStep
 import com.theguard.navigation.NavigationViewModel
 import com.theguard.navigation.Screen
+import com.theguard.remote.AndroidInstalledApps
+import com.theguard.remote.RemoteControlApps
 import com.theguard.speech.Speaker
 import com.theguard.ui.analysis.AnalysisScreen
 import com.theguard.ui.analysis.AnalysisViewModel
@@ -12,6 +22,20 @@ import com.theguard.ui.family.CallFamilyButton
 import com.theguard.ui.family.FamilyCheckScreen
 import com.theguard.ui.guide.ScamGuideScreen
 import com.theguard.ui.home.HomeScreen
+
+/**
+ * As aplicações de controlo remoto instaladas, só quando o guia chega ao passo que as mostra.
+ * Volta a perguntar ao Android sempre que a app regressa ao ecrã, por exemplo depois de a
+ * pessoa desinstalar uma aplicação nas definições.
+ */
+@Composable
+private fun remoteApps(step: ScamStep): List<String> {
+    if (step != ScamStep.CHECK_DEVICE) return emptyList()
+    val packageManager = LocalContext.current.packageManager
+    var returns by remember { mutableIntStateOf(0) }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { returns++ }
+    return remember(returns) { RemoteControlApps.installed(AndroidInstalledApps(packageManager)) }
+}
 
 /** Mostra o ecrã escolhido e liga cada um ao seu estado. */
 @Composable
@@ -61,6 +85,7 @@ fun GuardApp(
 
         Screen.SCAM_GUIDE -> ScamGuideScreen(
             step = guide.step,
+            remoteApps = remoteApps(guide.step),
             onNext = guide::next,
             onPrevious = guide::previous,
             onRestart = guide::restart,

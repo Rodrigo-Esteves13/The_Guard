@@ -1,0 +1,40 @@
+package com.theguard
+
+import com.theguard.remote.RemoteControlApps
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Test
+import java.io.File
+
+/**
+ * Garantias de privacidade que só o manifesto dá. Os testes da app correm na pasta `app/`.
+ *
+ * Lê o manifesto do código-fonte, não o do APK. O APK junta o das bibliotecas: uma permissão
+ * interna da própria app (`DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, que o Android não mostra
+ * a ninguém) e um recetor protegido do perfil de instalação. Nenhum pede nada ao utilizador.
+ */
+class ManifestTest {
+    private val manifest = File("src/main/AndroidManifest.xml").readText()
+        // Os comentários explicam o manifesto e podem falar do que ele não tem.
+        .replace(Regex("<!--.*?-->", RegexOption.DOT_MATCHES_ALL), "")
+
+    @Test
+    fun `a app nao pede nenhuma permissao`() {
+        assertFalse(manifest, "uses-permission" in manifest)
+    }
+
+    @Test
+    fun `so a atividade principal esta exposta a outras apps`() {
+        assertEquals(1, Regex("""android:exported="true"""").findAll(manifest).count())
+    }
+
+    @Test
+    fun `os pacotes de controlo remoto estao todos declarados em queries`() {
+        val declared = Regex("""<package\s+android:name="([^"]+)"""")
+            .findAll(manifest)
+            .map { it.groupValues[1] }
+            .toSet()
+
+        assertEquals(RemoteControlApps.known.map { it.packageName }.toSet(), declared)
+    }
+}

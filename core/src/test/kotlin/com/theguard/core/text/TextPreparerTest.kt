@@ -39,6 +39,15 @@ class TextPreparerTest {
     }
 
     @Test
+    fun `um caractere que cresce ao normalizar nao passa o limite`() {
+        // U+FDFA dá quatro palavras árabes (18 caracteres) ao normalizar.
+        val text = TextPreparer.prepare("ﷺ".repeat(TextPreparer.MAX_ANALYZED_CHARS))
+
+        assertTrue(text.normalized.length <= TextPreparer.MAX_ANALYZED_CHARS)
+        assertTrue(text.truncated)
+    }
+
+    @Test
     fun `mensagem curta nao e cortada`() {
         assertFalse(TextPreparer.prepare("olá").truncated)
     }

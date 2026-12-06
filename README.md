@@ -30,13 +30,20 @@ regressam a ele.
 - **É mesmo da família?:** o que fazer antes de enviar dinheiro ou códigos a alguém que diz
   ser da família.
 - **Já caí numa burla:** oito passos, um de cada vez. A app lembra o passo, mesmo depois de
-  fechada.
+  fechada. No passo "Se instalou uma aplicação", avisa se o telemóvel tem uma aplicação de
+  controlo remoto conhecida (AnyDesk, TeamViewer QuickSupport ou Host, AirDroid e as suas
+  versões de apoio e empresa, Splashtop SOS, Zoho Assist, RustDesk). Não encontrar nenhuma não
+  aparece como boa notícia: nada se mostra.
 
-A app não pede permissões nem usa a internet. O texto fica só em memória: não é gravado nem
+A app não pede permissões ao utilizador nem usa a internet (o Android junta uma permissão
+interna da própria app, que não aparece a ninguém). O texto fica só em memória: não é gravado nem
 registado, e no Android 13 ou superior não aparece na miniatura dos ecrãs recentes. Os
 contactos não são guardados: o Android só entrega o número que a pessoa escolher. A única
 coisa guardada é o passo do guia "Já caí numa burla", que fica no telemóvel e se apaga ao
-terminar ou recomeçar. A voz é um serviço do telemóvel, que pode precisar de internet se não
+terminar ou recomeçar. As aplicações de controlo remoto são procuradas só pelos nove
+identificadores da lista, declarados um a um no manifesto, e o resultado não é guardado; a app
+não vê as outras aplicações do telemóvel. O teclado do telemóvel pode aprender o que se escreve
+no campo da mensagem, o que a app não controla; colar a mensagem evita-o. A voz é um serviço do telemóvel, que pode precisar de internet se não
 tiver a voz portuguesa instalada.
 
 ## Requisitos
@@ -69,17 +76,28 @@ $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
 .\gradlew.bat assembleDebug
 ```
 
+```powershell
+.\gradlew.bat assembleRelease
+```
+
 Em Linux ou macOS usar `sh gradlew` em vez de `.\gradlew.bat`.
 
-O APK fica em `app/build/outputs/apk/debug/app-debug.apk`.
+Os APK ficam em `app/build/outputs/apk/debug/app-debug.apk` e
+`app/build/outputs/apk/release/app-release.apk`. O de entrega é o `release`: o de depuração traz
+ferramentas de programação (uma atividade de pré-visualização do Compose que outras apps
+podem abrir). O `release` é assinado com a chave de depuração do computador, que chega para
+instalar por APK; nenhuma chave de assinatura está no repositório.
 
 ## Instalar
 
 Com um telemóvel ligado (depuração USB ativa) ou um emulador aberto:
 
 ```powershell
-.\gradlew.bat installDebug
+.\gradlew.bat installRelease
 ```
+
+Ou copiar `app-release.apk` para o telemóvel e abri-lo (o Android pede para permitir instalar
+de fora da loja).
 
 ## Estrutura
 
@@ -92,6 +110,7 @@ Com um telemóvel ligado (depuração USB ativa) ou um emulador aberto:
 | `app/.../family/` | Ligar a um familiar: contactos, marcador e problemas possíveis |
 | `app/.../guide/` | Guia "Já caí numa burla": passos e passo guardado |
 | `app/.../navigation/` | Que ecrã está aberto |
+| `app/.../remote/` | Aplicações de controlo remoto conhecidas e como saber se estão instaladas |
 | `app/.../ui/home/`, `app/.../ui/guide/` | Ecrã de início e ecrã do guia |
 | `app/.../ui/family/`, `app/.../ui/common/` | Botão de ligar, "É mesmo da família?" e peças comuns |
 | `core/` | Kotlin puro, sem Android: modelo, leitura e validação dos dados, análise de mensagens |
@@ -204,8 +223,9 @@ Correm com `.\gradlew.bat test`.
 ### Casos da aplicação
 
 Com `.\gradlew.bat test` (`SharedInputTest`, `AnalysisViewModelTest`, `SpeakerTest`,
-`FamilyCallTest`, `ResultTextTest`, `ScamGuideTest` e `NavigationViewModelTest`) e à mão, num
-telemóvel ou emulador com a app instalada. Os casos de análise começam em "Isto é burla?":
+`FamilyCallTest`, `ResultTextTest`, `ScamGuideTest`, `NavigationViewModelTest`,
+`RemoteControlAppsTest` e `ManifestTest`) e à mão, num telemóvel ou emulador com a app
+instalada. Os casos de análise começam em "Isto é burla?":
 
 | Caso | Passos | Resultado esperado |
 |---|---|---|
@@ -230,6 +250,9 @@ telemóvel ou emulador com a app instalada. Os casos de análise começam em "Is
 | Partilha a meio de um guia | Com um guia aberto, partilhar uma mensagem | Abre a análise; o guia mantém o passo |
 | Sair a ouvir | Com a voz a ler, carregar em "Voltar ao início" | A leitura para |
 | Sem internet | Em modo de avião, abrir os três percursos | Funcionam; só a voz depende do telemóvel |
+| Controlo remoto instalado | Instalar uma das aplicações da lista (por exemplo AnyDesk) e abrir o passo 4 do guia | Cartão "Controlo remoto neste telemóvel" com o nome da aplicação |
+| Sem controlo remoto | Abrir o passo 4 sem nenhuma dessas aplicações | Só o texto do passo; nenhum cartão, nenhuma frase de descanso |
+| Desinstalar e voltar | Com o cartão visível, desinstalar a aplicação nas definições e voltar à app | O cartão desaparece |
 
 Os testes automáticos cobrem as decisões. As peças que falam com o Android
 (`AndroidSpeechEngine`, `PhoneIntents.kt`, `PreferencesProgressStore`, o botão de ligar e os

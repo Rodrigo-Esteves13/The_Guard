@@ -24,7 +24,7 @@ data class ParsedFile(
  */
 object MessageFileParser {
     private const val HEADER_MARK = "###"
-    private const val BYTE_ORDER_MARK = "﻿"
+    private const val BYTE_ORDER_MARK = "\uFEFF"
     private const val HEADER_EXAMPLE = "### A1-01 burla"
 
     private val idPattern = Regex("A[0-9]+-[0-9]+")

@@ -5,8 +5,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -17,12 +20,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.theguard.R
 import com.theguard.guide.ScamStep
 import com.theguard.ui.common.BigTonalButton
@@ -31,6 +36,8 @@ import com.theguard.ui.common.GuardScreen
 import com.theguard.ui.common.ItemSpacing
 import com.theguard.ui.common.ScreenHeader
 import com.theguard.ui.theme.GuardTheme
+
+private val NoticePadding = 16.dp
 
 private data class StepText(@StringRes val title: Int, @StringRes val body: Int)
 
@@ -53,6 +60,9 @@ private fun textOf(step: ScamStep): StepText = when (step) {
  * Ecrã "Já caí numa burla": um passo de cada vez.
  *
  * @param familyCall o botão de ligar a um familiar, mostrado no passo de pedir ajuda.
+ * @param remoteApps nomes das aplicações de controlo remoto instaladas, mostrados no passo do
+ * aparelho. Vazio: nada se mostra, porque não encontrar nenhuma não quer dizer que esteja tudo
+ * bem.
  */
 @Composable
 fun ScamGuideScreen(
@@ -63,6 +73,7 @@ fun ScamGuideScreen(
     onFinish: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    remoteApps: List<String> = emptyList(),
     familyCall: @Composable () -> Unit = {},
 ) {
     val scrollState = rememberScrollState()
@@ -80,7 +91,12 @@ fun ScamGuideScreen(
     // O passo em que o guia abriu. Se não for o primeiro, a pessoa está a retomar, e o que
     // ficou para trás pode ser de uma burla antiga: o "recomeçar" tem de se ver logo.
     val openedAt = rememberSaveable { step }
-    val resumed = !isFirst && step == openedAt
+    // Depois de mudar de passo, voltar ao do início não é retomar outra vez.
+    var movedAway by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(step) {
+        if (step != openedAt) movedAway = true
+    }
+    val resumed = !isFirst && !movedAway && step == openedAt
 
     GuardScreen(modifier = modifier, onBack = onBack, scrollState = scrollState) {
         ScreenHeader(title = R.string.guide_title, intro = R.string.guide_intro)
@@ -91,7 +107,7 @@ fun ScamGuideScreen(
             )
             BigTonalButton(R.string.guide_restart, onClick = onRestart)
         }
-        StepContent(step)
+        StepContent(step, remoteApps.takeIf { step == ScamStep.CHECK_DEVICE }.orEmpty())
         if (step == ScamStep.ASK_FOR_HELP) {
             familyCall()
         }
@@ -120,9 +136,12 @@ fun ScamGuideScreen(
     }
 }
 
-/** Número, título e explicação do passo. O TalkBack anuncia o passo novo quando muda. */
+/**
+ * Número, título e explicação do passo, e o aviso das aplicações de controlo remoto quando
+ * há. O TalkBack anuncia o passo novo quando muda.
+ */
 @Composable
-private fun StepContent(step: ScamStep) {
+private fun StepContent(step: ScamStep, remoteApps: List<String>) {
     val text = textOf(step)
     Column(
         modifier = Modifier
@@ -140,6 +159,39 @@ private fun StepContent(step: ScamStep) {
             modifier = Modifier.semantics { heading() },
         )
         Text(text = stringResource(text.body), style = MaterialTheme.typography.bodyLarge)
+        if (remoteApps.isNotEmpty()) {
+            RemoteAppsNotice(remoteApps)
+        }
+    }
+}
+
+/** Cartão de aviso: nomeia as aplicações encontradas e diz o que fazer. */
+@Composable
+private fun RemoteAppsNotice(remoteApps: List<String>) {
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.errorContainer,
+            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        ),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(NoticePadding),
+            verticalArrangement = Arrangement.spacedBy(ItemSpacing),
+        ) {
+            Text(
+                text = stringResource(R.string.guide_remote_title),
+                style = MaterialTheme.typography.titleLarge,
+            )
+            Text(
+                text = pluralStringResource(
+                    R.plurals.guide_remote_body,
+                    remoteApps.size,
+                    remoteApps.joinToString(),
+                ),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+        }
     }
 }
 

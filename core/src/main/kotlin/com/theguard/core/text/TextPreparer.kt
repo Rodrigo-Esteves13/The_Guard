@@ -45,8 +45,12 @@ object TextPreparer {
         val head = cutAt(raw, MAX_RAW_CHARS)
         // Os espaços juntam-se antes do corte, para não gastarem o limite.
         val cleaned = clean(head)
-        val truncated = raw.length > MAX_RAW_CHARS || cleaned.length > MAX_ANALYZED_CHARS
-        val normalized = normalize(cutAt(cleaned, MAX_ANALYZED_CHARS))
+        val normalizedAll = normalize(cutAt(cleaned, MAX_ANALYZED_CHARS))
+        // Alguns caracteres (por exemplo U+FDFA) dão muitas letras ao normalizar: corta-se de
+        // novo, para o texto analisado nunca passar do limite.
+        val normalized = cutAt(normalizedAll, MAX_ANALYZED_CHARS)
+        val truncated = raw.length > MAX_RAW_CHARS || cleaned.length > MAX_ANALYZED_CHARS ||
+            normalizedAll.length > MAX_ANALYZED_CHARS
         return PreparedText(normalized, words(normalized), truncated)
     }
 

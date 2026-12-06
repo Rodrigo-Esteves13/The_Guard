@@ -14,6 +14,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.theguard.R
+import com.theguard.guide.ScamStep
 import com.theguard.navigation.Screen
 import com.theguard.ui.common.GuardScreen
 import com.theguard.ui.common.ScreenHeader
@@ -84,6 +85,6 @@ private fun PathButton(
 @Composable
 private fun HomePreview() {
     GuardTheme {
-        HomeScreen(resumeStep = 3, totalSteps = 7, onOpen = {})
+        HomeScreen(resumeStep = 3, totalSteps = ScamStep.entries.size, onOpen = {})
     }
 }

@@ -20,6 +20,16 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    buildTypes {
+        // O APK a entregar. Sem a ferramenta de pré-visualização do Compose, que o APK de
+        // depuração traz e que deixa outras apps abrir ecrãs de exemplo.
+        // Assinado com a chave de depuração deste computador, que chega para instalar por APK.
+        // Nunca pôr uma chave de assinatura no repositório.
+        release {
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+
     buildFeatures {
         compose = true
     }

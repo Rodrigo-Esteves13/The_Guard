@@ -7,13 +7,29 @@
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
+        <!--
+          Aplicações de controlo remoto: o guia "Já caí numa burla" avisa se alguma está
+          instalada. Só estas, uma a uma; não há permissão para ver todas as aplicações.
+          Têm de ser as mesmas de RemoteControlApps.known (há um teste para isto).
+        -->
+        <package android:name="com.anydesk.anydeskandroid" />
+        <package android:name="com.teamviewer.quicksupport.market" />
+        <package android:name="com.teamviewer.host.market" />
+        <package android:name="com.sand.airdroid" />
+        <package android:name="com.sand.airsos" />
+        <package android:name="com.sand.airdroidbiz" />
+        <package android:name="com.splashtop.sos" />
+        <package android:name="com.zoho.assist.agent" />
+        <package android:name="com.carriez.flutter_hbb" />
     </queries>
 
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="false"
+        android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.OSeguranca">
 

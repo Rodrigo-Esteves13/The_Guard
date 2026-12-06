@@ -65,6 +65,8 @@ class AndroidSpeechEngine(context: Context) : SpeechEngine {
     }
 
     override fun shutdown() {
+        // O prazo e as respostas por entregar já não interessam a ninguém.
+        mainThread.removeCallbacksAndMessages(null)
         waitingForEnd.clear()
         textToSpeech?.shutdown()
         textToSpeech = null

@@ -99,7 +99,7 @@ Com um telemóvel ligado (depuração USB ativa) ou um emulador aberto:
 | `core/.../detect/` | Resultado da análise, interface comum dos detetores, casos limite |
 | `core/.../rules/` | Detetor por regras: lista de regras, pesos e limiar |
 | `core/.../bayes/` | Detetor Naive Bayes: contagem de palavras e pontuação |
-| `core/.../eval/` | Comparação das duas abordagens e medidas |
+| `core/.../eval/` | Comparação das duas abordagens, medidas, regra de decisão e execução no teste |
 | `data/desenvolvimento/` | Mensagens para afinar regras e treinar o modelo |
 | `data/teste/` | Mensagens para a avaliação final |
 | `gradle/libs.versions.toml` | Versões das dependências |
@@ -267,6 +267,27 @@ As regras são avaliadas diretamente; o Naive Bayes por validação cruzada em 1
 
 Os dois números não são comparáveis entre si: as regras foram afinadas com estas mensagens.
 A escolha faz-se com o conjunto de teste, numa única execução.
+
+### Execução no conjunto de teste
+
+Corre uma só vez, com os detetores já fechados:
+
+```powershell
+.\gradlew.bat :core:finalEvaluation -Pconfirmar=sim
+```
+
+Treina o Naive Bayes só no desenvolvimento, mede as duas abordagens no teste, aplica a regra de
+decisão e guarda o relatório em `resultados/teste.txt`, com contagens e identificadores, nunca o
+texto. Não corre sem a confirmação, com alterações sem commit, se o relatório já existir, ou se
+o teste não tiver 50 burlas, 50 legítimas, 20 casos difíceis e 3 autores que não escreveram o
+desenvolvimento. Nenhuma outra tarefa (`test`, `build`) a corre.
+
+Regra de decisão, escrita antes da execução (`DecisionRule`), por esta ordem:
+
+1. Se uma abordagem detetar pelo menos 3 burlas a mais sem ter mais de 5 falsos alarmes a mais,
+   é a escolhida.
+2. Senão, se os falsos alarmes diferirem em 2 ou menos, ficam as regras, que explicam melhor.
+3. Senão, ganha a que tiver menos falsos alarmes.
 
 ## Licença
 

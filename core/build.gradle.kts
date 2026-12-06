@@ -41,6 +41,20 @@ tasks.register<JavaExec>("compare") {
     jvmArgs("-Dstdout.encoding=UTF-8")
 }
 
+// ./gradlew :core:finalEvaluation -Pconfirmar=sim é a execução única no conjunto de teste.
+// Nenhuma outra tarefa (test, check, build) depende desta.
+tasks.register<JavaExec>("finalEvaluation") {
+    group = "verification"
+    description = "Execução única no conjunto de teste. Só com -Pconfirmar=sim."
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass.set("com.theguard.core.eval.FinalEvaluationKt")
+    args(
+        rootProject.projectDir.absolutePath,
+        providers.gradleProperty("confirmar").getOrElse(""),
+    )
+    jvmArgs("-Dstdout.encoding=UTF-8")
+}
+
 // ./gradlew :core:ruleReport mostra o efeito das regras. Só lê data/desenvolvimento.
 tasks.register<JavaExec>("ruleReport") {
     group = "verification"

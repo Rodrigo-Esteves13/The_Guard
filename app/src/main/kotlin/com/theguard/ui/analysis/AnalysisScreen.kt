@@ -27,6 +27,7 @@ import com.theguard.R
 import com.theguard.core.detect.Analysis
 import com.theguard.core.detect.Signal
 import com.theguard.speech.SpeechState
+import com.theguard.ui.common.Appear
 import com.theguard.ui.common.BigTonalButton
 import com.theguard.ui.common.GuardScreen
 import com.theguard.ui.common.ItemSpacing
@@ -84,7 +85,11 @@ fun AnalysisScreen(
     }
 
     GuardScreen(modifier = modifier, onBack = onBack) {
-        ScreenHeader(title = R.string.analysis_title, intro = R.string.analysis_intro)
+        ScreenHeader(
+            title = R.string.analysis_title,
+            intro = R.string.analysis_intro,
+            icon = R.drawable.ic_message,
+        )
         MessageField(
             message = state.message,
             onMessageChange = onMessageChange,
@@ -99,11 +104,11 @@ fun AnalysisScreen(
             onSubmit = { runAndShowResult(onAnalyze) },
             onClear = onClear,
         )
-        Column(
+        Appear(
+            key = state.result to state.problem,
             modifier = Modifier
                 .fillMaxWidth()
                 .bringIntoViewRequester(feedbackRequester),
-            verticalArrangement = Arrangement.spacedBy(ItemSpacing),
         ) {
             // Antes do cartão, para quem tem dificuldade em ler ver logo o botão.
             state.result?.let { result ->
@@ -139,6 +144,7 @@ private fun ListenControls(
         BigTonalButton(
             text = if (speaking) R.string.speech_stop else R.string.speech_listen,
             onClick = { if (speaking) onStopListening() else onListen(text) },
+            icon = if (speaking) R.drawable.ic_stop else R.drawable.ic_speaker,
         )
         // O conselho do volume não é anunciado: o TalkBack falaria por cima da leitura.
         if (speaking) {

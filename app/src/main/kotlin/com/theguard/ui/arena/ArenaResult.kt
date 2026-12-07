@@ -1,14 +1,21 @@
 package com.theguard.ui.arena
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import com.theguard.R
 import com.theguard.core.detect.Agreement
 import com.theguard.core.detect.Analysis
@@ -24,6 +31,9 @@ import com.theguard.ui.analysis.SignalList
 import com.theguard.ui.analysis.unreadableHelp
 import com.theguard.ui.analysis.unreadableTitle
 import com.theguard.ui.common.ItemSpacing
+
+private val VerdictIconSize = 28.dp
+private val VerdictIconSpacing = 8.dp
 
 /**
  * Zona por baixo dos botões: o problema, se o houve, e as respostas das duas abordagens à
@@ -133,9 +143,24 @@ private fun ApproachCard(
 private fun CardHeader(@StringRes title: Int, @StringRes about: Int, @StringRes verdict: Int) {
     CardTitle(title)
     BodyText(about)
-    Text(
-        text = stringResource(verdict),
-        style = MaterialTheme.typography.titleLarge,
-        fontWeight = FontWeight.Bold,
-    )
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(VerdictIconSpacing),
+    ) {
+        Icon(
+            painter = painterResource(verdictIcon(verdict)),
+            contentDescription = null,
+            modifier = Modifier.size(VerdictIconSize),
+        )
+        Text(
+            text = stringResource(verdict),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+        )
+    }
 }
+
+/** Triângulo só no alerta; "sem alerta" e "não avaliou" ficam com a interrogação. */
+@DrawableRes
+private fun verdictIcon(@StringRes verdict: Int): Int =
+    if (verdict == R.string.arena_verdict_alert) R.drawable.ic_warning else R.drawable.ic_question

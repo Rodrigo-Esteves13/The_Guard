@@ -1,11 +1,16 @@
 package com.theguard.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -20,6 +25,7 @@ import com.theguard.ui.analysis.AnalysisScreen
 import com.theguard.ui.analysis.AnalysisViewModel
 import com.theguard.ui.arena.ArenaScreen
 import com.theguard.ui.arena.ArenaViewModel
+import com.theguard.ui.common.Appear
 import com.theguard.ui.family.CallFamilyButton
 import com.theguard.ui.family.FamilyCheckScreen
 import com.theguard.ui.guide.ScamGuideScreen
@@ -61,53 +67,62 @@ fun GuardApp(
     // No início, voltar sai da app, como é habitual.
     BackHandler(enabled = navigation.screen != Screen.HOME, onBack = ::goHome)
 
-    when (navigation.screen) {
-        Screen.HOME -> HomeScreen(
-            resumeStep = if (guide.isFirst) null else guide.number,
-            totalSteps = guide.total,
-            onOpen = navigation::open,
-        )
+    // O fundo fica por trás enquanto o ecrã novo aparece.
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
+    ) {
+        Appear(key = navigation.screen, modifier = Modifier.fillMaxSize()) {
+            when (navigation.screen) {
+                Screen.HOME -> HomeScreen(
+                    resumeStep = if (guide.isFirst) null else guide.number,
+                    totalSteps = guide.total,
+                    onOpen = navigation::open,
+                )
 
-        Screen.ANALYSIS -> AnalysisScreen(
-            state = analysis.state,
-            onMessageChange = analysis::onMessageChange,
-            onAnalyze = analysis::analyze,
-            onPaste = analysis::paste,
-            onClear = analysis::clear,
-            onBack = ::goHome,
-            speech = speaker.state,
-            onListen = speaker::speak,
-            onStopListening = speaker::stop,
-            familyCall = { CallFamilyButton() },
-        )
+                Screen.ANALYSIS -> AnalysisScreen(
+                    state = analysis.state,
+                    onMessageChange = analysis::onMessageChange,
+                    onAnalyze = analysis::analyze,
+                    onPaste = analysis::paste,
+                    onClear = analysis::clear,
+                    onBack = ::goHome,
+                    speech = speaker.state,
+                    onListen = speaker::speak,
+                    onStopListening = speaker::stop,
+                    familyCall = { CallFamilyButton() },
+                )
 
-        Screen.FAMILY_CHECK -> FamilyCheckScreen(
-            onBack = ::goHome,
-            onOpenGuide = { navigation.open(Screen.SCAM_GUIDE) },
-            familyCall = { CallFamilyButton() },
-        )
+                Screen.FAMILY_CHECK -> FamilyCheckScreen(
+                    onBack = ::goHome,
+                    onOpenGuide = { navigation.open(Screen.SCAM_GUIDE) },
+                    familyCall = { CallFamilyButton() },
+                )
 
-        Screen.SCAM_GUIDE -> ScamGuideScreen(
-            step = guide.step,
-            remoteApps = remoteApps(guide.step),
-            onNext = guide::next,
-            onPrevious = guide::previous,
-            onRestart = guide::restart,
-            onFinish = {
-                guide.restart()
-                goHome()
-            },
-            onBack = ::goHome,
-            familyCall = { CallFamilyButton() },
-        )
+                Screen.SCAM_GUIDE -> ScamGuideScreen(
+                    step = guide.step,
+                    remoteApps = remoteApps(guide.step),
+                    onNext = guide::next,
+                    onPrevious = guide::previous,
+                    onRestart = guide::restart,
+                    onFinish = {
+                        guide.restart()
+                        goHome()
+                    },
+                    onBack = ::goHome,
+                    familyCall = { CallFamilyButton() },
+                )
 
-        Screen.ARENA -> ArenaScreen(
-            state = arena.state,
-            onMessageChange = arena::onMessageChange,
-            onCompare = arena::compare,
-            onPaste = arena::paste,
-            onClear = arena::clear,
-            onBack = ::goHome,
-        )
+                Screen.ARENA -> ArenaScreen(
+                    state = arena.state,
+                    onMessageChange = arena::onMessageChange,
+                    onCompare = arena::compare,
+                    onPaste = arena::paste,
+                    onClear = arena::clear,
+                    onBack = ::goHome,
+                )
+            }
+        }
     }
 }

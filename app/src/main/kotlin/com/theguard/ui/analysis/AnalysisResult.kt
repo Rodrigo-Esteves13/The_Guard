@@ -1,17 +1,23 @@
 package com.theguard.ui.analysis
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.theguard.R
@@ -22,6 +28,7 @@ import com.theguard.core.detect.UnreadableReason
 
 private val CardPadding = 16.dp
 private val CardSpacing = 12.dp
+private val TitleIconSize = 36.dp
 
 /**
  * Zona por baixo dos botões: o problema ao obter o texto e o resultado da análise.
@@ -63,7 +70,7 @@ private fun AlertCard(result: Analysis.Alert) {
         containerColor = MaterialTheme.colorScheme.errorContainer,
         contentColor = MaterialTheme.colorScheme.onErrorContainer,
     ) {
-        CardTitle(R.string.result_alert_title)
+        CardTitle(R.string.result_alert_title, icon = R.drawable.ic_warning)
         // O que fazer vem primeiro: é o mais importante e fica visível sem deslocar.
         BodyText(R.string.result_alert_advice)
         SectionTitle(R.string.result_reasons_title)
@@ -76,7 +83,7 @@ private fun AlertCard(result: Analysis.Alert) {
 @Composable
 private fun NoAlertCard(result: Analysis.NoAlert) {
     NeutralCard {
-        CardTitle(R.string.result_no_alert_title)
+        CardTitle(R.string.result_no_alert_title, icon = R.drawable.ic_question)
         BodyText(R.string.result_no_alert_explanation)
         if (result.weakSignals.isNotEmpty()) {
             SectionTitle(R.string.result_weak_signals_title)
@@ -125,9 +132,25 @@ internal fun ResultCard(
     }
 }
 
+/**
+ * @param icon desenho ao lado do título, só decorativo: o título diz o resultado, e quem não
+ * distingue as cores tem a forma.
+ */
 @Composable
-internal fun CardTitle(@StringRes text: Int) {
-    Text(text = stringResource(text), style = MaterialTheme.typography.headlineSmall)
+internal fun CardTitle(@StringRes text: Int, @DrawableRes icon: Int? = null) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(CardSpacing),
+    ) {
+        icon?.let {
+            Icon(
+                painter = painterResource(it),
+                contentDescription = null,
+                modifier = Modifier.size(TitleIconSize),
+            )
+        }
+        Text(text = stringResource(text), style = MaterialTheme.typography.headlineSmall)
+    }
 }
 
 @Composable

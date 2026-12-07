@@ -1,6 +1,5 @@
 package com.theguard.ui.arena
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -25,6 +24,7 @@ import com.theguard.R
 import com.theguard.core.detect.Analysis
 import com.theguard.core.detect.Signal
 import com.theguard.core.detect.SideBySide
+import com.theguard.ui.common.Appear
 import com.theguard.ui.common.GuardScreen
 import com.theguard.ui.common.MessageActions
 import com.theguard.ui.common.MessageField
@@ -88,7 +88,12 @@ fun ArenaScreen(
             onClear = onClear,
         )
         // Existe sempre, para o TalkBack anunciar o que aparece lá dentro.
-        Column(modifier = Modifier.bringIntoViewRequester(feedbackRequester)) {
+        Appear(
+            key = state.result to state.problem,
+            modifier = Modifier
+                .fillMaxWidth()
+                .bringIntoViewRequester(feedbackRequester),
+        ) {
             ArenaFeedback(
                 problem = state.problem,
                 result = state.result,

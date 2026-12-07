@@ -1,23 +1,32 @@
 package com.theguard.ui.common
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -25,6 +34,8 @@ import androidx.compose.ui.unit.dp
 import com.theguard.R
 
 private val ScreenPadding = 24.dp
+private val HeaderCircle = 56.dp
+private val HeaderIconSize = 32.dp
 
 /** Espaço entre os elementos de um ecrã. */
 val ItemSpacing = 16.dp
@@ -60,16 +71,43 @@ fun GuardScreen(
     }
 }
 
-/** Título do ecrã e uma frase de explicação. */
+/**
+ * Título do ecrã e uma frase de explicação.
+ *
+ * @param icon desenho do percurso, ao lado do título, para se reconhecer o ecrã.
+ */
 @Composable
-fun ScreenHeader(@StringRes title: Int, @StringRes intro: Int) {
+fun ScreenHeader(@StringRes title: Int, @StringRes intro: Int, @DrawableRes icon: Int? = null) {
     Column(verticalArrangement = Arrangement.spacedBy(ItemSpacing)) {
-        Text(
-            text = stringResource(title),
-            style = MaterialTheme.typography.headlineLarge,
-            modifier = Modifier.semantics { heading() },
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(ItemSpacing),
+        ) {
+            icon?.let { HeaderIcon(it) }
+            Text(
+                text = stringResource(title),
+                style = MaterialTheme.typography.headlineLarge,
+                modifier = Modifier.semantics { heading() },
+            )
+        }
         Text(text = stringResource(intro), style = MaterialTheme.typography.titleLarge)
+    }
+}
+
+@Composable
+private fun HeaderIcon(@DrawableRes icon: Int) {
+    Box(
+        modifier = Modifier
+            .size(HeaderCircle)
+            .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            painter = painterResource(icon),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+            modifier = Modifier.size(HeaderIconSize),
+        )
     }
 }
 
@@ -77,6 +115,6 @@ fun ScreenHeader(@StringRes title: Int, @StringRes intro: Int) {
 @Composable
 private fun BackHomeButton(onClick: () -> Unit) {
     FilledTonalButton(onClick = onClick, modifier = Modifier.heightIn(min = ButtonMinHeight)) {
-        Text(text = stringResource(R.string.back_home), style = MaterialTheme.typography.titleMedium)
+        ButtonContent(R.string.back_home, R.drawable.ic_back)
     }
 }

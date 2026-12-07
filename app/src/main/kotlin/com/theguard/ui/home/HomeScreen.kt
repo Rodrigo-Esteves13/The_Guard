@@ -1,17 +1,23 @@
 package com.theguard.ui.home
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -25,6 +31,7 @@ import com.theguard.ui.theme.GuardTheme
 
 private val ButtonPadding = 20.dp
 private val LineSpacing = 4.dp
+private val PathIconSize = 40.dp
 
 /**
  * Ecrã de início, com os três percursos da app.
@@ -39,18 +46,21 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
 ) {
     GuardScreen(modifier = modifier) {
-        ScreenHeader(title = R.string.app_name, intro = R.string.home_intro)
+        ScreenHeader(title = R.string.app_name, intro = R.string.home_intro, icon = R.drawable.ic_shield)
         PathButton(
+            icon = R.drawable.ic_message,
             title = R.string.analysis_title,
             hint = R.string.home_analysis_hint,
             onClick = { onOpen(Screen.ANALYSIS) },
         )
         PathButton(
+            icon = R.drawable.ic_family,
             title = R.string.family_check_title,
             hint = R.string.home_family_check_hint,
             onClick = { onOpen(Screen.FAMILY_CHECK) },
         )
         PathButton(
+            icon = R.drawable.ic_lifebuoy,
             title = R.string.guide_title,
             hint = R.string.home_guide_hint,
             note = resumeStep?.let { stringResource(R.string.home_guide_resume, it, totalSteps) },
@@ -68,9 +78,10 @@ fun HomeScreen(
     }
 }
 
-/** Botão grande com o nome do percurso e para que serve. */
+/** Botão grande com o desenho e o nome do percurso e para que serve. */
 @Composable
 private fun PathButton(
+    @DrawableRes icon: Int,
     @StringRes title: Int,
     @StringRes hint: Int,
     onClick: () -> Unit,
@@ -82,8 +93,14 @@ private fun PathButton(
         contentPadding = PaddingValues(ButtonPadding),
         modifier = Modifier.fillMaxWidth(),
     ) {
+        Icon(
+            painter = painterResource(icon),
+            contentDescription = null,
+            modifier = Modifier.size(PathIconSize),
+        )
+        Spacer(Modifier.width(ButtonPadding))
         Column(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(LineSpacing),
         ) {
             Text(text = stringResource(title), style = MaterialTheme.typography.headlineSmall)

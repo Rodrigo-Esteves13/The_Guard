@@ -40,6 +40,14 @@ regressam a ele.
   se concordam. É para a demonstração do projeto: o ecrã "Isto é burla?" continua a usar só as
   regras. O Naive Bayes vem já treinado num ficheiro de contagens de palavras (ver abaixo).
 
+### Aspeto
+
+Letra grande, botões largos e contraste alto, em modo claro e escuro. Cada percurso tem um
+desenho próprio, e o resultado tem um triângulo no alerta e uma interrogação quando não há
+sinais, para não depender só da cor. Não há verde nem visto de aprovação. Os ecrãs, os
+resultados e os passos do guia aparecem suavemente; com as animações desligadas no telemóvel,
+aparecem de imediato.
+
 ### Línguas
 
 A interface está em português e em inglês, e segue a língua do telemóvel: inglês se o telemóvel
@@ -129,7 +137,8 @@ de fora da loja).
 | `app/.../arena/`, `app/.../ui/arena/` | Ecrã "Duas abordagens": leitura do modelo que a app traz, estado e apresentação |
 | `app/src/main/assets/bayes-model.txt` | O Naive Bayes já treinado (só contagens de palavras); gerado por `:core:exportModel` |
 | `app/.../ui/home/`, `app/.../ui/guide/` | Ecrã de início e ecrã do guia |
-| `app/.../ui/family/`, `app/.../ui/common/` | Botão de ligar, "É mesmo da família?" e peças comuns |
+| `app/.../ui/family/`, `app/.../ui/common/` | Botão de ligar, "É mesmo da família?" e peças comuns (botões, base dos ecrãs, aparição suave) |
+| `app/.../ui/theme/`, `app/src/main/res/drawable/` | Cores, letras, formas e os desenhos dos ícones |
 | `core/` | Kotlin puro, sem Android: modelo, leitura e validação dos dados, análise de mensagens |
 | `core/.../text/` | Preparação do texto (minúsculas, sem acentos, palavras, limite de tamanho) |
 | `core/.../detect/` | Resultado da análise, interface comum dos detetores, casos limite, comparação lado a lado (`Arena`) |
@@ -247,8 +256,8 @@ Correm com `.\gradlew.bat test`.
 Com `.\gradlew.bat test` (`SharedInputTest`, `AnalysisViewModelTest`, `SpeakerTest`,
 `FamilyCallTest`, `ResultTextTest`, `ScamGuideTest`, `NavigationViewModelTest`,
 `RemoteControlAppsTest`, `ManifestTest`, `ArenaViewModelTest`, `BundledArenaTest`,
-`StringsTest`, `TranslationTest` e `SignalTextTest`) e à mão, num telemóvel ou emulador com a app
-instalada. Os casos de análise começam em "Isto é burla?" (nomes dos botões em português):
+`StringsTest`, `TranslationTest`, `SignalTextTest` e `GuardColorsTest`) e à mão, num telemóvel
+ou emulador com a app instalada. Os casos de análise começam em "Isto é burla?" (nomes dos botões em português):
 
 | Caso | Passos | Resultado esperado |
 |---|---|---|
@@ -283,6 +292,8 @@ instalada. Os casos de análise começam em "Isto é burla?" (nomes dos botões 
 | Arena, sem modelo | Apagar `bayes-model.txt` de `assets/` e compilar de novo (depois, `:core:exportModel` repõe-no) | O ecrã avisa que o Naive Bayes não carregou; "Isto é burla?" continua a funcionar |
 | Interface em inglês | Pôr o telemóvel (ou só a app) em inglês e analisar "mudei de numero, guarda este contacto" | "Warning: this may be a scam", com o motivo em inglês |
 | Mensagem em inglês | Analisar um texto em inglês | Aviso de que a deteção só funciona para português |
+| Animações desligadas | Nas definições de acessibilidade, remover as animações; analisar e avançar no guia | Tudo aparece de imediato, nada fica invisível |
+| Letra no dobro | Aumentar a letra do telemóvel ao máximo e percorrer os ecrãs | O texto cresce e o ecrã desloca-se; nada fica cortado |
 
 Os testes automáticos cobrem as decisões. As peças que falam com o Android
 (`AndroidSpeechEngine`, `PhoneIntents.kt`, `PreferencesProgressStore`, o botão de ligar e os

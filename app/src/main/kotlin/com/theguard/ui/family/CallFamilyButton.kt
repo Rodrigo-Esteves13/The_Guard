@@ -61,6 +61,7 @@ fun CallFamilyButton(modifier: Modifier = Modifier) {
             onClick = {
                 problem = startFamilyCall(::openContacts) { openDialer(context, it) }
             },
+            icon = R.drawable.ic_phone,
         )
         // Junto ao botão: por baixo do aviso podia ficar fora do ecrã.
         problem?.let { current ->

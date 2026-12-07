@@ -1,15 +1,18 @@
 package com.theguard.ui.guide
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -23,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -30,6 +34,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.theguard.R
 import com.theguard.guide.ScamStep
+import com.theguard.ui.common.Appear
 import com.theguard.ui.common.BigTonalButton
 import com.theguard.ui.common.ButtonMinHeight
 import com.theguard.ui.common.GuardScreen
@@ -38,6 +43,7 @@ import com.theguard.ui.common.ScreenHeader
 import com.theguard.ui.theme.GuardTheme
 
 private val NoticePadding = 16.dp
+private val ProgressHeight = 8.dp
 
 private data class StepText(@StringRes val title: Int, @StringRes val body: Int)
 
@@ -99,7 +105,11 @@ fun ScamGuideScreen(
     val resumed = !isFirst && !movedAway && step == openedAt
 
     GuardScreen(modifier = modifier, onBack = onBack, scrollState = scrollState) {
-        ScreenHeader(title = R.string.guide_title, intro = R.string.guide_intro)
+        ScreenHeader(
+            title = R.string.guide_title,
+            intro = R.string.guide_intro,
+            icon = R.drawable.ic_lifebuoy,
+        )
         if (resumed) {
             Text(
                 text = stringResource(R.string.guide_resumed),
@@ -107,6 +117,7 @@ fun ScamGuideScreen(
             )
             BigTonalButton(R.string.guide_restart, onClick = onRestart)
         }
+        GuideProgress(step)
         StepContent(step, remoteApps.takeIf { step == ScamStep.CHECK_DEVICE }.orEmpty())
         if (step == ScamStep.ASK_FOR_HELP) {
             familyCall()
@@ -137,17 +148,38 @@ fun ScamGuideScreen(
 }
 
 /**
+ * Barra com o quanto já se andou. É só desenho: o texto "Passo n de 8" diz o mesmo, por isso o
+ * TalkBack não a lê.
+ */
+@Composable
+private fun GuideProgress(step: ScamStep) {
+    val done by animateFloatAsState(
+        targetValue = (step.ordinal + 1f) / ScamStep.entries.size,
+        label = "guide-progress",
+    )
+    LinearProgressIndicator(
+        progress = { done },
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(ProgressHeight)
+            .clearAndSetSemantics {},
+        // Sem o ponto no fim da barra, que parece um botão.
+        drawStopIndicator = {},
+    )
+}
+
+/**
  * Número, título e explicação do passo, e o aviso das aplicações de controlo remoto quando
  * há. O TalkBack anuncia o passo novo quando muda.
  */
 @Composable
 private fun StepContent(step: ScamStep, remoteApps: List<String>) {
     val text = textOf(step)
-    Column(
+    Appear(
+        key = step,
         modifier = Modifier
             .fillMaxWidth()
             .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
-        verticalArrangement = Arrangement.spacedBy(ItemSpacing),
     ) {
         Text(
             text = stringResource(R.string.guide_progress, step.ordinal + 1, ScamStep.entries.size),

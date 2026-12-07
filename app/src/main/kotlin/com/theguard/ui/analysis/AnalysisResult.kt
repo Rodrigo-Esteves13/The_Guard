@@ -140,12 +140,25 @@ internal fun BodyText(@StringRes text: Int) {
     Text(text = stringResource(text), style = MaterialTheme.typography.bodyLarge)
 }
 
+/** O texto de uma linha na língua do telemóvel. */
+@Composable
+internal fun lineText(line: Line): String = when (line) {
+    is Line.Plain -> line.text
+    // Sem argumentos não se formata: um "%" num texto faria a formatação falhar.
+    is Line.Resource ->
+        if (line.args.isEmpty()) {
+            stringResource(line.id)
+        } else {
+            stringResource(line.id, *line.args.toTypedArray())
+        }
+}
+
 /** Um motivo por linha. */
 @Composable
 internal fun SignalList(signals: List<Signal>) {
     signals.forEach { signal ->
         Text(
-            text = stringResource(R.string.result_list_item, signal.reason),
+            text = stringResource(R.string.result_list_item, lineText(signalLine(signal))),
             style = MaterialTheme.typography.bodyLarge,
         )
     }

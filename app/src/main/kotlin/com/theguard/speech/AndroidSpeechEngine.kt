@@ -5,15 +5,20 @@ import android.os.Handler
 import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import com.theguard.R
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 
-private val Portuguese: Locale = Locale.forLanguageTag("pt-PT")
 private const val PREPARE_TIMEOUT_MILLIS = 8_000L
 
 /** [SpeechEngine] feito com a voz do próprio telemóvel. Responde sempre na linha principal. */
 class AndroidSpeechEngine(context: Context) : SpeechEngine {
     private val appContext = context.applicationContext
+
+    // A língua da voz é a dos textos que se leem: pt-PT, ou inglês com a app em inglês. Vem do
+    // contexto da atividade, que já tem a língua escolhida para a app.
+    private val voiceLocale: Locale =
+        Locale.forLanguageTag(context.getString(R.string.speech_language))
     private val mainThread = Handler(Looper.getMainLooper())
 
     // O Android avisa noutra linha de execução, por isso o mapa tem de a aguentar.
@@ -44,7 +49,7 @@ class AndroidSpeechEngine(context: Context) : SpeechEngine {
         textToSpeech = TextToSpeech(appContext) { status ->
             // Sem voz instalada o Android responde antes de o construtor acabar: adiar a
             // resposta garante que o textToSpeech já está guardado.
-            mainThread.post { answer { status == TextToSpeech.SUCCESS && usePortuguese() } }
+            mainThread.post { answer { status == TextToSpeech.SUCCESS && useAppLanguage() } }
         }
         // Há motores de voz que nunca respondem (desativados ou a atualizar): sem este prazo
         // o ecrã ficava para sempre a dizer que está a ler.
@@ -72,10 +77,10 @@ class AndroidSpeechEngine(context: Context) : SpeechEngine {
         textToSpeech = null
     }
 
-    private fun usePortuguese(): Boolean {
+    private fun useAppLanguage(): Boolean {
         val voice = textToSpeech ?: return false
-        // Valores negativos: falta a voz ou o português não é suportado.
-        if (voice.setLanguage(Portuguese) < TextToSpeech.LANG_AVAILABLE) return false
+        // Valores negativos: falta a voz ou a língua não é suportada.
+        if (voice.setLanguage(voiceLocale) < TextToSpeech.LANG_AVAILABLE) return false
         voice.setOnUtteranceProgressListener(listener)
         return true
     }

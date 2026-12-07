@@ -24,8 +24,8 @@ regressam a ele.
 - **Partilhar:** noutra app, selecionar o texto, escolher "Partilhar" e depois "O Segurança".
   Abre logo a análise.
 - **Ouvir:** com um resultado no ecrã, carregar em "Ouvir em voz alta". Lê o resultado, nunca a
-  mensagem recebida. Usa a voz em português do telemóvel; sem ela, a app avisa e o texto
-  continua no ecrã.
+  mensagem recebida. Usa a voz do telemóvel na língua da interface; sem ela, a app avisa e o
+  texto continua no ecrã.
 - **Ligar a um familiar:** escolher um número na lista de contactos do telemóvel; abre o
   marcador com esse número e a pessoa é que faz a chamada.
 - **É mesmo da família?:** o que fazer antes de enviar dinheiro ou códigos a alguém que diz
@@ -40,6 +40,15 @@ regressam a ele.
   se concordam. É para a demonstração do projeto: o ecrã "Isto é burla?" continua a usar só as
   regras. O Naive Bayes vem já treinado num ficheiro de contagens de palavras (ver abaixo).
 
+### Línguas
+
+A interface está em português e em inglês, e segue a língua do telemóvel: inglês se o telemóvel
+estiver em inglês, português nos outros casos testados (`pt-PT`, `pt-BR` e `fr-FR`). No
+Android 13 ou superior pode escolher-se só para esta app, nas definições do telemóvel, em
+Aplicações. **A deteção é só de mensagens em português**, nas duas línguas: a versão inglesa
+traduz os botões, os motivos, os guias e a voz, e diz isso no ecrã de análise. Em inglês a app
+chama-se "The Guard".
+
 A app não pede permissões ao utilizador nem usa a internet (o Android junta uma permissão
 interna da própria app, que não aparece a ninguém). O texto fica só em memória: não é gravado nem
 registado, e no Android 13 ou superior não aparece na miniatura dos ecrãs recentes. Os
@@ -49,7 +58,7 @@ terminar ou recomeçar. As aplicações de controlo remoto são procuradas só p
 identificadores da lista, declarados um a um no manifesto, e o resultado não é guardado; a app
 não vê as outras aplicações do telemóvel. O teclado do telemóvel pode aprender o que se escreve
 no campo da mensagem, o que a app não controla; colar a mensagem evita-o. A voz é um serviço do telemóvel, que pode precisar de internet se não
-tiver a voz portuguesa instalada.
+tiver instalada a voz da língua da interface.
 
 ## Requisitos
 
@@ -110,7 +119,8 @@ de fora da loja).
 |---|---|
 | `app/` | Aplicação Android (ecrãs em Jetpack Compose) |
 | `app/.../share/` | Validação do texto que chega por "Partilhar" |
-| `app/.../ui/analysis/` | Ecrã "Isto é burla?": estado, `ViewModel` e apresentação |
+| `app/.../ui/analysis/` | Ecrã "Isto é burla?": estado, `ViewModel`, apresentação e o texto de cada motivo (`SignalText`) |
+| `app/src/main/res/values/`, `values-en/` | Textos em português e a tradução inglesa |
 | `app/.../speech/` | Leitura em voz alta: decisão (`Speaker`) e voz do Android |
 | `app/.../family/` | Ligar a um familiar: contactos, marcador e problemas possíveis |
 | `app/.../guide/` | Guia "Já caí numa burla": passos e passo guardado |
@@ -180,6 +190,11 @@ do limiar o resultado é "sem sinais detetados", nunca "segura". As regras estã
 `core/src/main/kotlin/com/theguard/core/rules/RuleBook.kt` e só procuram no texto: não analisam
 sites, domínios nem endereços.
 
+A app mostra o motivo na língua do telemóvel, a partir do identificador da regra. Mudar um
+motivo é mudá-lo em `RuleBook.kt` e em `values/strings.xml` (`reason_...`), e rever o inglês em
+`values-en/strings.xml`; uma regra nova precisa também de uma linha em `SignalText.kt`. Os testes
+`SignalTextTest` e `TranslationTest` falham se algum destes ficar para trás.
+
 | Regra | Peso | O que procura |
 |---|---|---|
 | `new-number` | forte | alguém diz que tem um número novo |
@@ -231,9 +246,9 @@ Correm com `.\gradlew.bat test`.
 
 Com `.\gradlew.bat test` (`SharedInputTest`, `AnalysisViewModelTest`, `SpeakerTest`,
 `FamilyCallTest`, `ResultTextTest`, `ScamGuideTest`, `NavigationViewModelTest`,
-`RemoteControlAppsTest`, `ManifestTest`, `ArenaViewModelTest`, `BundledArenaTest` e
-`StringsTest`) e à mão, num telemóvel ou emulador com a app
-instalada. Os casos de análise começam em "Isto é burla?":
+`RemoteControlAppsTest`, `ManifestTest`, `ArenaViewModelTest`, `BundledArenaTest`,
+`StringsTest`, `TranslationTest` e `SignalTextTest`) e à mão, num telemóvel ou emulador com a app
+instalada. Os casos de análise começam em "Isto é burla?" (nomes dos botões em português):
 
 | Caso | Passos | Resultado esperado |
 |---|---|---|
@@ -266,6 +281,8 @@ instalada. Os casos de análise começam em "Isto é burla?":
 | Arena, palavras desconhecidas | Escrever "zzzzqqqq xxxxwwww" e analisar | O cartão do Naive Bayes diz "Não avaliou" e que não reconhece as palavras; só as regras têm opinião |
 | Arena, caso limite | Analisar vazio, só emoji ou um texto enorme | Um só cartão com o motivo, ou os dois com o aviso de corte |
 | Arena, sem modelo | Apagar `bayes-model.txt` de `assets/` e compilar de novo (depois, `:core:exportModel` repõe-no) | O ecrã avisa que o Naive Bayes não carregou; "Isto é burla?" continua a funcionar |
+| Interface em inglês | Pôr o telemóvel (ou só a app) em inglês e analisar "mudei de numero, guarda este contacto" | "Warning: this may be a scam", com o motivo em inglês |
+| Mensagem em inglês | Analisar um texto em inglês | Aviso de que a deteção só funciona para português |
 
 Os testes automáticos cobrem as decisões. As peças que falam com o Android
 (`AndroidSpeechEngine`, `PhoneIntents.kt`, `PreferencesProgressStore`, o botão de ligar e os

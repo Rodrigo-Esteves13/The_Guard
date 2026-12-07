@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<!--
+  Textos em português: são os de omissão (tools:locale="pt"). A tradução inglesa está em
+  values-en/strings.xml. Um texto novo aqui tem de ser traduzido lá (há um teste).
+-->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt">
     <string name="app_name">O Segurança</string>
 
     <!-- Ecrã "Isto é burla?" -->
@@ -15,13 +19,41 @@
     <string name="problem_share_without_text">O que partilhou não tem texto. Copie o texto da mensagem e carregue em «Colar mensagem».</string>
 
     <!-- Resultado -->
-    <string name="result_list_item">• %1$s</string>
+    <string name="result_list_item" translatable="false">• %1$s</string>
     <string name="result_alert_title">Cuidado: pode ser burla</string>
     <string name="result_alert_advice">Não responda, não pague e não carregue em ligações. Confirme por outro canal: ligue para um número que já conhece, como o do cartão ou da fatura. Não use o número da mensagem.</string>
     <string name="result_reasons_title">Porquê</string>
     <string name="result_no_alert_title">Sem sinais detetados</string>
     <string name="result_no_alert_explanation">Isto não garante que a mensagem seja verdadeira. Antes de responder ou pagar, confirme por outro canal, por exemplo ligando para um número que já tem.</string>
     <string name="result_weak_signals_title">Pontos a ter em atenção</string>
+
+    <!--
+      Motivos das regras: o nome é "reason_" mais o identificador da regra. O texto português é
+      igual ao de RuleBook.kt, no core (há um teste): mudar um motivo é mudar nos dois sítios.
+    -->
+    <string name="reason_new_number">Diz que tem um número novo. É assim que muitas burlas fingem ser um familiar.</string>
+    <string name="reason_mbway_receive">Pede que aceite ou confirme algo para receber dinheiro. No MB WAY, aceitar um pedido de dinheiro é pagar.</string>
+    <string name="reason_asks_for_code">Pede um código ou uma palavra-passe. Quem os tiver pode entrar nas suas contas.</string>
+    <string name="reason_remote_access">Fala de um vírus ou de apoio à distância. Não instale nada: outra pessoa pode controlar o telemóvel.</string>
+    <string name="reason_blackmail">Ameaça divulgar fotografias ou dados privados. Peça ajuda a um familiar ou à polícia.</string>
+    <string name="reason_phone_excuse">Diz que o telemóvel se estragou ou que está a usar outro. É uma desculpa comum para pedir dinheiro.</string>
+    <string name="reason_mentions_code">Fala de um código. Não o diga nem o escreva só porque uma mensagem pede.</string>
+    <string name="reason_prize_or_refund">Promete um prémio ou dinheiro a receber. Pode servir para pedir dados ou um pagamento.</string>
+    <string name="reason_easy_money">Promete dinheiro fácil ou um emprego sem esforço.</string>
+    <string name="reason_upfront_fee">Pede uma taxa, uma caução ou um sinal antes de receber alguma coisa.</string>
+    <string name="reason_threat">Ameaça com bloqueio, corte ou multa, para que aja sem pensar.</string>
+    <string name="reason_asks_for_data">Pede dados pessoais ou do banco.</string>
+    <string name="reason_by_mistake">Diz que fez algo por engano. Se disser que lhe enviou dinheiro, fale primeiro com o seu banco.</string>
+    <string name="reason_has_link">Tem uma ligação (link), que pode levar a uma página falsa.</string>
+    <string name="reason_urgency">Pressiona para agir depressa.</string>
+    <string name="reason_money">Fala de dinheiro ou de pagamentos.</string>
+
+    <!-- Motivos do Naive Bayes: iguais aos de NaiveBayesDetector.kt (há um teste). -->
+    <string name="reason_bayes_word">A palavra «%1$s» é mais comum em burlas.</string>
+    <string name="reason_bayes_link">Tem uma ligação, o que é mais comum em burlas.</string>
+    <string name="reason_bayes_number">Tem números, o que é mais comum em burlas.</string>
+    <string name="reason_bayes_general">O conjunto das palavras é mais comum em burlas.</string>
+    <string name="reason_bayes_unknown">Não reconheço as palavras desta mensagem, por isso não a consigo avaliar.</string>
 
     <!-- Mensagens que não se conseguem analisar -->
     <string name="unreadable_empty_title">Não há mensagem para analisar</string>
@@ -35,7 +67,8 @@
     <string name="note_truncated">Atenção: a mensagem é muito longa. Só o início foi analisado.</string>
     <string name="note_maybe_not_portuguese">Atenção: a mensagem parece estar em inglês. A deteção só foi feita para português.</string>
 
-    <!-- Ler em voz alta -->
+    <!-- Ler em voz alta. A voz tem de ser da mesma língua que os textos. -->
+    <string name="speech_language">pt-PT</string>
     <string name="speech_listen">Ouvir em voz alta</string>
     <string name="speech_stop">Parar de ouvir</string>
     <string name="speech_volume_hint">Se não ouvir nada, aumente o volume do telemóvel.</string>
@@ -49,7 +82,7 @@
 
     <!-- Comuns aos ecrãs -->
     <string name="back_home">Voltar ao início</string>
-    <string name="numbered_item">%1$d. %2$s</string>
+    <string name="numbered_item" translatable="false">%1$d. %2$s</string>
 
     <!-- Início -->
     <string name="home_intro">Escolha o que precisa.</string>

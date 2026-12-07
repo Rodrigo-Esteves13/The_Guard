@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Línguas da interface. Em Android 13 ou superior permite escolher a língua só para esta app,
+  nas definições do telemóvel. Em versões anteriores a app segue a língua do telemóvel.
+-->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="pt-PT" />
+    <locale android:name="en" />
+</locale-config>

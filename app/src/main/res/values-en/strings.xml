@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Tradução inglesa de values/strings.xml, com os mesmos nomes (há um teste). Só a interface é
+  traduzida: a deteção continua a ser apenas de mensagens em português, e o ecrã diz isso.
+  Sem contrações (apóstrofos obrigariam a escapar) e sem nunca dizer que algo é "safe".
+  «Confirme por outro canal» é "confirm another way": "Check" é só o nome do botão.
+-->
+<resources>
+    <string name="app_name">The Guard</string>
+
+    <!-- Ecrã "Isto é burla?" -->
+    <string name="analysis_title">Is this a scam?</string>
+    <string name="analysis_intro">Paste or type the message you received. Then tap “Check”. Only messages written in Portuguese can be checked.</string>
+    <string name="analysis_message_label">Message received</string>
+    <string name="analysis_paste">Paste message</string>
+    <string name="analysis_analyze">Check</string>
+    <string name="analysis_clear">Clear</string>
+
+    <!-- Quando não se consegue obter texto -->
+    <string name="problem_clipboard_empty">There is no copied text. Open the message, copy the text and tap “Paste message” again.</string>
+    <string name="problem_share_without_text">What you shared has no text. Copy the text of the message and tap “Paste message”.</string>
+
+    <!-- Resultado -->
+    <string name="result_alert_title">Warning: this may be a scam</string>
+    <string name="result_alert_advice">Do not reply, do not pay and do not tap any link. Confirm another way: call a number you already know, like the one on your card or on a bill. Do not use the number in the message.</string>
+    <string name="result_reasons_title">Why</string>
+    <string name="result_no_alert_title">No warning signs found</string>
+    <string name="result_no_alert_explanation">This does not guarantee that the message is genuine. Before you reply or pay, confirm another way, for example by calling a number you already have.</string>
+    <string name="result_weak_signals_title">Things to keep in mind</string>
+
+    <!-- Motivos das regras -->
+    <string name="reason_new_number">Says they have a new number. Many scams pretend to be a relative this way.</string>
+    <string name="reason_mbway_receive">Asks you to accept or confirm something to receive money. In MB WAY, a Portuguese payment app, accepting a money request means paying.</string>
+    <string name="reason_asks_for_code">Asks for a code or a password. Whoever has them can get into your accounts.</string>
+    <string name="reason_remote_access">Talks about a virus or remote support. Do not install anything: another person could control your phone.</string>
+    <string name="reason_blackmail">Threatens to publish private photos or data. Ask a relative or the police for help.</string>
+    <string name="reason_phone_excuse">Says their phone broke or that they are using another one. It is a common excuse to ask for money.</string>
+    <string name="reason_mentions_code">Mentions a code. Do not say it or type it just because a message asks you to.</string>
+    <string name="reason_prize_or_refund">Promises a prize or money you are owed. It may be used to ask for your data or a payment.</string>
+    <string name="reason_easy_money">Promises easy money or a job with no effort.</string>
+    <string name="reason_upfront_fee">Asks for a fee or a deposit before you get something.</string>
+    <string name="reason_threat">Threatens to block an account, cut off a service or fine you, so that you act without thinking.</string>
+    <string name="reason_asks_for_data">Asks for personal or bank details.</string>
+    <string name="reason_by_mistake">Says something was done by mistake. If they say they sent you money, talk to your bank first.</string>
+    <string name="reason_has_link">Has a link, which may lead to a fake page.</string>
+    <string name="reason_urgency">Pushes you to act quickly.</string>
+    <string name="reason_money">Talks about money or payments.</string>
+
+    <!-- Motivos do Naive Bayes. A palavra é a da mensagem, em português. -->
+    <string name="reason_bayes_word">The word “%1$s” is more common in scams.</string>
+    <string name="reason_bayes_link">Has a link, which is more common in scams.</string>
+    <string name="reason_bayes_number">Has numbers, which is more common in scams.</string>
+    <string name="reason_bayes_general">The words, taken together, are more common in scams.</string>
+    <string name="reason_bayes_unknown">I do not recognise the words in this message, so I cannot judge it.</string>
+
+    <!-- Mensagens que não se conseguem analisar -->
+    <string name="unreadable_empty_title">There is no message to check</string>
+    <string name="unreadable_empty_help">Paste or type the message in the box and tap “Check”.</string>
+    <string name="unreadable_no_words_title">We found no words</string>
+    <string name="unreadable_no_words_help">The text has no letters. Copy the whole message, paste it in the box and tap “Check”. If in doubt, confirm another way.</string>
+    <string name="unreadable_too_long_title">The message is too long</string>
+    <string name="unreadable_too_long_help">We found no words in the part that was read. Tap “Clear”, copy only the part with words and try again.</string>
+
+    <!-- Avisos sobre a leitura -->
+    <string name="note_truncated">Note: the message is very long. Only the beginning was checked.</string>
+    <string name="note_maybe_not_portuguese">Note: the message seems to be in English. Detection only works for Portuguese.</string>
+
+    <!-- Ler em voz alta -->
+    <string name="speech_language">en-GB</string>
+    <string name="speech_listen">Read aloud</string>
+    <string name="speech_stop">Stop reading</string>
+    <string name="speech_volume_hint">If you hear nothing, turn up the volume of the phone.</string>
+    <string name="speech_unavailable">This phone could not read aloud in English. The result is written on this screen. You can ask a relative to install the English voice in the phone settings and open the app again.</string>
+
+    <!-- Ligar a um familiar -->
+    <string name="call_family">Call a relative</string>
+    <string name="call_family_hint">Choose a number you had already saved, never the one in the message. The call only starts when you press the call button.</string>
+    <string name="call_problem_no_number">That contact has no phone number. Tap again and choose another one.</string>
+    <string name="call_problem_no_phone">The phone could not be opened on this device. Use another phone to call a number you already know.</string>
+
+    <!-- Comuns aos ecrãs -->
+    <string name="back_home">Back to start</string>
+
+    <!-- Início -->
+    <string name="home_intro">Choose what you need.</string>
+    <string name="home_analysis_hint">Check a message I received</string>
+    <string name="home_family_check_hint">Someone in the family asks for money or says their number changed</string>
+    <string name="home_guide_hint">What to do now, step by step</string>
+    <string name="home_guide_resume">You stopped at step %1$d of %2$d.</string>
+
+    <!-- Arena -->
+    <string name="arena_open">For the demonstration: compare the two approaches</string>
+    <string name="arena_title">Two approaches</string>
+    <string name="arena_intro">Type or paste a message and tap “Check”. See what the hand-written rules say and what Naive Bayes says. Naive Bayes learned from examples. Only messages written in Portuguese can be checked.</string>
+    <string name="arena_compare">Check</string>
+    <string name="arena_message_label">Message to compare</string>
+    <string name="arena_app_uses">The app uses the rules on the “Is this a scam?” screen.</string>
+    <string name="arena_agreement_title">Comparison result</string>
+    <string name="arena_agreement_both_alert">Both approaches raise a warning.</string>
+    <string name="arena_agreement_only_rules">Only the rules raise a warning. The approaches do not always agree: if in doubt, confirm another way.</string>
+    <string name="arena_agreement_only_bayes">Only Naive Bayes raises a warning. The approaches do not always agree: if in doubt, confirm another way.</string>
+    <string name="arena_agreement_neither">Neither approach raises a warning. This does not guarantee that the message is genuine: confirm another way.</string>
+    <string name="arena_rules_title">Hand-written rules</string>
+    <string name="arena_rules_about">Each rule has a reason written in plain words, which can be read and changed.</string>
+    <string name="arena_bayes_title">Naive Bayes</string>
+    <string name="arena_bayes_about">It learned from made-up messages, by counting the words of each kind. The reasons are the words that weighed most.</string>
+    <string name="arena_agreement_bayes_unknown">Naive Bayes does not recognise any word in this message and did not judge it. Only the rules have an opinion. Always confirm another way.</string>
+    <string name="arena_verdict_not_evaluated">Did not judge</string>
+    <string name="arena_verdict_alert">Warning</string>
+    <string name="arena_verdict_no_alert">No warning</string>
+    <string name="arena_problem_model_unavailable">Naive Bayes could not be loaded on this phone. The “Is this a scam?” screen still works.</string>
+
+    <!-- Guia "É mesmo da família?" -->
+    <string name="family_check_title">Is it really family?</string>
+    <string name="family_check_intro">For when someone says they are family and asks for money or a code, or says their number changed.</string>
+    <string name="family_check_wait">For now, do not send money or codes, even if they say it is urgent or a secret.</string>
+    <string name="family_check_known_number">Call that person on the number you had already saved. Do not use the new number or the one in the message.</string>
+    <string name="family_check_ask">If they answer, ask whether they really made the request.</string>
+    <string name="family_check_no_answer">If they do not answer, do not pay. Try again later or call another relative who can confirm.</string>
+    <string name="family_check_voice">Do not trust only the voice or the photo: they can be copied.</string>
+    <string name="family_check_already_sent">I already sent money or codes</string>
+
+    <!-- Guia "Já caí numa burla" -->
+    <string name="guide_title">I was scammed</string>
+    <string name="guide_intro">One step at a time. You can close the app: it comes back to the same step.</string>
+    <string name="guide_progress">Step %1$d of %2$d</string>
+    <string name="guide_next">Next step</string>
+    <string name="guide_previous">Previous step</string>
+    <string name="guide_finish">Finish</string>
+    <string name="guide_restart">Start again from the beginning</string>
+    <string name="guide_resumed">You are continuing where you stopped. If this is a new scam, start again from the beginning.</string>
+
+    <string name="guide_stop_title">Stop now</string>
+    <string name="guide_stop_body">Do not pay anything else and do not reply. If you are on a call, hang up. If you installed an application that someone asked you to install, or gave access to your phone, turn off Wi-Fi and mobile data: calls still work. Only turn them back on after someone you trust has looked at the phone. Do not delete the messages, because they are your evidence.</string>
+    <string name="guide_bank_title">Call your bank</string>
+    <string name="guide_bank_body">Use the number on the back of your card or on your bank papers, never the one in the message. Say you were scammed. Ask them to stop the payment, block the card and change the password and codes of your account. The sooner the better. If you gave no money or bank details, go to the next step.</string>
+    <string name="guide_help_title">Ask someone you trust for help</string>
+    <string name="guide_help_body">Do not be ashamed: these scams are made to fool anyone. A relative can help with the next steps.</string>
+    <string name="guide_device_title">If you installed an application</string>
+    <string name="guide_device_body">If you installed an application that someone asked you to install, or gave access to your phone or computer, do not type passwords on that device. Take it to a shop or a technician you already know. Do not accept help from someone who calls you to offer it. If you installed nothing, go to the next step.</string>
+    <string name="guide_remote_title">Remote control on this phone</string>
+    <plurals name="guide_remote_body">
+        <item quantity="one">We found an application that lets another person see and use the phone: %1$s. If someone asked you to install it, do not open it and ask someone you trust for help. If in doubt, ask someone you trust to check.</item>
+        <item quantity="other">We found applications that let another person see and use the phone: %1$s. If someone asked you to install them, do not open them and ask someone you trust for help. If in doubt, ask someone you trust to check.</item>
+    </plurals>
+    <string name="guide_passwords_title">Change your passwords</string>
+    <string name="guide_passwords_body">Do this if you typed a password or gave a code. Start with the bank and email, then social networks. If the code was for WhatsApp, ask for help to recover the account and warn your contacts.</string>
+    <string name="guide_evidence_title">Keep the evidence</string>
+    <string name="guide_evidence_body">Do not delete anything. Take pictures of the screen with the messages and the calls you received. Gather the payment receipts. Write down on paper the date, the amount, the number that contacted you and where the money went.</string>
+    <string name="guide_report_title">Report it</string>
+    <string name="guide_report_body">Go to the police (PSP or GNR) or to the Polícia Judiciária and take the evidence. You can also report it to the Ministério Público (public prosecutor) or online through Queixa Eletrónica. Do it as soon as you can.</string>
+    <string name="guide_second_scam_title">Watch out for a second scam</string>
+    <string name="guide_second_scam_body">Someone may call or write again, promising to give the money back and saying they are from the bank or the police. Do not pay anything and do not give codes. Hang up and call a number you already know.</string>
+</resources>

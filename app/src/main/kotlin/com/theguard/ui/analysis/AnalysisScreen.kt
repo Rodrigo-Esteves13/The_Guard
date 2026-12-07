@@ -132,14 +132,7 @@ private fun ListenControls(
     onListen: (String) -> Unit,
     onStopListening: () -> Unit,
 ) {
-    val text = joinForSpeech(
-        spokenLines(result).map { line ->
-            when (line) {
-                is Line.Resource -> stringResource(line.id)
-                is Line.Plain -> line.text
-            }
-        },
-    )
+    val text = joinForSpeech(spokenLines(result).map { line -> lineText(line) })
     val speaking = speech == SpeechState.SPEAKING
     Column(verticalArrangement = Arrangement.spacedBy(ItemSpacing)) {
         // Um só botão que muda de nome: com dois, o TalkBack perdia o foco na troca.

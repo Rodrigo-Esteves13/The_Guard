@@ -9,9 +9,10 @@ import com.theguard.core.detect.UnreadableReason
 // Que textos correspondem a cada resultado. O ecrã e a leitura em voz alta usam os mesmos;
 // a ordem está escrita duas vezes (nos cartões e em spokenLines): mudar nos dois sítios.
 
-/** Uma linha do resultado: um texto da app ou um motivo que veio da análise. */
+/** Uma linha do resultado: um texto da app, ou um texto já escrito que veio da análise. */
 internal sealed interface Line {
-    data class Resource(@StringRes val id: Int) : Line
+    /** @property args o que preenche os espaços do texto, como a palavra do Naive Bayes. */
+    data class Resource(@StringRes val id: Int, val args: List<String> = emptyList()) : Line
 
     data class Plain(val text: String) : Line
 }
@@ -49,7 +50,7 @@ internal fun spokenLines(result: Analysis): List<Line> = buildList {
             text(R.string.result_alert_title)
             text(R.string.result_alert_advice)
             text(R.string.result_reasons_title)
-            result.signals.forEach { add(Line.Plain(it.reason)) }
+            result.signals.forEach { add(signalLine(it)) }
             result.notes.forEach { text(noteText(it)) }
         }
         is Analysis.NoAlert -> {
@@ -57,7 +58,7 @@ internal fun spokenLines(result: Analysis): List<Line> = buildList {
             text(R.string.result_no_alert_explanation)
             if (result.weakSignals.isNotEmpty()) {
                 text(R.string.result_weak_signals_title)
-                result.weakSignals.forEach { add(Line.Plain(it.reason)) }
+                result.weakSignals.forEach { add(signalLine(it)) }
             }
             result.notes.forEach { text(noteText(it)) }
         }

@@ -56,6 +56,20 @@ class ResultTextTest {
     }
 
     @Test
+    fun `o aviso por cima do resultado e lido primeiro`() {
+        val result = Analysis.NoAlert(weakSignals = emptyList(), notes = emptySet())
+
+        assertEquals(
+            listOf(
+                resource(R.string.problem_clipboard_empty),
+                resource(R.string.result_no_alert_title),
+                resource(R.string.result_no_alert_explanation),
+            ),
+            spokenLines(result, InputProblem.CLIPBOARD_EMPTY),
+        )
+    }
+
+    @Test
     fun `cada linha acaba com pontuacao para a voz fazer pausa`() {
         val text = joinForSpeech(listOf("Cuidado", " Não pague. ", "Porquê:", ""))
 

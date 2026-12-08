@@ -1,5 +1,6 @@
 package com.theguard.ui.analysis
 
+import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import com.theguard.R
 import com.theguard.core.detect.Analysis
@@ -11,8 +12,14 @@ import com.theguard.core.detect.UnreadableReason
 
 /** Uma linha do resultado: um texto da app, ou um texto já escrito que veio da análise. */
 internal sealed interface Line {
-    /** @property args o que preenche os espaços do texto, como a palavra do Naive Bayes. */
-    data class Resource(@StringRes val id: Int, val args: List<String> = emptyList()) : Line
+    /**
+     * @property args o que preenche os espaços do texto: a palavra do Naive Bayes ou os números
+     * do passo do guia.
+     */
+    data class Resource(@StringRes val id: Int, val args: List<Any> = emptyList()) : Line
+
+    /** Um texto com singular e plural, escolhido por [count]. */
+    data class Plural(@PluralsRes val id: Int, val count: Int, val args: List<Any>) : Line
 
     data class Plain(val text: String) : Line
 }
@@ -39,12 +46,21 @@ internal fun unreadableHelp(reason: UnreadableReason): Int = when (reason) {
     UnreadableReason.TOO_LONG -> R.string.unreadable_too_long_help
 }
 
+@StringRes
+internal fun problemText(problem: InputProblem): Int = when (problem) {
+    InputProblem.CLIPBOARD_EMPTY -> R.string.problem_clipboard_empty
+    InputProblem.SHARE_WITHOUT_TEXT -> R.string.problem_share_without_text
+}
+
 /**
- * O que se lê em voz alta: o mesmo que está no cartão do resultado, pela mesma ordem. A
- * mensagem recebida nunca é lida.
+ * O que se lê em voz alta: o mesmo que está nos cartões, pela mesma ordem. A mensagem recebida
+ * nunca é lida.
+ *
+ * @param problem o aviso que está por cima do resultado, por exemplo quando colar falhou.
  */
-internal fun spokenLines(result: Analysis): List<Line> = buildList {
+internal fun spokenLines(result: Analysis, problem: InputProblem? = null): List<Line> = buildList {
     fun text(@StringRes id: Int) = add(Line.Resource(id))
+    problem?.let { text(problemText(it)) }
     when (result) {
         is Analysis.Alert -> {
             text(R.string.result_alert_title)

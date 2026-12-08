@@ -27,6 +27,7 @@ import com.theguard.navigation.Screen
 import com.theguard.ui.common.ButtonMinHeight
 import com.theguard.ui.common.GuardScreen
 import com.theguard.ui.common.ScreenHeader
+import com.theguard.ui.common.hasRoomForDecoration
 import com.theguard.ui.theme.GuardTheme
 
 private val ButtonPadding = 20.dp
@@ -93,12 +94,14 @@ private fun PathButton(
         contentPadding = PaddingValues(ButtonPadding),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Icon(
-            painter = painterResource(icon),
-            contentDescription = null,
-            modifier = Modifier.size(PathIconSize),
-        )
-        Spacer(Modifier.width(ButtonPadding))
+        if (hasRoomForDecoration()) {
+            Icon(
+                painter = painterResource(icon),
+                contentDescription = null,
+                modifier = Modifier.size(PathIconSize),
+            )
+            Spacer(Modifier.width(ButtonPadding))
+        }
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(LineSpacing),

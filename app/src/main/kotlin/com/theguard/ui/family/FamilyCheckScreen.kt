@@ -21,21 +21,15 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.theguard.R
+import com.theguard.speech.SpeechState
+import com.theguard.ui.analysis.joinForSpeech
+import com.theguard.ui.analysis.lineText
 import com.theguard.ui.common.BigTonalButton
 import com.theguard.ui.common.GuardScreen
 import com.theguard.ui.common.ItemSpacing
+import com.theguard.ui.common.ListenControls
 import com.theguard.ui.common.ScreenHeader
 import com.theguard.ui.theme.GuardTheme
-
-// Pela ordem em que se fazem. Não há caixas para marcar: marcar tudo daria a ideia de que o
-// pedido ficou confirmado, e só a pessoa ao telefone o pode confirmar.
-private val FamilyChecks = listOf(
-    R.string.family_check_wait,
-    R.string.family_check_known_number,
-    R.string.family_check_ask,
-    R.string.family_check_no_answer,
-    R.string.family_check_voice,
-)
 
 // Em sp para o círculo crescer com a letra do telemóvel.
 private val BadgeSize = 36.sp
@@ -44,12 +38,17 @@ private val BadgeSize = 36.sp
  * Ecrã "É mesmo da família?": o que fazer antes de enviar dinheiro ou códigos.
  *
  * @param familyCall o botão de ligar a um familiar.
+ * @param speech estado da leitura em voz alta.
+ * @param onListen pede para ler o texto dado: o deste ecrã.
  */
 @Composable
 fun FamilyCheckScreen(
     onBack: () -> Unit,
     onOpenGuide: () -> Unit,
     modifier: Modifier = Modifier,
+    speech: SpeechState = SpeechState.IDLE,
+    onListen: (String) -> Unit = {},
+    onStopListening: () -> Unit = {},
     familyCall: @Composable () -> Unit = {},
 ) {
     GuardScreen(modifier = modifier, onBack = onBack) {
@@ -58,6 +57,8 @@ fun FamilyCheckScreen(
             intro = R.string.family_check_intro,
             icon = R.drawable.ic_family,
         )
+        val spoken = joinForSpeech(familySpeech().map { lineText(it) })
+        ListenControls(spoken, speech, onListen, onStopListening)
         FamilyChecks.forEachIndexed { index, check -> NumberedCheck(index + 1, check) }
         familyCall()
         BigTonalButton(R.string.family_check_already_sent, onClick = onOpenGuide)

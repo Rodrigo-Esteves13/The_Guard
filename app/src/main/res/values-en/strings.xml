@@ -70,7 +70,7 @@
     <string name="speech_listen">Read aloud</string>
     <string name="speech_stop">Stop reading</string>
     <string name="speech_volume_hint">If you hear nothing, turn up the volume of the phone.</string>
-    <string name="speech_unavailable">This phone could not read aloud in English. The result is written on this screen. You can ask a relative to install the English voice in the phone settings and open the app again.</string>
+    <string name="speech_unavailable">This phone could not read aloud in English. The text is written on this screen. You can ask a relative to install the English voice in the phone settings and open the app again.</string>
 
     <!-- Ligar a um familiar -->
     <string name="call_family">Call a relative</string>

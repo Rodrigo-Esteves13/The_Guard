@@ -23,7 +23,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -34,33 +33,20 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.theguard.R
 import com.theguard.guide.ScamStep
+import com.theguard.speech.SpeechState
+import com.theguard.ui.analysis.joinForSpeech
+import com.theguard.ui.analysis.lineText
 import com.theguard.ui.common.Appear
 import com.theguard.ui.common.BigTonalButton
 import com.theguard.ui.common.ButtonMinHeight
 import com.theguard.ui.common.GuardScreen
 import com.theguard.ui.common.ItemSpacing
+import com.theguard.ui.common.ListenControls
 import com.theguard.ui.common.ScreenHeader
 import com.theguard.ui.theme.GuardTheme
 
 private val NoticePadding = 16.dp
 private val ProgressHeight = 8.dp
-
-private data class StepText(@StringRes val title: Int, @StringRes val body: Int)
-
-/** Textos de cada passo. O `when` obriga a dar texto a um passo novo. */
-private fun textOf(step: ScamStep): StepText = when (step) {
-    ScamStep.STOP -> StepText(R.string.guide_stop_title, R.string.guide_stop_body)
-    ScamStep.CALL_BANK -> StepText(R.string.guide_bank_title, R.string.guide_bank_body)
-    ScamStep.ASK_FOR_HELP -> StepText(R.string.guide_help_title, R.string.guide_help_body)
-    ScamStep.CHECK_DEVICE -> StepText(R.string.guide_device_title, R.string.guide_device_body)
-    ScamStep.CHANGE_PASSWORDS ->
-        StepText(R.string.guide_passwords_title, R.string.guide_passwords_body)
-    ScamStep.KEEP_EVIDENCE ->
-        StepText(R.string.guide_evidence_title, R.string.guide_evidence_body)
-    ScamStep.REPORT -> StepText(R.string.guide_report_title, R.string.guide_report_body)
-    ScamStep.SECOND_SCAM ->
-        StepText(R.string.guide_second_scam_title, R.string.guide_second_scam_body)
-}
 
 /**
  * Ecrã "Já caí numa burla": um passo de cada vez.
@@ -69,6 +55,8 @@ private fun textOf(step: ScamStep): StepText = when (step) {
  * @param remoteApps nomes das aplicações de controlo remoto instaladas, mostrados no passo do
  * aparelho. Vazio: nada se mostra, porque não encontrar nenhuma não quer dizer que esteja tudo
  * bem.
+ * @param speech estado da leitura em voz alta.
+ * @param onListen pede para ler o texto dado: o do passo que está no ecrã.
  */
 @Composable
 fun ScamGuideScreen(
@@ -80,8 +68,16 @@ fun ScamGuideScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     remoteApps: List<String> = emptyList(),
+    speech: SpeechState = SpeechState.IDLE,
+    onListen: (String) -> Unit = {},
+    onStopListening: () -> Unit = {},
     familyCall: @Composable () -> Unit = {},
 ) {
+    // Mudar de passo cala a leitura do anterior.
+    LaunchedEffect(step) { onStopListening() }
+
+    // O aviso das aplicações de controlo remoto é só do passo do aparelho.
+    val apps = remoteApps.takeIf { step == ScamStep.CHECK_DEVICE }.orEmpty()
     val scrollState = rememberScrollState()
     // O passo novo começa a ver-se de cima. Rodar o telemóvel não mexe: o passo é o mesmo.
     var shownStep by rememberSaveable { mutableStateOf(step) }
@@ -118,7 +114,10 @@ fun ScamGuideScreen(
             BigTonalButton(R.string.guide_restart, onClick = onRestart)
         }
         GuideProgress(step)
-        StepContent(step, remoteApps.takeIf { step == ScamStep.CHECK_DEVICE }.orEmpty())
+        // Antes do texto, para quem tem dificuldade em ler ver logo o botão.
+        val spoken = joinForSpeech(guideSpeech(step, apps, resumed).map { lineText(it) })
+        ListenControls(spoken, speech, onListen, onStopListening)
+        StepContent(step, apps)
         if (step == ScamStep.ASK_FOR_HELP) {
             familyCall()
         }
@@ -216,11 +215,7 @@ private fun RemoteAppsNotice(remoteApps: List<String>) {
                 style = MaterialTheme.typography.titleLarge,
             )
             Text(
-                text = pluralStringResource(
-                    R.plurals.guide_remote_body,
-                    remoteApps.size,
-                    remoteApps.joinToString(),
-                ),
+                text = lineText(remoteAppsLine(remoteApps)),
                 style = MaterialTheme.typography.bodyLarge,
             )
         }

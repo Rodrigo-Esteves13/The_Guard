@@ -16,9 +16,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import com.theguard.R
 import com.theguard.core.detect.Analysis
@@ -87,7 +84,6 @@ fun ArenaScreen(
             onSubmit = { runAndShowResult(onCompare) },
             onClear = onClear,
         )
-        // Existe sempre, para o TalkBack anunciar o que aparece lá dentro.
         Appear(
             key = state.result to state.problem,
             modifier = Modifier
@@ -97,9 +93,7 @@ fun ArenaScreen(
             ArenaFeedback(
                 problem = state.problem,
                 result = state.result,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+                modifier = Modifier.fillMaxWidth(),
             )
         }
     }

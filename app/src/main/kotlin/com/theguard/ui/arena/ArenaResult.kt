@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.theguard.R
@@ -31,6 +32,7 @@ import com.theguard.ui.analysis.SignalList
 import com.theguard.ui.analysis.unreadableHelp
 import com.theguard.ui.analysis.unreadableTitle
 import com.theguard.ui.common.ItemSpacing
+import com.theguard.ui.common.announced
 
 private val VerdictIconSize = 28.dp
 private val VerdictIconSpacing = 8.dp
@@ -38,6 +40,9 @@ private val VerdictIconSpacing = 8.dp
 /**
  * Zona por baixo dos botões: o problema, se o houve, e as respostas das duas abordagens à
  * mesma mensagem. Nada aqui é clicável, para ninguém abrir uma ligação que venha numa mensagem.
+ *
+ * O TalkBack anuncia só o resumo. Cada abordagem é um bloco à parte, para se ouvir uma de cada
+ * vez.
  */
 @Composable
 internal fun ArenaFeedback(
@@ -46,11 +51,26 @@ internal fun ArenaFeedback(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(ItemSpacing)) {
-        if (problem != null) {
-            NeutralCard { BodyText(problemText(problem)) }
+        Column(
+            modifier = Modifier.announced(),
+            verticalArrangement = Arrangement.spacedBy(ItemSpacing),
+        ) {
+            if (problem != null) {
+                NeutralCard { BodyText(problemText(problem)) }
+            }
+            if (result != null) {
+                SummaryCard(result)
+            }
         }
-        if (result != null) {
-            ArenaResult(result)
+        // Sem texto para analisar as duas dizem o mesmo: fica só o resumo.
+        if (result != null && result.agreement != Agreement.UNREADABLE) {
+            ApproachCard(R.string.arena_rules_title, R.string.arena_rules_about, result.rules)
+            ApproachCard(
+                title = R.string.arena_bayes_title,
+                about = R.string.arena_bayes_about,
+                analysis = result.bayes,
+                evaluated = result.bayesEvaluated,
+            )
         }
     }
 }
@@ -72,9 +92,9 @@ private fun agreementText(agreement: Agreement): Int = when (agreement) {
     Agreement.UNREADABLE -> R.string.unreadable_empty_help
 }
 
+/** Se concordam ou não. Sem texto para analisar, explica porquê, como no ecrã normal. */
 @Composable
-private fun ArenaResult(result: SideBySide) {
-    // Sem texto para analisar as duas dizem o mesmo: um só cartão, como no ecrã normal.
+private fun SummaryCard(result: SideBySide) {
     if (result.agreement == Agreement.UNREADABLE) {
         val reason = listOf(result.rules, result.bayes)
             .filterIsInstance<Analysis.Unreadable>()
@@ -90,13 +110,6 @@ private fun ArenaResult(result: SideBySide) {
         CardTitle(R.string.arena_agreement_title)
         BodyText(agreementText(result.agreement))
     }
-    ApproachCard(R.string.arena_rules_title, R.string.arena_rules_about, result.rules)
-    ApproachCard(
-        title = R.string.arena_bayes_title,
-        about = R.string.arena_bayes_about,
-        analysis = result.bayes,
-        evaluated = result.bayesEvaluated,
-    )
 }
 
 /**
@@ -112,10 +125,13 @@ private fun ApproachCard(
     analysis: Analysis,
     evaluated: Boolean = true,
 ) {
+    // O TalkBack lê o cartão de uma vez.
+    val oneBlock = Modifier.semantics(mergeDescendants = true) {}
     when (analysis) {
         is Analysis.Alert -> ResultCard(
             containerColor = MaterialTheme.colorScheme.errorContainer,
             contentColor = MaterialTheme.colorScheme.onErrorContainer,
+            modifier = oneBlock,
         ) {
             CardHeader(title, about, R.string.arena_verdict_alert)
             SectionTitle(R.string.result_reasons_title)
@@ -123,7 +139,7 @@ private fun ApproachCard(
             NoteList(analysis.notes)
         }
 
-        is Analysis.NoAlert -> NeutralCard {
+        is Analysis.NoAlert -> NeutralCard(modifier = oneBlock) {
             val verdict =
                 if (evaluated) R.string.arena_verdict_no_alert else R.string.arena_verdict_not_evaluated
             CardHeader(title, about, verdict)

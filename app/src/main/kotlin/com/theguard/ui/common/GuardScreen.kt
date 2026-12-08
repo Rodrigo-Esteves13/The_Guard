@@ -11,10 +11,12 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -26,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -34,11 +37,21 @@ import androidx.compose.ui.unit.dp
 import com.theguard.R
 
 private val ScreenPadding = 24.dp
+
+// Num tablet ou com o telemóvel deitado, linhas muito compridas custam a ler.
+private val ContentMaxWidth = 600.dp
 private val HeaderCircle = 56.dp
 private val HeaderIconSize = 32.dp
 
 /** Espaço entre os elementos de um ecrã. */
 val ItemSpacing = 16.dp
+
+// A partir desta escala de letra do telemóvel, o espaço é todo para o texto.
+private const val LARGE_FONT_SCALE = 1.5f
+
+/** Falso com a letra muito grande: os desenhos decorativos tiravam largura ao texto. */
+@Composable
+fun hasRoomForDecoration(): Boolean = LocalDensity.current.fontScale < LARGE_FONT_SCALE
 
 /**
  * Base de todos os ecrãs: margens, deslocamento, espaço para o teclado e, quando há [onBack],
@@ -52,21 +65,28 @@ fun GuardScreen(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Scaffold(modifier = modifier.fillMaxSize()) { systemBarsPadding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(systemBarsPadding)
                 // Evita que o espaço da barra de baixo conte outra vez no espaço do teclado.
                 .consumeWindowInsets(systemBarsPadding)
                 .imePadding()
-                .verticalScroll(scrollState)
-                .padding(ScreenPadding),
-            verticalArrangement = Arrangement.spacedBy(ItemSpacing),
+                .verticalScroll(scrollState),
+            contentAlignment = Alignment.TopCenter,
         ) {
-            if (onBack != null) {
-                BackHomeButton(onBack)
+            Column(
+                modifier = Modifier
+                    .widthIn(max = ContentMaxWidth)
+                    .fillMaxWidth()
+                    .padding(ScreenPadding),
+                verticalArrangement = Arrangement.spacedBy(ItemSpacing),
+            ) {
+                if (onBack != null) {
+                    BackHomeButton(onBack)
+                }
+                content()
             }
-            content()
         }
     }
 }
@@ -83,7 +103,9 @@ fun ScreenHeader(@StringRes title: Int, @StringRes intro: Int, @DrawableRes icon
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(ItemSpacing),
         ) {
-            icon?.let { HeaderIcon(it) }
+            if (icon != null && hasRoomForDecoration()) {
+                HeaderIcon(icon)
+            }
             Text(
                 text = stringResource(title),
                 style = MaterialTheme.typography.headlineLarge,

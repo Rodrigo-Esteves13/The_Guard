@@ -23,9 +23,10 @@ regressam a ele.
 - **Escrever:** em "Isto é burla?", escrever no campo e carregar em "Analisar".
 - **Partilhar:** noutra app, selecionar o texto, escolher "Partilhar" e depois "O Segurança".
   Abre logo a análise.
-- **Ouvir:** com um resultado no ecrã, carregar em "Ouvir em voz alta". Lê o resultado, nunca a
-  mensagem recebida. Usa a voz do telemóvel na língua da interface; sem ela, a app avisa e o
-  texto continua no ecrã.
+- **Ouvir:** com um resultado no ecrã, em "É mesmo da família?" ou num passo de "Já caí numa
+  burla", carregar em "Ouvir em voz alta". Lê textos da app que estão no ecrã, nunca a mensagem
+  recebida. Usa a voz do telemóvel na língua da interface e a velocidade escolhida nas definições;
+  sem voz, a app avisa e o texto continua no ecrã.
 - **Ligar a um familiar:** escolher um número na lista de contactos do telemóvel; abre o
   marcador com esse número e a pessoa é que faz a chamada.
 - **É mesmo da família?:** o que fazer antes de enviar dinheiro ou códigos a alguém que diz
@@ -47,6 +48,16 @@ desenho próprio, e o resultado tem um triângulo no alerta e uma interrogação
 sinais, para não depender só da cor. Não há verde nem visto de aprovação. Os ecrãs, os
 resultados e os passos do guia aparecem suavemente; com as animações desligadas no telemóvel,
 aparecem de imediato.
+
+### Acessibilidade
+
+- A letra segue o tamanho escolhido no telemóvel. Com a letra muito grande (1,5 vezes ou mais),
+  os desenhos decorativos do início e dos cabeçalhos escondem-se para o texto ter largura.
+- Em ecrãs largos (tablet ou telemóvel deitado) o texto fica numa coluna ao centro.
+- Os dois guias e o resultado têm leitura em voz alta, sem precisar de nenhum leitor de ecrã.
+- Para o TalkBack: cada ecrã tem nome, os títulos são cabeçalhos, o resultado é anunciado
+  quando aparece e, nas duas abordagens, cada cartão é um bloco à parte. O comportamento com o
+  TalkBack ligado ainda não foi confirmado num telemóvel.
 
 ### Línguas
 
@@ -137,7 +148,7 @@ de fora da loja).
 | `app/.../arena/`, `app/.../ui/arena/` | Ecrã "Duas abordagens": leitura do modelo que a app traz, estado e apresentação |
 | `app/src/main/assets/bayes-model.txt` | O Naive Bayes já treinado (só contagens de palavras); gerado por `:core:exportModel` |
 | `app/.../ui/home/`, `app/.../ui/guide/` | Ecrã de início e ecrã do guia |
-| `app/.../ui/family/`, `app/.../ui/common/` | Botão de ligar, "É mesmo da família?" e peças comuns (botões, base dos ecrãs, aparição suave) |
+| `app/.../ui/family/`, `app/.../ui/common/` | Botão de ligar, "É mesmo da família?" e peças comuns (botões, base dos ecrãs, ouvir em voz alta, aparição suave) |
 | `app/.../ui/theme/`, `app/src/main/res/drawable/` | Cores, letras, formas e os desenhos dos ícones |
 | `core/` | Kotlin puro, sem Android: modelo, leitura e validação dos dados, análise de mensagens |
 | `core/.../text/` | Preparação do texto (minúsculas, sem acentos, palavras, limite de tamanho) |
@@ -256,7 +267,7 @@ Correm com `.\gradlew.bat test`.
 Com `.\gradlew.bat test` (`SharedInputTest`, `AnalysisViewModelTest`, `SpeakerTest`,
 `FamilyCallTest`, `ResultTextTest`, `ScamGuideTest`, `NavigationViewModelTest`,
 `RemoteControlAppsTest`, `ManifestTest`, `ArenaViewModelTest`, `BundledArenaTest`,
-`StringsTest`, `TranslationTest`, `SignalTextTest` e `GuardColorsTest`) e à mão, num telemóvel
+`StringsTest`, `TranslationTest`, `SignalTextTest`, `GuardColorsTest` e `SpokenGuidesTest`) e à mão, num telemóvel
 ou emulador com a app instalada. Os casos de análise começam em "Isto é burla?" (nomes dos botões em português):
 
 | Caso | Passos | Resultado esperado |
@@ -293,7 +304,11 @@ ou emulador com a app instalada. Os casos de análise começam em "Isto é burla
 | Interface em inglês | Pôr o telemóvel (ou só a app) em inglês e analisar "mudei de numero, guarda este contacto" | "Warning: this may be a scam", com o motivo em inglês |
 | Mensagem em inglês | Analisar um texto em inglês | Aviso de que a deteção só funciona para português |
 | Animações desligadas | Nas definições de acessibilidade, remover as animações; analisar e avançar no guia | Tudo aparece de imediato, nada fica invisível |
-| Letra no dobro | Aumentar a letra do telemóvel ao máximo e percorrer os ecrãs | O texto cresce e o ecrã desloca-se; nada fica cortado |
+| Letra no dobro | Aumentar a letra do telemóvel ao máximo e percorrer os ecrãs | O texto cresce, os desenhos decorativos saem e o ecrã desloca-se |
+| Ouvir um guia | Em "É mesmo da família?" ou num passo do guia, carregar em "Ouvir em voz alta" | Lê o que está no ecrã; "Parar de ouvir" cala |
+| Mudar de passo a ouvir | Com a voz a ler um passo, carregar em "Passo seguinte" | A leitura para e o botão volta a "Ouvir em voz alta" |
+| Ecrã largo | Rodar o telemóvel com um resultado no ecrã | O texto fica numa coluna ao centro; o resultado mantém-se |
+| TalkBack | Com o TalkBack ligado, abrir cada percurso e analisar uma mensagem | Diz o nome do ecrã e o resultado (por confirmar num telemóvel) |
 
 Os testes automáticos cobrem as decisões. As peças que falam com o Android
 (`AndroidSpeechEngine`, `PhoneIntents.kt`, `PreferencesProgressStore`, o botão de ligar e os

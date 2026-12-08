@@ -1,6 +1,7 @@
 package com.theguard.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,8 +13,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import com.theguard.R
 import com.theguard.guide.ScamGuide
 import com.theguard.guide.ScamStep
 import com.theguard.navigation.NavigationViewModel
@@ -45,6 +50,16 @@ private fun remoteApps(step: ScamStep): List<String> {
     return remember(returns) { RemoteControlApps.installed(AndroidInstalledApps(packageManager)) }
 }
 
+/** O nome de cada ecrã, o mesmo que está escrito no cimo dele. */
+@StringRes
+private fun titleOf(screen: Screen): Int = when (screen) {
+    Screen.HOME -> R.string.app_name
+    Screen.ANALYSIS -> R.string.analysis_title
+    Screen.FAMILY_CHECK -> R.string.family_check_title
+    Screen.SCAM_GUIDE -> R.string.guide_title
+    Screen.ARENA -> R.string.arena_title
+}
+
 /** Mostra o ecrã escolhido e liga cada um ao seu estado. */
 @Composable
 fun GuardApp(
@@ -55,7 +70,7 @@ fun GuardApp(
     speaker: Speaker,
 ) {
     fun goHome() {
-        // A leitura em voz alta é do ecrã de análise.
+        // Mudar de ecrã cala a leitura em voz alta.
         speaker.stop()
         // Ao voltar a "Isto é burla?" o ecrã está limpo: a mensagem anterior não fica à vista
         // nem o resultado antigo se confunde com o de outra mensagem. O mesmo na arena.
@@ -66,6 +81,11 @@ fun GuardApp(
 
     // No início, voltar sai da app, como é habitual.
     BackHandler(enabled = navigation.screen != Screen.HOME, onBack = ::goHome)
+
+    // A app muda de ecrã sem abrir janelas novas: sem este nome o TalkBack não o anunciava. Vai
+    // em cada ecrã, e não no que os envolve, para o Android o tratar como um painel novo.
+    val title = stringResource(titleOf(navigation.screen))
+    val pane = Modifier.semantics { paneTitle = title }
 
     // O fundo fica por trás enquanto o ecrã novo aparece.
     Box(
@@ -79,9 +99,11 @@ fun GuardApp(
                     resumeStep = if (guide.isFirst) null else guide.number,
                     totalSteps = guide.total,
                     onOpen = navigation::open,
+                    modifier = pane,
                 )
 
                 Screen.ANALYSIS -> AnalysisScreen(
+                    modifier = pane,
                     state = analysis.state,
                     onMessageChange = analysis::onMessageChange,
                     onAnalyze = analysis::analyze,
@@ -95,12 +117,20 @@ fun GuardApp(
                 )
 
                 Screen.FAMILY_CHECK -> FamilyCheckScreen(
+                    modifier = pane,
                     onBack = ::goHome,
-                    onOpenGuide = { navigation.open(Screen.SCAM_GUIDE) },
+                    onOpenGuide = {
+                        speaker.stop()
+                        navigation.open(Screen.SCAM_GUIDE)
+                    },
+                    speech = speaker.state,
+                    onListen = speaker::speak,
+                    onStopListening = speaker::stop,
                     familyCall = { CallFamilyButton() },
                 )
 
                 Screen.SCAM_GUIDE -> ScamGuideScreen(
+                    modifier = pane,
                     step = guide.step,
                     remoteApps = remoteApps(guide.step),
                     onNext = guide::next,
@@ -111,10 +141,14 @@ fun GuardApp(
                         goHome()
                     },
                     onBack = ::goHome,
+                    speech = speaker.state,
+                    onListen = speaker::speak,
+                    onStopListening = speaker::stop,
                     familyCall = { CallFamilyButton() },
                 )
 
                 Screen.ARENA -> ArenaScreen(
+                    modifier = pane,
                     state = arena.state,
                     onMessageChange = arena::onMessageChange,
                     onCompare = arena::compare,

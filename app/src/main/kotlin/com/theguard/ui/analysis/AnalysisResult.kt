@@ -18,7 +18,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.theguard.R
 import com.theguard.core.detect.Analysis
@@ -55,12 +58,8 @@ internal fun AnalysisFeedback(
 
 @Composable
 private fun ProblemCard(problem: InputProblem) {
-    val text = when (problem) {
-        InputProblem.CLIPBOARD_EMPTY -> R.string.problem_clipboard_empty
-        InputProblem.SHARE_WITHOUT_TEXT -> R.string.problem_share_without_text
-    }
     NeutralCard {
-        BodyText(text)
+        BodyText(problemText(problem))
     }
 }
 
@@ -102,10 +101,11 @@ private fun UnreadableCard(reason: UnreadableReason) {
 }
 
 @Composable
-internal fun NeutralCard(content: @Composable () -> Unit) {
+internal fun NeutralCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     ResultCard(
         containerColor = MaterialTheme.colorScheme.surfaceVariant,
         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier,
         content = content,
     )
 }
@@ -114,6 +114,7 @@ internal fun NeutralCard(content: @Composable () -> Unit) {
 internal fun ResultCard(
     containerColor: Color,
     contentColor: Color,
+    modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     Card(
@@ -121,7 +122,7 @@ internal fun ResultCard(
             containerColor = containerColor,
             contentColor = contentColor,
         ),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
     ) {
         Column(
             modifier = Modifier.padding(CardPadding),
@@ -133,6 +134,9 @@ internal fun ResultCard(
 }
 
 /**
+ * O título de um cartão. É um cabeçalho: como o TalkBack lê o cartão do resultado de uma vez,
+ * é o bloco inteiro que passa a cabeçalho, e salta-se diretamente para o resultado.
+ *
  * @param icon desenho ao lado do título, só decorativo: o título diz o resultado, e quem não
  * distingue as cores tem a forma.
  */
@@ -149,7 +153,11 @@ internal fun CardTitle(@StringRes text: Int, @DrawableRes icon: Int? = null) {
                 modifier = Modifier.size(TitleIconSize),
             )
         }
-        Text(text = stringResource(text), style = MaterialTheme.typography.headlineSmall)
+        Text(
+            text = stringResource(text),
+            style = MaterialTheme.typography.headlineSmall,
+            modifier = Modifier.semantics { heading() },
+        )
     }
 }
 
@@ -167,6 +175,7 @@ internal fun BodyText(@StringRes text: Int) {
 @Composable
 internal fun lineText(line: Line): String = when (line) {
     is Line.Plain -> line.text
+    is Line.Plural -> pluralStringResource(line.id, line.count, *line.args.toTypedArray())
     // Sem argumentos não se formata: um "%" num texto faria a formatação falhar.
     is Line.Resource ->
         if (line.args.isEmpty()) {

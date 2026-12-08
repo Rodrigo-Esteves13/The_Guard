@@ -72,7 +72,7 @@
     <string name="speech_listen">Ouvir em voz alta</string>
     <string name="speech_stop">Parar de ouvir</string>
     <string name="speech_volume_hint">Se não ouvir nada, aumente o volume do telemóvel.</string>
-    <string name="speech_unavailable">Este telemóvel não conseguiu ler em voz alta em português. O resultado está escrito neste ecrã. Pode pedir a um familiar que instale a voz em português nas definições do telemóvel e abrir a app outra vez.</string>
+    <string name="speech_unavailable">Este telemóvel não conseguiu ler em voz alta em português. O texto está escrito neste ecrã. Pode pedir a um familiar que instale a voz em português nas definições do telemóvel e abrir a app outra vez.</string>
 
     <!-- Ligar a um familiar -->
     <string name="call_family">Ligar a um familiar</string>

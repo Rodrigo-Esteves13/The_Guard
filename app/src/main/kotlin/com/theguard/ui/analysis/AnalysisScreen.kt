@@ -1,13 +1,8 @@
 package com.theguard.ui.analysis
 
-import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -18,22 +13,18 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import com.theguard.R
 import com.theguard.core.detect.Analysis
 import com.theguard.core.detect.Signal
 import com.theguard.speech.SpeechState
 import com.theguard.ui.common.Appear
-import com.theguard.ui.common.BigTonalButton
 import com.theguard.ui.common.GuardScreen
-import com.theguard.ui.common.ItemSpacing
+import com.theguard.ui.common.ListenControls
 import com.theguard.ui.common.MessageActions
 import com.theguard.ui.common.MessageField
 import com.theguard.ui.common.ScreenHeader
+import com.theguard.ui.common.announced
 import com.theguard.ui.common.readClipboardText
 import com.theguard.ui.theme.GuardTheme
 
@@ -112,60 +103,18 @@ fun AnalysisScreen(
         ) {
             // Antes do cartão, para quem tem dificuldade em ler ver logo o botão.
             state.result?.let { result ->
-                ListenControls(result, speech, onListen, onStopListening)
+                val lines = spokenLines(result, state.problem)
+                val spoken = joinForSpeech(lines.map { line -> lineText(line) })
+                ListenControls(spoken, speech, onListen, onStopListening)
             }
-            // Existe sempre, para o TalkBack anunciar o que aparece lá dentro.
             AnalysisFeedback(
                 problem = state.problem,
                 result = state.result,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .semantics(mergeDescendants = true) {
-                        liveRegion = LiveRegionMode.Polite
-                    },
+                modifier = Modifier.announced(),
             )
         }
         familyCall()
     }
-}
-
-/** "Ouvir" ou "Parar", com a explicação quando o telemóvel não consegue falar. */
-@Composable
-private fun ListenControls(
-    result: Analysis,
-    speech: SpeechState,
-    onListen: (String) -> Unit,
-    onStopListening: () -> Unit,
-) {
-    val text = joinForSpeech(spokenLines(result).map { line -> lineText(line) })
-    val speaking = speech == SpeechState.SPEAKING
-    Column(verticalArrangement = Arrangement.spacedBy(ItemSpacing)) {
-        // Um só botão que muda de nome: com dois, o TalkBack perdia o foco na troca.
-        BigTonalButton(
-            text = if (speaking) R.string.speech_stop else R.string.speech_listen,
-            onClick = { if (speaking) onStopListening() else onListen(text) },
-            icon = if (speaking) R.drawable.ic_stop else R.drawable.ic_speaker,
-        )
-        // O conselho do volume não é anunciado: o TalkBack falaria por cima da leitura.
-        if (speaking) {
-            Hint(R.string.speech_volume_hint)
-        }
-        if (speech == SpeechState.UNAVAILABLE) {
-            Hint(
-                text = R.string.speech_unavailable,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            )
-        }
-    }
-}
-
-@Composable
-private fun Hint(@StringRes text: Int, modifier: Modifier = Modifier) {
-    Text(
-        text = stringResource(text),
-        style = MaterialTheme.typography.bodyLarge,
-        modifier = modifier,
-    )
 }
 
 @Preview(showBackground = true)

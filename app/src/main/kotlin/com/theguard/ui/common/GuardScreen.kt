@@ -3,7 +3,6 @@ package com.theguard.ui.common
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,13 +14,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -29,19 +25,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.theguard.R
 
-private val ScreenPadding = 24.dp
+private val ScreenPadding = 20.dp
 
 // Num tablet ou com o telemóvel deitado, linhas muito compridas custam a ler.
 private val ContentMaxWidth = 600.dp
-private val HeaderCircle = 56.dp
-private val HeaderIconSize = 32.dp
+private val HeaderBadgeSize = 56.dp
+private val HeaderSpacing = 8.dp
 
 /** Espaço entre os elementos de um ecrã. */
 val ItemSpacing = 16.dp
@@ -92,44 +87,42 @@ fun GuardScreen(
 }
 
 /**
- * Título do ecrã e uma frase de explicação.
+ * Título do ecrã e, quando ajuda, uma frase de explicação em tom mais leve.
  *
  * @param icon desenho do percurso, ao lado do título, para se reconhecer o ecrã.
  */
 @Composable
-fun ScreenHeader(@StringRes title: Int, @StringRes intro: Int, @DrawableRes icon: Int? = null) {
-    Column(verticalArrangement = Arrangement.spacedBy(ItemSpacing)) {
+fun ScreenHeader(
+    @StringRes title: Int,
+    @StringRes intro: Int? = null,
+    @DrawableRes icon: Int? = null,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(HeaderSpacing)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(ItemSpacing),
         ) {
             if (icon != null && hasRoomForDecoration()) {
-                HeaderIcon(icon)
+                IconBadge(
+                    icon = icon,
+                    size = HeaderBadgeSize,
+                    container = MaterialTheme.colorScheme.primaryContainer,
+                    content = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
             }
             Text(
                 text = stringResource(title),
-                style = MaterialTheme.typography.headlineLarge,
+                style = MaterialTheme.typography.headlineMedium,
                 modifier = Modifier.semantics { heading() },
             )
         }
-        Text(text = stringResource(intro), style = MaterialTheme.typography.titleLarge)
-    }
-}
-
-@Composable
-private fun HeaderIcon(@DrawableRes icon: Int) {
-    Box(
-        modifier = Modifier
-            .size(HeaderCircle)
-            .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            painter = painterResource(icon),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-            modifier = Modifier.size(HeaderIconSize),
-        )
+        if (intro != null) {
+            Text(
+                text = stringResource(intro),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 

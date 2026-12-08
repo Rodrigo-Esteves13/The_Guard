@@ -20,13 +20,19 @@ class AnalysisViewModel(
     var state: AnalysisUiState by mutableStateOf(AnalysisUiState())
         private set
 
+    private var analyses = 0
+
     /** O texto mudou: o resultado e o problema anteriores deixam de valer. */
     fun onMessageChange(text: String) {
         state = AnalysisUiState(message = limitInput(text))
     }
 
     fun analyze() {
-        state = state.copy(result = analyzer.analyze(state.message), problem = null)
+        state = state.copy(
+            result = analyzer.analyze(state.message),
+            problem = null,
+            answerId = ++analyses,
+        )
     }
 
     /** Cola o texto copiado e analisa logo. Sem texto, mantém o que estava no ecrã. */

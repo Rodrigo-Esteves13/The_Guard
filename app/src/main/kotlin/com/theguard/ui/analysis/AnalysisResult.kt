@@ -2,21 +2,27 @@ package com.theguard.ui.analysis
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -28,10 +34,14 @@ import com.theguard.core.detect.Analysis
 import com.theguard.core.detect.InputNote
 import com.theguard.core.detect.Signal
 import com.theguard.core.detect.UnreadableReason
+import com.theguard.ui.common.CardInnerPadding
 
-private val CardPadding = 16.dp
 private val CardSpacing = 12.dp
-private val TitleIconSize = 36.dp
+private val VerdictIconSize = 64.dp
+private val BulletSize = 10.dp
+
+// Quanto a cor do texto do cartão se vê na linha de separação.
+private const val DIVIDER_ALPHA = 0.25f
 
 /**
  * Zona por baixo dos botões: o problema ao obter o texto e o resultado da análise.
@@ -63,18 +73,39 @@ private fun ProblemCard(problem: InputProblem) {
     }
 }
 
+/** O alerta tem uma faixa vermelha a cheio no topo: percebe-se antes de ler. */
 @Composable
 private fun AlertCard(result: Analysis.Alert) {
-    ResultCard(
-        containerColor = MaterialTheme.colorScheme.errorContainer,
-        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.errorContainer,
+            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        ),
+        shape = MaterialTheme.shapes.large,
+        modifier = Modifier.fillMaxWidth(),
     ) {
-        CardTitle(R.string.result_alert_title, icon = R.drawable.ic_warning)
-        // O que fazer vem primeiro: é o mais importante e fica visível sem deslocar.
-        BodyText(R.string.result_alert_advice)
-        SectionTitle(R.string.result_reasons_title)
-        SignalList(result.signals)
-        NoteList(result.notes)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.error)
+                .padding(CardInnerPadding),
+        ) {
+            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onError) {
+                CardTitle(R.string.result_alert_title, icon = R.drawable.ic_warning)
+            }
+        }
+        CardBody {
+            // O que fazer vem primeiro: é o mais importante e fica visível sem deslocar.
+            Text(
+                text = stringResource(R.string.result_alert_now),
+                style = MaterialTheme.typography.titleLarge,
+            )
+            BodyText(R.string.result_alert_advice)
+            HorizontalDivider(color = LocalContentColor.current.copy(alpha = DIVIDER_ALPHA))
+            SectionTitle(R.string.result_reasons_title)
+            SignalList(result.signals)
+            NoteList(result.notes)
+        }
     }
 }
 
@@ -122,14 +153,20 @@ internal fun ResultCard(
             containerColor = containerColor,
             contentColor = contentColor,
         ),
+        shape = MaterialTheme.shapes.large,
         modifier = modifier.fillMaxWidth(),
     ) {
-        Column(
-            modifier = Modifier.padding(CardPadding),
-            verticalArrangement = Arrangement.spacedBy(CardSpacing),
-        ) {
-            content()
-        }
+        CardBody(content)
+    }
+}
+
+@Composable
+private fun CardBody(content: @Composable () -> Unit) {
+    Column(
+        modifier = Modifier.padding(CardInnerPadding),
+        verticalArrangement = Arrangement.spacedBy(CardSpacing),
+    ) {
+        content()
     }
 }
 
@@ -137,20 +174,17 @@ internal fun ResultCard(
  * O título de um cartão. É um cabeçalho: como o TalkBack lê o cartão do resultado de uma vez,
  * é o bloco inteiro que passa a cabeçalho, e salta-se diretamente para o resultado.
  *
- * @param icon desenho ao lado do título, só decorativo: o título diz o resultado, e quem não
- * distingue as cores tem a forma.
+ * @param icon desenho grande por cima do título, só decorativo: o título diz o resultado, e quem
+ * não distingue as cores tem a forma.
  */
 @Composable
 internal fun CardTitle(@StringRes text: Int, @DrawableRes icon: Int? = null) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(CardSpacing),
-    ) {
+    Column(verticalArrangement = Arrangement.spacedBy(CardSpacing)) {
         icon?.let {
             Icon(
                 painter = painterResource(it),
                 contentDescription = null,
-                modifier = Modifier.size(TitleIconSize),
+                modifier = Modifier.size(VerdictIconSize),
             )
         }
         Text(
@@ -185,14 +219,26 @@ internal fun lineText(line: Line): String = when (line) {
         }
 }
 
-/** Um motivo por linha. */
+/** Um motivo por linha, com um ponto à frente. O texto que passa de linha fica alinhado. */
 @Composable
 internal fun SignalList(signals: List<Signal>) {
+    // O ponto fica a meio da primeira linha, mesmo com a letra grande.
+    val line = with(LocalDensity.current) { MaterialTheme.typography.bodyLarge.lineHeight.toDp() }
+    val bulletTop = ((line - BulletSize) / 2).coerceAtLeast(0.dp)
     signals.forEach { signal ->
-        Text(
-            text = stringResource(R.string.result_list_item, lineText(signalLine(signal))),
-            style = MaterialTheme.typography.bodyLarge,
-        )
+        Row(horizontalArrangement = Arrangement.spacedBy(CardSpacing)) {
+            Box(
+                modifier = Modifier
+                    .padding(top = bulletTop)
+                    .size(BulletSize)
+                    .background(LocalContentColor.current, CircleShape),
+            )
+            Text(
+                text = lineText(signalLine(signal)),
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.weight(1f),
+            )
+        }
     }
 }
 

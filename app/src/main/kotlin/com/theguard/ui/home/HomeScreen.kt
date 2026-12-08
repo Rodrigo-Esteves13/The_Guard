@@ -5,37 +5,48 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.theguard.R
 import com.theguard.guide.ScamStep
 import com.theguard.navigation.Screen
 import com.theguard.ui.common.ButtonMinHeight
+import com.theguard.ui.common.CardInnerPadding
 import com.theguard.ui.common.GuardScreen
+import com.theguard.ui.common.IconBadge
 import com.theguard.ui.common.ScreenHeader
 import com.theguard.ui.common.hasRoomForDecoration
+import com.theguard.ui.common.rememberPressFeedback
 import com.theguard.ui.theme.GuardTheme
 
-private val ButtonPadding = 20.dp
+// Os três percursos têm de caber sem deslocar num telemóvel estreito.
+private val BadgeSize = 56.dp
 private val LineSpacing = 4.dp
-private val PathIconSize = 40.dp
+private val ProgressSpacing = 8.dp
+private val ProgressHeight = 12.dp
+private val PrivacySpacing = 8.dp
+
+/** O progresso do guia que ficou a meio. */
+private data class Resume(val step: Int, val total: Int)
 
 /**
- * Ecrã de início, com os três percursos da app.
+ * Ecrã de início, com os três percursos da app. "Isto é burla?" é o que mais se usa, por isso é
+ * o único a cheio.
  *
  * @param resumeStep passo em que ficou o guia "Já caí numa burla"; nulo se não começou.
  */
@@ -53,6 +64,7 @@ fun HomeScreen(
             title = R.string.analysis_title,
             hint = R.string.home_analysis_hint,
             onClick = { onOpen(Screen.ANALYSIS) },
+            main = true,
         )
         PathButton(
             icon = R.drawable.ic_family,
@@ -64,53 +76,104 @@ fun HomeScreen(
             icon = R.drawable.ic_lifebuoy,
             title = R.string.guide_title,
             hint = R.string.home_guide_hint,
-            note = resumeStep?.let { stringResource(R.string.home_guide_resume, it, totalSteps) },
             onClick = { onOpen(Screen.SCAM_GUIDE) },
+            resume = resumeStep?.let { Resume(it, totalSteps) },
+        )
+        Text(
+            text = stringResource(R.string.home_privacy),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = PrivacySpacing),
         )
         // Para a demonstração do projeto, não para quem usa a app: fica discreto, no fim.
         TextButton(
             onClick = { onOpen(Screen.ARENA) },
+            colors = ButtonDefaults.textButtonColors(
+                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            ),
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = ButtonMinHeight),
         ) {
-            Text(text = stringResource(R.string.arena_open), style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = stringResource(R.string.arena_open),
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+            )
         }
     }
 }
 
-/** Botão grande com o desenho e o nome do percurso e para que serve. */
+/**
+ * Botão grande com o desenho e o nome do percurso e para que serve.
+ *
+ * @param main o percurso principal, a cheio.
+ */
 @Composable
 private fun PathButton(
     @DrawableRes icon: Int,
     @StringRes title: Int,
     @StringRes hint: Int,
     onClick: () -> Unit,
-    note: String? = null,
+    main: Boolean = false,
+    resume: Resume? = null,
 ) {
+    val colors = MaterialTheme.colorScheme
+    val press = rememberPressFeedback()
     Button(
         onClick = onClick,
         shape = MaterialTheme.shapes.large,
-        contentPadding = PaddingValues(ButtonPadding),
-        modifier = Modifier.fillMaxWidth(),
+        colors = if (main) {
+            ButtonDefaults.buttonColors()
+        } else {
+            ButtonDefaults.filledTonalButtonColors()
+        },
+        contentPadding = PaddingValues(CardInnerPadding),
+        interactionSource = press.source,
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(press.modifier),
     ) {
-        if (hasRoomForDecoration()) {
-            Icon(
-                painter = painterResource(icon),
-                contentDescription = null,
-                modifier = Modifier.size(PathIconSize),
-            )
-            Spacer(Modifier.width(ButtonPadding))
-        }
+        // O desenho por cima do texto: o texto fica com a largura toda, mesmo num ecrã estreito.
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(LineSpacing),
         ) {
+            if (hasRoomForDecoration()) {
+                IconBadge(
+                    icon = icon,
+                    size = BadgeSize,
+                    container = if (main) colors.onPrimary else colors.surface,
+                    content = colors.primary,
+                )
+            }
             Text(text = stringResource(title), style = MaterialTheme.typography.headlineSmall)
             Text(text = stringResource(hint), style = MaterialTheme.typography.bodyLarge)
-            note?.let { Text(text = it, style = MaterialTheme.typography.bodyLarge) }
+            resume?.let { ResumeProgress(it) }
         }
     }
+}
+
+/** "Parou no passo 3 de 8" e uma barra. A barra é só desenho: o texto diz o mesmo. */
+@Composable
+private fun ResumeProgress(resume: Resume) {
+    Text(
+        text = stringResource(R.string.home_guide_resume, resume.step, resume.total),
+        style = MaterialTheme.typography.titleMedium,
+        modifier = Modifier.padding(top = ProgressSpacing),
+    )
+    LinearProgressIndicator(
+        progress = { resume.step.toFloat() / resume.total },
+        trackColor = MaterialTheme.colorScheme.surface,
+        drawStopIndicator = {},
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(ProgressHeight)
+            .clearAndSetSemantics {},
+    )
 }
 
 @Preview(showBackground = true)

@@ -133,21 +133,23 @@ private fun ApproachCard(
             contentColor = MaterialTheme.colorScheme.onErrorContainer,
             modifier = oneBlock,
         ) {
-            CardHeader(title, about, R.string.arena_verdict_alert)
+            CardHeader(title, R.string.arena_verdict_alert)
             SectionTitle(R.string.result_reasons_title)
             SignalList(analysis.signals)
             NoteList(analysis.notes)
+            About(about)
         }
 
         is Analysis.NoAlert -> NeutralCard(modifier = oneBlock) {
             val verdict =
                 if (evaluated) R.string.arena_verdict_no_alert else R.string.arena_verdict_not_evaluated
-            CardHeader(title, about, verdict)
+            CardHeader(title, verdict)
             if (analysis.weakSignals.isNotEmpty()) {
                 SectionTitle(R.string.result_weak_signals_title)
                 SignalList(analysis.weakSignals)
             }
             NoteList(analysis.notes)
+            About(about)
         }
 
         // Nunca chega aqui: o texto sem palavras já foi tratado antes dos cartões.
@@ -155,10 +157,16 @@ private fun ApproachCard(
     }
 }
 
+/** Como funciona a abordagem: ajuda a comparar, mas não é a resposta, por isso vai no fim. */
 @Composable
-private fun CardHeader(@StringRes title: Int, @StringRes about: Int, @StringRes verdict: Int) {
+private fun About(@StringRes about: Int) {
+    Text(text = stringResource(about), style = MaterialTheme.typography.bodyMedium)
+}
+
+/** O nome da abordagem e logo a resposta dela. */
+@Composable
+private fun CardHeader(@StringRes title: Int, @StringRes verdict: Int) {
     CardTitle(title)
-    BodyText(about)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(VerdictIconSpacing),

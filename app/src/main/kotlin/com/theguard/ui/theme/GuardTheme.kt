@@ -6,14 +6,20 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// Texto um pouco maior do que o normal. Continua a crescer com a definição do telemóvel.
-private val BodySize = 18.sp
-private val BodyLineHeight = 26.sp
-private val ButtonSize = 20.sp
+// A app é para quem vê pior: o texto parte bem maior do que o normal e continua a crescer com a
+// definição do telemóvel. Tamanho da letra e altura da linha, do mais pequeno ao maior.
+private val Note = 18.sp to 24.sp
+private val Body = 20.sp to 28.sp
+private val ButtonLabel = 22.sp to 28.sp
+private val Section = 24.sp to 30.sp
+private val Title = 28.sp to 34.sp
+private val ScreenTitle = 32.sp to 38.sp
 
 // Cantos arredondados, iguais nos campos, cartões e botões grandes.
 private val SmallCorner = RoundedCornerShape(12.dp)
@@ -26,10 +32,12 @@ fun GuardTheme(content: @Composable () -> Unit) {
     val colors = if (isSystemInDarkTheme()) DarkColors else LightColors
     val base = Typography()
     val typography = base.copy(
-        headlineLarge = base.headlineLarge.copy(fontWeight = FontWeight.Bold),
-        headlineSmall = base.headlineSmall.copy(fontWeight = FontWeight.SemiBold),
-        bodyLarge = base.bodyLarge.copy(fontSize = BodySize, lineHeight = BodyLineHeight),
-        titleMedium = base.titleMedium.copy(fontSize = ButtonSize, fontWeight = FontWeight.SemiBold),
+        bodyMedium = base.bodyMedium.sized(Note),
+        bodyLarge = base.bodyLarge.sized(Body),
+        titleMedium = base.titleMedium.sized(ButtonLabel, FontWeight.SemiBold),
+        titleLarge = base.titleLarge.sized(Section, FontWeight.SemiBold),
+        headlineSmall = base.headlineSmall.sized(Title, FontWeight.Bold),
+        headlineMedium = base.headlineMedium.sized(ScreenTitle, FontWeight.Bold),
     )
     val shapes = Shapes(
         extraSmall = SmallCorner,
@@ -39,3 +47,6 @@ fun GuardTheme(content: @Composable () -> Unit) {
     )
     MaterialTheme(colorScheme = colors, typography = typography, shapes = shapes, content = content)
 }
+
+private fun TextStyle.sized(size: Pair<TextUnit, TextUnit>, weight: FontWeight? = fontWeight) =
+    copy(fontSize = size.first, lineHeight = size.second, fontWeight = weight)

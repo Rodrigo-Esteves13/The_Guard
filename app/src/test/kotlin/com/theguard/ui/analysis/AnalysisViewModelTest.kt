@@ -6,6 +6,7 @@ import com.theguard.core.detect.UnreadableReason
 import com.theguard.share.SharedInput
 import com.theguard.ui.common.MAX_INPUT_CHARS
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -159,6 +160,17 @@ class AnalysisViewModelTest {
         viewModel.onShared(SharedInput.None)
 
         assertEquals(AnalysisUiState(), viewModel.state)
+    }
+
+    @Test
+    fun `partilhar a mesma mensagem outra vez conta como resposta nova`() {
+        viewModel.onShared(SharedInput.Text(SCAM))
+        val first = viewModel.state
+
+        viewModel.onShared(SharedInput.Text(SCAM))
+
+        assertEquals(first.result, viewModel.state.result)
+        assertNotEquals(first.answerId, viewModel.state.answerId)
     }
 
     @Test

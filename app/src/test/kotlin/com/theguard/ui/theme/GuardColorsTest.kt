@@ -32,11 +32,16 @@ class GuardColorsTest {
         "desenho num círculo" to (colors.onPrimaryContainer to colors.primaryContainer),
         "botão só com texto" to (colors.primary to colors.background),
         "aviso de erro" to (colors.error to colors.background),
+        "texto secundário no fundo" to (colors.onSurfaceVariant to colors.background),
+        "título na faixa do alerta" to (colors.onError to colors.error),
+        "texto no cartão de um guia" to (colors.onSurface to colors.surfaceContainer),
+        "número do passo no cartão" to (colors.primary to colors.surfaceContainer),
     )
 
     /** O que se tem de ver e não é texto. */
     private fun shapePairs(colors: ColorScheme): Map<String, Pair<Color, Color>> = mapOf(
         "barra do guia" to (colors.primary to colors.secondaryContainer),
+        "desenho e barra nos botões do início" to (colors.primary to colors.surface),
         "contorno do campo da mensagem" to (colors.outline to colors.background),
     )
 

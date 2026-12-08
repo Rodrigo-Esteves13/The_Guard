@@ -64,6 +64,7 @@ internal fun spokenLines(result: Analysis, problem: InputProblem? = null): List<
     when (result) {
         is Analysis.Alert -> {
             text(R.string.result_alert_title)
+            text(R.string.result_alert_now)
             text(R.string.result_alert_advice)
             text(R.string.result_reasons_title)
             result.signals.forEach { add(signalLine(it)) }

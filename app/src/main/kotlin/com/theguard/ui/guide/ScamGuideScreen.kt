@@ -1,21 +1,17 @@
 package com.theguard.ui.guide
 
-import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -37,16 +33,18 @@ import com.theguard.speech.SpeechState
 import com.theguard.ui.analysis.joinForSpeech
 import com.theguard.ui.analysis.lineText
 import com.theguard.ui.common.Appear
+import com.theguard.ui.common.BigButton
 import com.theguard.ui.common.BigTonalButton
-import com.theguard.ui.common.ButtonMinHeight
+import com.theguard.ui.common.ContentCard
 import com.theguard.ui.common.GuardScreen
 import com.theguard.ui.common.ItemSpacing
 import com.theguard.ui.common.ListenControls
+import com.theguard.ui.common.QuietButton
 import com.theguard.ui.common.ScreenHeader
 import com.theguard.ui.theme.GuardTheme
 
 private val NoticePadding = 16.dp
-private val ProgressHeight = 8.dp
+private val ProgressHeight = 12.dp
 
 /**
  * Ecrã "Já caí numa burla": um passo de cada vez.
@@ -103,7 +101,8 @@ fun ScamGuideScreen(
     GuardScreen(modifier = modifier, onBack = onBack, scrollState = scrollState) {
         ScreenHeader(
             title = R.string.guide_title,
-            intro = R.string.guide_intro,
+            // A explicação só faz falta a quem começa.
+            intro = R.string.guide_intro.takeIf { isFirst },
             icon = R.drawable.ic_lifebuoy,
         )
         if (resumed) {
@@ -121,27 +120,16 @@ fun ScamGuideScreen(
         if (step == ScamStep.ASK_FOR_HELP) {
             familyCall()
         }
-        Button(
+        BigButton(
+            text = if (isLast) R.string.guide_finish else R.string.guide_next,
             onClick = if (isLast) onFinish else onNext,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = ButtonMinHeight),
-        ) {
-            ButtonText(if (isLast) R.string.guide_finish else R.string.guide_next)
-        }
+        )
         if (!isFirst) {
             BigTonalButton(R.string.guide_previous, onClick = onPrevious)
         }
         // Ao retomar, o "recomeçar" já está em cima.
         if (!isFirst && !resumed) {
-            TextButton(
-                onClick = onRestart,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = ButtonMinHeight),
-            ) {
-                ButtonText(R.string.guide_restart)
-            }
+            QuietButton(R.string.guide_restart, onClick = onRestart)
         }
     }
 }
@@ -180,16 +168,19 @@ private fun StepContent(step: ScamStep, remoteApps: List<String>) {
             .fillMaxWidth()
             .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
     ) {
-        Text(
-            text = stringResource(R.string.guide_progress, step.ordinal + 1, ScamStep.entries.size),
-            style = MaterialTheme.typography.titleMedium,
-        )
-        Text(
-            text = stringResource(text.title),
-            style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.semantics { heading() },
-        )
-        Text(text = stringResource(text.body), style = MaterialTheme.typography.bodyLarge)
+        ContentCard {
+            Text(
+                text = stringResource(R.string.guide_progress, step.ordinal + 1, ScamStep.entries.size),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Text(
+                text = stringResource(text.title),
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(text = stringResource(text.body), style = MaterialTheme.typography.bodyLarge)
+        }
         if (remoteApps.isNotEmpty()) {
             RemoteAppsNotice(remoteApps)
         }
@@ -220,11 +211,6 @@ private fun RemoteAppsNotice(remoteApps: List<String>) {
             )
         }
     }
-}
-
-@Composable
-private fun ButtonText(@StringRes text: Int) {
-    Text(text = stringResource(text), style = MaterialTheme.typography.titleMedium)
 }
 
 @Preview(showBackground = true)

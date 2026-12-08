@@ -10,11 +10,12 @@
 
     <!-- Ecrã "Isto é burla?" -->
     <string name="analysis_title">Is this a scam?</string>
-    <string name="analysis_intro">Paste or type the message you received. Then tap “Check”. Only messages written in Portuguese can be checked.</string>
+    <string name="analysis_intro">Paste or type the message. Then tap «Check». Only messages written in Portuguese can be checked.</string>
     <string name="analysis_message_label">Message received</string>
     <string name="analysis_paste">Paste message</string>
     <string name="analysis_analyze">Check</string>
     <string name="analysis_clear">Clear</string>
+    <string name="analysis_another">Check another message</string>
 
     <!-- Quando não se consegue obter texto -->
     <string name="problem_clipboard_empty">There is no copied text. Open the message, copy the text and tap “Paste message” again.</string>
@@ -22,10 +23,15 @@
 
     <!-- Resultado -->
     <string name="result_alert_title">Warning: this may be a scam</string>
-    <string name="result_alert_advice">Do not reply, do not pay and do not tap any link. Confirm another way: call a number you already know, like the one on your card or on a bill. Do not use the number in the message.</string>
+    <string name="result_alert_now">Do not reply.
+Do not pay.
+Do not tap any link.</string>
+    <string name="result_alert_advice">Call a number you already know, like the one on your card or on a bill. Do not use the number in the message.</string>
     <string name="result_reasons_title">Why</string>
     <string name="result_no_alert_title">No warning signs found</string>
-    <string name="result_no_alert_explanation">This does not guarantee that the message is genuine. Before you reply or pay, confirm another way, for example by calling a number you already have.</string>
+    <string name="result_no_alert_explanation">This does not guarantee that the message is genuine.
+
+Before you reply or pay, confirm another way: call a number you already have.</string>
     <string name="result_weak_signals_title">Things to keep in mind</string>
 
     <!-- Motivos das regras -->
@@ -74,7 +80,7 @@
 
     <!-- Ligar a um familiar -->
     <string name="call_family">Call a relative</string>
-    <string name="call_family_hint">Choose a number you had already saved, never the one in the message. The call only starts when you press the call button.</string>
+    <string name="call_family_hint">Choose a number you had already saved, never the one in the message.</string>
     <string name="call_problem_no_number">That contact has no phone number. Tap again and choose another one.</string>
     <string name="call_problem_no_phone">The phone could not be opened on this device. Use another phone to call a number you already know.</string>
 
@@ -84,9 +90,10 @@
     <!-- Início -->
     <string name="home_intro">Choose what you need.</string>
     <string name="home_analysis_hint">Check a message I received</string>
-    <string name="home_family_check_hint">Someone in the family asks for money or says their number changed</string>
+    <string name="home_family_check_hint">They ask for money or say their number changed</string>
     <string name="home_guide_hint">What to do now, step by step</string>
     <string name="home_guide_resume">You stopped at step %1$d of %2$d.</string>
+    <string name="home_privacy">The app does not use the internet and does not keep your messages.</string>
 
     <!-- Arena -->
     <string name="arena_open">For the demonstration: compare the two approaches</string>
@@ -131,24 +138,24 @@
     <string name="guide_resumed">You are continuing where you stopped. If this is a new scam, start again from the beginning.</string>
 
     <string name="guide_stop_title">Stop now</string>
-    <string name="guide_stop_body">Do not pay anything else and do not reply. If you are on a call, hang up. If you installed an application that someone asked you to install, or gave access to your phone, turn off Wi-Fi and mobile data: calls still work. Only turn them back on after someone you trust has looked at the phone. Do not delete the messages, because they are your evidence.</string>
+    <string name="guide_stop_body">Do not pay anything else and do not reply. If you are on a call, hang up.\n\nIf you installed an application that someone asked you to install, or gave access to your phone, turn off Wi-Fi and mobile data: calls still work. Only turn them back on after someone you trust has looked at the phone.\n\nDo not delete the messages, because they are your evidence.</string>
     <string name="guide_bank_title">Call your bank</string>
-    <string name="guide_bank_body">Use the number on the back of your card or on your bank papers, never the one in the message. Say you were scammed. Ask them to stop the payment, block the card and change the password and codes of your account. The sooner the better. If you gave no money or bank details, go to the next step.</string>
+    <string name="guide_bank_body">Use the number on the back of your card or on your bank papers, never the one in the message.\n\nSay you were scammed. Ask them to stop the payment, block the card and change the password and codes of your account. The sooner the better.\n\nIf you gave no money or bank details, go to the next step.</string>
     <string name="guide_help_title">Ask someone you trust for help</string>
-    <string name="guide_help_body">Do not be ashamed: these scams are made to fool anyone. A relative can help with the next steps.</string>
+    <string name="guide_help_body">Do not be ashamed: these scams are made to fool anyone.\n\nA relative can help with the next steps.</string>
     <string name="guide_device_title">If you installed an application</string>
-    <string name="guide_device_body">If you installed an application that someone asked you to install, or gave access to your phone or computer, do not type passwords on that device. Take it to a shop or a technician you already know. Do not accept help from someone who calls you to offer it. If you installed nothing, go to the next step.</string>
+    <string name="guide_device_body">If you installed an application that someone asked you to install, or gave access to your phone or computer, do not type passwords on that device.\n\nTake it to a shop or a technician you already know. Do not accept help from someone who calls you to offer it.\n\nIf you installed nothing, go to the next step.</string>
     <string name="guide_remote_title">Remote control on this phone</string>
     <plurals name="guide_remote_body">
         <item quantity="one">We found an application that lets another person see and use the phone: %1$s. If someone asked you to install it, do not open it and ask someone you trust for help. If in doubt, ask someone you trust to check.</item>
         <item quantity="other">We found applications that let another person see and use the phone: %1$s. If someone asked you to install them, do not open them and ask someone you trust for help. If in doubt, ask someone you trust to check.</item>
     </plurals>
     <string name="guide_passwords_title">Change your passwords</string>
-    <string name="guide_passwords_body">Do this if you typed a password or gave a code. Start with the bank and email, then social networks. If the code was for WhatsApp, ask for help to recover the account and warn your contacts.</string>
+    <string name="guide_passwords_body">Do this if you typed a password or gave a code.\n\nStart with the bank and email, then social networks.\n\nIf the code was for WhatsApp, ask for help to recover the account and warn your contacts.</string>
     <string name="guide_evidence_title">Keep the evidence</string>
-    <string name="guide_evidence_body">Do not delete anything. Take pictures of the screen with the messages and the calls you received. Gather the payment receipts. Write down on paper the date, the amount, the number that contacted you and where the money went.</string>
+    <string name="guide_evidence_body">Do not delete anything.\n\nTake pictures of the screen with the messages and the calls you received. Gather the payment receipts.\n\nWrite down on paper the date, the amount, the number that contacted you and where the money went.</string>
     <string name="guide_report_title">Report it</string>
-    <string name="guide_report_body">Go to the police (PSP or GNR) or to the Polícia Judiciária and take the evidence. You can also report it to the Ministério Público (public prosecutor) or online through Queixa Eletrónica. Do it as soon as you can.</string>
+    <string name="guide_report_body">Go to the police (PSP or GNR) or to the Polícia Judiciária and take the evidence.\n\nYou can also report it to the Ministério Público (public prosecutor) or online through Queixa Eletrónica.\n\nDo it as soon as you can.</string>
     <string name="guide_second_scam_title">Watch out for a second scam</string>
-    <string name="guide_second_scam_body">Someone may call or write again, promising to give the money back and saying they are from the bank or the police. Do not pay anything and do not give codes. Hang up and call a number you already know.</string>
+    <string name="guide_second_scam_body">Someone may call or write again, promising to give the money back and saying they are from the bank or the police.\n\nDo not pay anything and do not give codes. Hang up and call a number you already know.</string>
 </resources>

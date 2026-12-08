@@ -2,12 +2,14 @@ package com.theguard.ui.common
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -19,10 +21,44 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 /** Altura mínima dos botões da app: um alvo grande é mais fácil de acertar. */
-val ButtonMinHeight = 56.dp
+val ButtonMinHeight = 64.dp
 
-private val ButtonIconSize = 24.dp
+private val ButtonIconSize = 30.dp
+private val ButtonPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
 private val ButtonIconSpacing = 12.dp
+
+/**
+ * Botão a toda a largura.
+ *
+ * @param primary o passo que se espera a seguir fica a cheio; os outros em tom claro. É o mesmo
+ * botão nos dois casos, para o TalkBack não perder o foco quando a cor muda.
+ */
+@Composable
+fun BigButton(
+    @StringRes text: Int,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    @DrawableRes icon: Int? = null,
+    primary: Boolean = true,
+) {
+    val press = rememberPressFeedback()
+    Button(
+        onClick = onClick,
+        colors = if (primary) {
+            ButtonDefaults.buttonColors()
+        } else {
+            ButtonDefaults.filledTonalButtonColors()
+        },
+        interactionSource = press.source,
+        contentPadding = ButtonPadding,
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = ButtonMinHeight)
+            .then(press.modifier),
+    ) {
+        ButtonContent(text, icon)
+    }
+}
 
 /**
  * Botão secundário, a toda a largura. Preenchido em tom claro porque um botão só com contorno
@@ -35,14 +71,7 @@ fun BigTonalButton(
     modifier: Modifier = Modifier,
     @DrawableRes icon: Int? = null,
 ) {
-    FilledTonalButton(
-        onClick = onClick,
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = ButtonMinHeight),
-    ) {
-        ButtonContent(text, icon)
-    }
+    BigButton(text, onClick, modifier, icon, primary = false)
 }
 
 /** O ícone, só decorativo (o nome do botão diz tudo), e o nome de um botão. */
@@ -59,6 +88,7 @@ fun ButtonContent(@StringRes text: Int, @DrawableRes icon: Int? = null) {
     Text(
         text = stringResource(text),
         style = MaterialTheme.typography.titleMedium,
-        textAlign = TextAlign.Center,
+        // Em duas linhas (letra grande), o texto fica encostado ao desenho.
+        textAlign = if (icon == null) TextAlign.Center else TextAlign.Start,
     )
 }

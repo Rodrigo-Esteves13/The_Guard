@@ -21,6 +21,7 @@ class ResultTextTest {
         assertEquals(
             listOf(
                 resource(R.string.result_alert_title),
+                resource(R.string.result_alert_now),
                 resource(R.string.result_alert_advice),
                 resource(R.string.result_reasons_title),
                 Line.Plain("Motivo um."),

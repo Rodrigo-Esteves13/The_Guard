@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -16,6 +15,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import com.theguard.R
 import com.theguard.core.text.TextPreparer
 
 private const val MESSAGE_MIN_LINES = 4
@@ -44,9 +44,13 @@ fun MessageField(
     )
 }
 
-/** "Colar", o botão principal e "Limpar" (só quando há o que limpar). */
+/**
+ * "Colar", o botão de analisar e "Limpar". Fica a cheio o passo que falta: colar com o campo
+ * vazio, analisar quando já há texto.
+ */
 @Composable
 fun MessageActions(
+    hasText: Boolean,
     showClear: Boolean,
     @StringRes pasteLabel: Int,
     @StringRes submitLabel: Int,
@@ -55,26 +59,26 @@ fun MessageActions(
     onSubmit: () -> Unit,
     onClear: () -> Unit,
 ) {
-    val buttonModifier = Modifier
-        .fillMaxWidth()
-        .heightIn(min = ButtonMinHeight)
-
     Column(verticalArrangement = Arrangement.spacedBy(ItemSpacing)) {
-        BigTonalButton(pasteLabel, onClick = onPaste)
-        Button(onClick = onSubmit, modifier = buttonModifier) {
-            ButtonLabel(stringResource(submitLabel))
-        }
+        BigButton(pasteLabel, onClick = onPaste, icon = R.drawable.ic_paste, primary = !hasText)
+        BigButton(submitLabel, onClick = onSubmit, icon = R.drawable.ic_search, primary = hasText)
         if (showClear) {
-            TextButton(onClick = onClear, modifier = buttonModifier) {
-                ButtonLabel(stringResource(clearLabel))
-            }
+            QuietButton(clearLabel, onClear)
         }
     }
 }
 
+/** Botão só com texto, para o que se faz menos vezes. */
 @Composable
-private fun ButtonLabel(text: String) {
-    Text(text = text, style = MaterialTheme.typography.titleMedium)
+fun QuietButton(@StringRes label: Int, onClick: () -> Unit) {
+    TextButton(
+        onClick = onClick,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = ButtonMinHeight),
+    ) {
+        Text(text = stringResource(label), style = MaterialTheme.typography.titleMedium)
+    }
 }
 
 /**

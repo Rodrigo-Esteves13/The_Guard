@@ -25,6 +25,7 @@ import com.theguard.speech.SpeechState
 import com.theguard.ui.analysis.joinForSpeech
 import com.theguard.ui.analysis.lineText
 import com.theguard.ui.common.BigTonalButton
+import com.theguard.ui.common.ContentCard
 import com.theguard.ui.common.GuardScreen
 import com.theguard.ui.common.ItemSpacing
 import com.theguard.ui.common.ListenControls
@@ -32,7 +33,7 @@ import com.theguard.ui.common.ScreenHeader
 import com.theguard.ui.theme.GuardTheme
 
 // Em sp para o círculo crescer com a letra do telemóvel.
-private val BadgeSize = 36.sp
+private val BadgeSize = 42.sp
 
 /**
  * Ecrã "É mesmo da família?": o que fazer antes de enviar dinheiro ou códigos.
@@ -59,7 +60,9 @@ fun FamilyCheckScreen(
         )
         val spoken = joinForSpeech(familySpeech().map { lineText(it) })
         ListenControls(spoken, speech, onListen, onStopListening)
-        FamilyChecks.forEachIndexed { index, check -> NumberedCheck(index + 1, check) }
+        ContentCard {
+            FamilyChecks.forEachIndexed { index, check -> NumberedCheck(index + 1, check) }
+        }
         familyCall()
         BigTonalButton(R.string.family_check_already_sent, onClick = onOpenGuide)
     }

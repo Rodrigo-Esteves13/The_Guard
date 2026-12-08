@@ -8,23 +8,24 @@
 
     <!-- Ecrã "Isto é burla?" -->
     <string name="analysis_title">Isto é burla?</string>
-    <string name="analysis_intro">Cole ou escreva a mensagem que recebeu. Depois carregue em «Analisar».</string>
+    <string name="analysis_intro">Cole ou escreva a mensagem. Depois carregue em «Analisar».</string>
     <string name="analysis_message_label">Mensagem recebida</string>
     <string name="analysis_paste">Colar mensagem</string>
     <string name="analysis_analyze">Analisar</string>
     <string name="analysis_clear">Limpar</string>
+    <string name="analysis_another">Verificar outra mensagem</string>
 
     <!-- Quando não se consegue obter texto -->
     <string name="problem_clipboard_empty">Não há texto copiado. Abra a mensagem, copie o texto e carregue outra vez em «Colar mensagem».</string>
     <string name="problem_share_without_text">O que partilhou não tem texto. Copie o texto da mensagem e carregue em «Colar mensagem».</string>
 
     <!-- Resultado -->
-    <string name="result_list_item" translatable="false">• %1$s</string>
     <string name="result_alert_title">Cuidado: pode ser burla</string>
-    <string name="result_alert_advice">Não responda, não pague e não carregue em ligações. Confirme por outro canal: ligue para um número que já conhece, como o do cartão ou da fatura. Não use o número da mensagem.</string>
+    <string name="result_alert_now">Não responda.\nNão pague.\nNão carregue em ligações.</string>
+    <string name="result_alert_advice">Ligue para um número que já conhece, como o do cartão ou da fatura. Não use o número da mensagem.</string>
     <string name="result_reasons_title">Porquê</string>
     <string name="result_no_alert_title">Sem sinais detetados</string>
-    <string name="result_no_alert_explanation">Isto não garante que a mensagem seja verdadeira. Antes de responder ou pagar, confirme por outro canal, por exemplo ligando para um número que já tem.</string>
+    <string name="result_no_alert_explanation">Isto não garante que a mensagem seja verdadeira.\n\nAntes de responder ou pagar, confirme por outro canal: ligue para um número que já tem.</string>
     <string name="result_weak_signals_title">Pontos a ter em atenção</string>
 
     <!--
@@ -76,7 +77,7 @@
 
     <!-- Ligar a um familiar -->
     <string name="call_family">Ligar a um familiar</string>
-    <string name="call_family_hint">Escolha um número que já tinha guardado, nunca o da mensagem. A chamada só começa quando carregar no botão de chamada.</string>
+    <string name="call_family_hint">Escolha um número que já tinha guardado, nunca o da mensagem.</string>
     <string name="call_problem_no_number">Esse contacto não tem número de telefone. Carregue outra vez e escolha outro.</string>
     <string name="call_problem_no_phone">Não foi possível abrir o telefone neste aparelho. Ligue a partir de outro telefone para um número que já conhece.</string>
 
@@ -84,10 +85,11 @@
     <string name="back_home">Voltar ao início</string>
     <!-- Início -->
     <string name="home_intro">Escolha o que precisa.</string>
-    <string name="home_analysis_hint">Verificar uma mensagem que recebi</string>
-    <string name="home_family_check_hint">Alguém da família pede dinheiro ou diz que mudou de número</string>
+    <string name="home_analysis_hint">Verificar uma mensagem</string>
+    <string name="home_family_check_hint">Pedem dinheiro ou dizem que mudaram de número</string>
     <string name="home_guide_hint">O que fazer agora, passo a passo</string>
     <string name="home_guide_resume">Parou no passo %1$d de %2$d.</string>
+    <string name="home_privacy">A app não usa a internet nem guarda as mensagens.</string>
 
     <!-- Arena: as duas abordagens lado a lado (para a demonstração do projeto) -->
     <string name="arena_open">Para a demonstração: comparar as duas abordagens</string>
@@ -133,24 +135,24 @@
     <string name="guide_resumed">Está a continuar onde parou. Se é uma burla nova, recomece do início.</string>
 
     <string name="guide_stop_title">Pare já</string>
-    <string name="guide_stop_body">Não pague mais nada e não responda. Se está numa chamada, desligue. Se instalou uma aplicação que lhe pediram, ou deu acesso ao telemóvel, desligue o Wi-Fi e os dados móveis: as chamadas continuam a funcionar. Só volte a ligar depois de alguém de confiança ver o telemóvel. Não apague as mensagens, porque são a sua prova.</string>
+    <string name="guide_stop_body">Não pague mais nada e não responda. Se está numa chamada, desligue.\n\nSe instalou uma aplicação que lhe pediram, ou deu acesso ao telemóvel, desligue o Wi-Fi e os dados móveis: as chamadas continuam a funcionar. Só volte a ligar depois de alguém de confiança ver o telemóvel.\n\nNão apague as mensagens, porque são a sua prova.</string>
     <string name="guide_bank_title">Ligue ao seu banco</string>
-    <string name="guide_bank_body">Use o número que está no verso do cartão ou nos papéis do banco, nunca o da mensagem. Diga que foi vítima de burla. Peça para travar o pagamento, bloquear o cartão e mudar o acesso à conta. Quanto mais depressa, melhor. Se não deu dinheiro nem dados do banco, passe ao passo seguinte.</string>
+    <string name="guide_bank_body">Use o número que está no verso do cartão ou nos papéis do banco, nunca o da mensagem.\n\nDiga que foi vítima de burla. Peça para travar o pagamento, bloquear o cartão e mudar o acesso à conta. Quanto mais depressa, melhor.\n\nSe não deu dinheiro nem dados do banco, passe ao passo seguinte.</string>
     <string name="guide_help_title">Peça ajuda a alguém de confiança</string>
-    <string name="guide_help_body">Não tenha vergonha: estas burlas são feitas para enganar qualquer pessoa. Um familiar pode ajudar nos passos seguintes.</string>
+    <string name="guide_help_body">Não tenha vergonha: estas burlas são feitas para enganar qualquer pessoa.\n\nUm familiar pode ajudar nos passos seguintes.</string>
     <string name="guide_device_title">Se instalou uma aplicação</string>
-    <string name="guide_device_body">Se instalou uma aplicação que lhe pediram, ou deu acesso ao telemóvel ou ao computador, não escreva palavras-passe nesse aparelho. Leve-o a uma loja ou a um técnico que já conheça. Não aceite ajuda de quem lhe ligar a oferecer-se. Se não instalou nada, passe ao passo seguinte.</string>
+    <string name="guide_device_body">Se instalou uma aplicação que lhe pediram, ou deu acesso ao telemóvel ou ao computador, não escreva palavras-passe nesse aparelho.\n\nLeve-o a uma loja ou a um técnico que já conheça. Não aceite ajuda de quem lhe ligar a oferecer-se.\n\nSe não instalou nada, passe ao passo seguinte.</string>
     <string name="guide_remote_title">Controlo remoto neste telemóvel</string>
     <plurals name="guide_remote_body">
         <item quantity="one">Encontrámos uma aplicação que deixa outra pessoa ver e usar o telemóvel: %1$s. Se foi alguém que lhe pediu para a instalar, não a abra e peça ajuda a alguém de confiança. Se tiver dúvidas, peça a alguém de confiança que verifique.</item>
         <item quantity="other">Encontrámos aplicações que deixam outra pessoa ver e usar o telemóvel: %1$s. Se foi alguém que lhe pediu para as instalar, não as abra e peça ajuda a alguém de confiança. Se tiver dúvidas, peça a alguém de confiança que verifique.</item>
     </plurals>
     <string name="guide_passwords_title">Mude as palavras-passe</string>
-    <string name="guide_passwords_body">Faça isto se escreveu uma palavra-passe ou deu um código. Comece pelo banco e pelo email, depois as redes sociais. Se o código era do WhatsApp, peça ajuda para recuperar a conta e avise os seus contactos.</string>
+    <string name="guide_passwords_body">Faça isto se escreveu uma palavra-passe ou deu um código.\n\nComece pelo banco e pelo email, depois as redes sociais.\n\nSe o código era do WhatsApp, peça ajuda para recuperar a conta e avise os seus contactos.</string>
     <string name="guide_evidence_title">Guarde as provas</string>
-    <string name="guide_evidence_body">Não apague nada. Fotografe o ecrã com as mensagens e as chamadas recebidas. Junte os comprovativos de pagamento. Escreva num papel a data, o valor, o número que fez o contacto e para onde foi o dinheiro.</string>
+    <string name="guide_evidence_body">Não apague nada.\n\nFotografe o ecrã com as mensagens e as chamadas recebidas. Junte os comprovativos de pagamento.\n\nEscreva num papel a data, o valor, o número que fez o contacto e para onde foi o dinheiro.</string>
     <string name="guide_report_title">Faça queixa</string>
-    <string name="guide_report_body">Vá à PSP, à GNR ou à Polícia Judiciária e leve as provas. Também pode fazer queixa no Ministério Público ou pela Queixa Eletrónica, na internet. Faça-o assim que puder.</string>
+    <string name="guide_report_body">Vá à PSP, à GNR ou à Polícia Judiciária e leve as provas.\n\nTambém pode fazer queixa no Ministério Público ou pela Queixa Eletrónica, na internet.\n\nFaça-o assim que puder.</string>
     <string name="guide_second_scam_title">Cuidado com uma segunda burla</string>
-    <string name="guide_second_scam_body">Alguém pode voltar a ligar ou a escrever a prometer devolver o dinheiro, dizendo que é do banco ou da polícia. Não pague nada nem dê códigos. Desligue e ligue para um número que já conhece.</string>
+    <string name="guide_second_scam_body">Alguém pode voltar a ligar ou a escrever a prometer devolver o dinheiro, dizendo que é do banco ou da polícia.\n\nNão pague nada nem dê códigos. Desligue e ligue para um número que já conhece.</string>
 </resources>

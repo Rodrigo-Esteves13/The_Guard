@@ -174,6 +174,19 @@ class AnalysisViewModelTest {
     }
 
     @Test
+    fun `cada analise e entregue a recolha, com a mensagem e o resultado`() {
+        val received = mutableListOf<Pair<String, Analysis>>()
+        val viewModel = AnalysisViewModel(onAnalyzed = { message, result -> received += message to result })
+
+        viewModel.onMessageChange(SCAM)
+        assertTrue(received.isEmpty())
+
+        viewModel.analyze()
+
+        assertEquals(listOf(SCAM to viewModel.state.result), received)
+    }
+
+    @Test
     fun `limpar volta ao inicio`() {
         viewModel.paste(SCAM)
 

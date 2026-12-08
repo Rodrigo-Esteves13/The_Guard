@@ -1,8 +1,9 @@
 # O Segurança (The Guard)
 
 Aplicação Android que ajuda pessoas idosas, ou com pouca experiência digital, a reconhecer
-burlas por mensagem e a reagir. Funciona no telemóvel, sem servidor e sem permissão de acesso
-à internet. Projeto individual de Tópicos Avançados de Computação.
+burlas por mensagem e a reagir. A análise faz-se no telemóvel e não precisa de internet. Com
+consentimento, as mensagens verificadas são guardadas sem dados de contacto numa base de dados
+(ver "Base de dados"). Projeto individual de Tópicos Avançados de Computação.
 
 ## Estado
 
@@ -40,6 +41,10 @@ regressam a ele.
   Mostra a mesma mensagem analisada pelas regras e pelo Naive Bayes, com os motivos de cada uma e
   se concordam. É para a demonstração do projeto: o ecrã "Isto é burla?" continua a usar só as
   regras. O Naive Bayes vem já treinado num ficheiro de contagens de palavras (ver abaixo).
+- **Link na mensagem:** com alerta ou sem ele, o resultado tem uma caixa vermelha a pedir para
+  não carregar no link. O endereço não é aberto, mostrado à parte nem avaliado.
+- **Definições e língua:** no fim do início. Escolher português ou inglês e, quando há base de
+  dados, se as mensagens são guardadas.
 
 ### Aspeto
 
@@ -61,23 +66,68 @@ aparecem de imediato.
 
 ### Línguas
 
-A interface está em português e em inglês, e segue a língua do telemóvel: inglês se o telemóvel
-estiver em inglês, português nos outros casos testados (`pt-PT`, `pt-BR` e `fr-FR`). No
-Android 13 ou superior pode escolher-se só para esta app, nas definições do telemóvel, em
-Aplicações. **A deteção é só de mensagens em português**, nas duas línguas: a versão inglesa
-traduz os botões, os motivos, os guias e a voz, e diz isso no ecrã de análise. Em inglês a app
-chama-se "The Guard".
+A interface está em português e em inglês. Até se escolher, segue a língua do telemóvel: inglês
+se o telemóvel estiver em inglês, português nos outros casos testados (`pt-PT`, `pt-BR` e
+`fr-FR`). Escolhe-se na app, em "Definições e língua" (no Android 13 ou superior, também nas
+definições do telemóvel). **A deteção é só de mensagens em português**, nas duas línguas: a
+versão inglesa traduz os botões, os motivos, os guias e a voz, e diz isso no ecrã de análise.
+Em inglês a app chama-se "The Guard".
 
-A app não pede permissões ao utilizador nem usa a internet (o Android junta uma permissão
-interna da própria app, que não aparece a ninguém). O texto fica só em memória: não é gravado nem
-registado, e no Android 13 ou superior não aparece na miniatura dos ecrãs recentes. Os
-contactos não são guardados: o Android só entrega o número que a pessoa escolher. A única
-coisa guardada é o passo do guia "Já caí numa burla", que fica no telemóvel e se apaga ao
-terminar ou recomeçar. As aplicações de controlo remoto são procuradas só pelos nove
-identificadores da lista, declarados um a um no manifesto, e o resultado não é guardado; a app
-não vê as outras aplicações do telemóvel. O teclado do telemóvel pode aprender o que se escreve
+### Privacidade
+
+A app só pede as duas permissões normais da internet, que o Android não pergunta a ninguém, e
+só as usa para a base de dados. A mensagem analisada não é registada, e no Android 13 ou
+superior não aparece na miniatura dos ecrãs recentes. Sem consentimento (ou sem base de dados),
+fica só em memória e não sai do telemóvel. Os contactos não são guardados: o Android só entrega
+o número que a pessoa escolher. No telemóvel fica o passo do guia "Já caí numa burla", a língua
+escolhida, a resposta sobre guardar mensagens e, para quem disse que sim, o que está descrito em
+"Base de dados". As aplicações de controlo remoto são procuradas só pelos nove identificadores
+da lista, declarados um a um no manifesto, e o resultado não é guardado; a app não vê as outras
+aplicações do telemóvel. O teclado do telemóvel pode aprender o que se escreve
 no campo da mensagem, o que a app não controla; colar a mensagem evita-o. A voz é um serviço do telemóvel, que pode precisar de internet se não
 tiver instalada a voz da língua da interface.
+
+## Base de dados (opcional)
+
+Cloud Firestore, no plano gratuito. Serve para juntar exemplos para melhorar a deteção. **Não
+altera o resultado das análises**, e as mensagens recolhidas não entram na avaliação das duas
+abordagens, que usa só os ficheiros de `data/`.
+
+- **Consentimento:** no primeiro início a app pergunta "Podemos guardar as suas mensagens?". Até
+  haver um "sim" nada é enviado. Nas definições pode mudar-se; escolher "Não guardar" apaga da
+  base de dados o que aquele telemóvel enviou, quando a app tiver internet. Se a app for
+  desinstalada ou os dados limpos antes disso, os documentos ficam.
+- **O que vai:** o texto sem emails, links, nomes de utilizador, IBAN, matrículas, palavras-passe
+  escritas a seguir a "senha é", códigos e números com quatro ou mais algarismos, se houve alerta,
+  os identificadores das regras, se havia link e a hora. Sem conta nem identificador do telemóvel.
+  A limpeza não apanha tudo: nomes, moradas, valores de três algarismos e emails escritos às
+  prestações ficam.
+- **Sem internet:** a biblioteca do Firestore guarda no telemóvel e envia quando houver rede,
+  com a app aberta (se estiver fechada, na próxima vez que se abrir).
+- **Pergunta posterior:** um dia depois (um minuto na versão de depuração), o início pergunta
+  "Afinal, era uma burla?" sobre uma das mensagens. A resposta junta-se ao documento. Para isso o
+  telemóvel guarda os primeiros 90 caracteres já limpos, e apaga-os depois da resposta ou ao fim
+  de 30 dias.
+- **Mensagens reais** nunca vão para o repositório nem para `data/`, que só tem fictícias.
+- **Regras de acesso** (`firestore.rules`): a app só cria, acrescenta a resposta e apaga; ler
+  está fechado. Não há contas: o nome de cada documento é ao acaso e só o telemóvel que o criou
+  o conhece. Não há App Check: quem extrair do APK a configuração do projeto pode escrever lixo
+  na base de dados. Para um projeto de escola aceita-se esse risco, que no plano gratuito não
+  tem custo, mas os dados recolhidos têm de ser revistos antes de se usarem. Uma regra de deteção
+  nova obriga a juntá-la a `firestore.rules` e a publicar outra vez.
+
+### Ligar um projeto Firebase
+
+Sem estes passos a app compila e funciona, e não pergunta nem envia nada.
+
+1. Em <https://console.firebase.google.com>, criar um projeto (o Google Analytics não é
+   preciso).
+2. Adicionar uma app Android com o nome de pacote `com.theguard`, descarregar
+   `google-services.json` e pô-lo em `app/`. Não vai para o git.
+3. Em "Firestore Database", criar a base de dados em modo de produção, numa localização na
+   Europa (por exemplo `eur3`). A localização não se muda depois.
+4. No separador "Regras", colar o conteúdo de `firestore.rules` e publicar.
+5. Compilar e instalar outra vez. As mensagens aparecem na consola, na coleção `messages`.
 
 ## Requisitos
 
@@ -159,6 +209,11 @@ de fora da loja).
 | `data/desenvolvimento/` | Mensagens para afinar regras e treinar o modelo |
 | `data/teste/` | Mensagens para a avaliação final |
 | `gradle/libs.versions.toml` | Versões das dependências |
+| `app/.../collect/` | Recolha: o que se guarda, quando se pergunta e a ligação ao Firestore |
+| `app/.../language/`, `app/.../ui/settings/` | Língua escolhida e ecrã das definições |
+| `app/.../ui/consent/` | A pergunta antes de guardar mensagens |
+| `core/.../privacy/` | Limpeza do texto antes de sair do telemóvel (`Redactor`) |
+| `firestore.rules`, `firebase.json` | Regras de acesso à base de dados |
 
 ## Dados
 
@@ -309,6 +364,16 @@ ou emulador com a app instalada. Os casos de análise começam em "Isto é burla
 | Mudar de passo a ouvir | Com a voz a ler um passo, carregar em "Passo seguinte" | A leitura para e o botão volta a "Ouvir em voz alta" |
 | Ecrã largo | Rodar o telemóvel com um resultado no ecrã | O texto fica numa coluna ao centro; o resultado mantém-se |
 | TalkBack | Com o TalkBack ligado, abrir cada percurso e analisar uma mensagem | Diz o nome do ecrã e o resultado (por confirmar num telemóvel) |
+| Link sem alerta | Analisar "As fotos estão em exemplo.com" | "Não dá para ter certeza" e a caixa "Tem um link. Não carregue nele." (`ResultTextTest`, `LinksTest`) |
+| Mudar de língua | Em "Definições e língua", carregar em "English" e reabrir a app | Fica em inglês |
+| Sem base de dados | Compilar sem `google-services.json` | Não pergunta nada; o início diz que a app não guarda as mensagens |
+| Recusar | Com base de dados, responder "Não guardar" e analisar | Nada é enviado (`CollectorTest`) |
+| Guardar sem internet | Responder "Sim", pôr em modo de avião, analisar; depois ligar a rede com a app aberta | O documento aparece na consola, sem números nem links |
+| Pergunta posterior | Na versão de depuração, esperar um minuto e voltar ao início | "Afinal, era uma burla?"; a resposta junta-se ao documento |
+| Deixar de guardar | Em "Definições", "Não guardar" | Os documentos daquele telemóvel são apagados |
+
+Os testes da base de dados são `CollectorTest`, `FirestoreRulesTest`, `RedactorTest` e
+`LinksTest`. As regras do Firestore só se confirmam num projeto Firebase.
 
 Os testes automáticos cobrem as decisões. As peças que falam com o Android
 (`AndroidSpeechEngine`, `PhoneIntents.kt`, `PreferencesProgressStore`, o botão de ligar e os

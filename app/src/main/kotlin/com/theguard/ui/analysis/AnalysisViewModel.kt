@@ -4,6 +4,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.theguard.core.detect.Analysis
 import com.theguard.core.detect.MessageAnalyzer
 import com.theguard.core.rules.RuleDetector
 import com.theguard.share.SharedInput
@@ -11,10 +15,14 @@ import com.theguard.ui.common.limitInput
 
 /**
  * Guarda o estado do ecrã "Isto é burla?" e trata as ações da pessoa. Sobrevive à rotação do
- * ecrã. O texto da mensagem fica só em memória: não é gravado nem registado.
+ * ecrã. Aqui o texto da mensagem fica só em memória e não é registado.
+ *
+ * @param onAnalyzed recebe cada análise feita. Na app é a recolha, que só guarda alguma coisa se
+ * a pessoa tiver dito que sim.
  */
 class AnalysisViewModel(
     private val analyzer: MessageAnalyzer = MessageAnalyzer(RuleDetector()),
+    private val onAnalyzed: (String, Analysis) -> Unit = { _, _ -> },
 ) : ViewModel() {
 
     var state: AnalysisUiState by mutableStateOf(AnalysisUiState())
@@ -28,11 +36,9 @@ class AnalysisViewModel(
     }
 
     fun analyze() {
-        state = state.copy(
-            result = analyzer.analyze(state.message),
-            problem = null,
-            answerId = ++analyses,
-        )
+        val result = analyzer.analyze(state.message)
+        state = state.copy(result = result, problem = null, answerId = ++analyses)
+        onAnalyzed(state.message, result)
     }
 
     /** Cola o texto copiado e analisa logo. Sem texto, mantém o que estava no ecrã. */
@@ -64,5 +70,13 @@ class AnalysisViewModel(
     private fun showAndAnalyze(text: String) {
         onMessageChange(text)
         analyze()
+    }
+
+    companion object {
+        /** [onAnalyzed] não pode segurar uma atividade: o ViewModel vive mais do que ela. */
+        fun factory(onAnalyzed: (String, Analysis) -> Unit): ViewModelProvider.Factory =
+            viewModelFactory {
+                initializer { AnalysisViewModel(onAnalyzed = onAnalyzed) }
+            }
     }
 }

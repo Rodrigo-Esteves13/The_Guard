@@ -13,6 +13,7 @@ enum class Screen {
     FAMILY_CHECK,
     SCAM_GUIDE,
     ARENA,
+    SETTINGS,
 }
 
 /**

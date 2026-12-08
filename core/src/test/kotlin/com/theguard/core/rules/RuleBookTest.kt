@@ -119,6 +119,33 @@ class RuleBookTest {
         }
     }
 
+    private fun fires(id: String, raw: String) =
+        fires(RuleBook.rules.single { it.id == id }, raw)
+
+    @Test
+    fun `numero abreviado conta como numero`() {
+        assertTrue(fires("new-number", "Olá mãe, este é o meu novo nº. Preciso de ajuda."))
+        assertTrue(fires("new-number", "Pai, mudei de n.º, guarda."))
+        assertTrue(fires("new-number", "Este é o meu nr novo"))
+        assertFalse(fires("new-number", "O seu novo nº de cliente está na fatura."))
+    }
+
+    @Test
+    fun `pedir o codigo de outras formas tambem conta`() {
+        assertTrue(fires("asks-for-code", "Enviei-te um código por engano. Podes reenviar-mo?"))
+        assertTrue(fires("asks-for-code", "Avó, podes dizer-me o código que te mandaram?"))
+        assertFalse(fires("asks-for-code", "A fotografia está bonita, envia-mo depois."))
+    }
+
+    @Test
+    fun `avisos do dia a dia nao sao ameaca nem dinheiro facil`() {
+        assertFalse(fires("easy-money", "Hoje estou a trabalhar a partir de casa, liga-me."))
+        assertFalse(fires("threat", "Aviso: suspensão do abastecimento de água das 9h às 13h."))
+        assertTrue(fires("easy-money", "Trabalhe a partir de casa e ganhe muito."))
+        assertTrue(fires("easy-money", "Pode fazer a partir de casa, com pagamento por tarefa."))
+        assertTrue(fires("threat", "Evite a suspensão da sua conta."))
+    }
+
     @Test
     fun `ligacao sem http tambem conta`() {
         val hasLink = RuleBook.rules.single { it.id == "has-link" }

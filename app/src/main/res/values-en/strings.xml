@@ -23,15 +23,12 @@
 
     <!-- Resultado -->
     <string name="result_alert_title">Warning: this may be a scam</string>
-    <string name="result_alert_now">Do not reply.
-Do not pay.
-Do not tap any link.</string>
+    <string name="result_alert_now">Do not reply.\nDo not pay.\nDo not tap any link.</string>
     <string name="result_alert_advice">Call a number you already know, like the one on your card or on a bill. Do not use the number in the message.</string>
     <string name="result_reasons_title">Why</string>
     <string name="result_no_alert_title">No warning signs found</string>
-    <string name="result_no_alert_explanation">This does not guarantee that the message is genuine.
-
-Before you reply or pay, confirm another way: call a number you already have.</string>
+    <string name="result_unsure_title">We cannot be sure</string>
+    <string name="result_no_alert_explanation">This does not guarantee that the message is genuine.\n\nBefore you reply or pay, confirm another way: call a number you already have.</string>
     <string name="result_weak_signals_title">Things to keep in mind</string>
 
     <!-- Motivos das regras -->
@@ -94,6 +91,36 @@ Before you reply or pay, confirm another way: call a number you already have.</s
     <string name="home_guide_hint">What to do now, step by step</string>
     <string name="home_guide_resume">You stopped at step %1$d of %2$d.</string>
     <string name="home_privacy">The app does not use the internet and does not keep your messages.</string>
+    <string name="home_privacy_local">The messages you check do not leave your phone.</string>
+    <string name="home_privacy_sharing">The messages you check are kept, without phone numbers or accounts.</string>
+
+    <string name="result_link_warning">It has a link. Do not tap it.</string>
+    <string name="result_link_help">It may lead to a fake page. If you need to, open the app or website you already use.</string>
+
+    <string name="consent_title">Help us improve</string>
+    <string name="consent_why">It helps the app find more scams.</string>
+    <string name="consent_removed">We remove phone numbers, accounts, codes, emails and links. Names and addresses may remain.</string>
+    <string name="consent_where">They go to Google. Only the author of the project reads them.</string>
+    <string name="consent_question">May we keep your messages?</string>
+    <string name="consent_yes">Yes, keep them</string>
+    <string name="consent_no">Do not keep them</string>
+
+    <string name="settings_open">Settings and language</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_language">Language (Língua)</string>
+    <string name="settings_messages">Keeping messages</string>
+    <string name="settings_messages_help">Without phone numbers, accounts, codes, emails or links. If you choose not to keep them, what this phone has sent is deleted when the app has internet.</string>
+    <string name="settings_messages_yes">Keep</string>
+    <string name="settings_messages_no">Do not keep</string>
+
+    <string name="feedback_title">Help us improve</string>
+    <string name="feedback_intro">You checked this message some time ago:</string>
+    <string name="feedback_quote">“%1$s”</string>
+    <string name="feedback_question">Was it a scam after all?</string>
+    <string name="feedback_scam">Yes, it was a scam</string>
+    <string name="feedback_not_scam">It was not a scam</string>
+    <string name="feedback_unsure">I do not know</string>
+    <string name="feedback_thanks">Thank you for helping.</string>
 
     <!-- Arena -->
     <string name="arena_open">For the demonstration: compare the two approaches</string>

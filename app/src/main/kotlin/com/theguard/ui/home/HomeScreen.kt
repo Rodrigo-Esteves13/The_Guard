@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.theguard.R
 import com.theguard.guide.ScamStep
 import com.theguard.navigation.Screen
+import com.theguard.ui.common.BigTonalButton
 import com.theguard.ui.common.ButtonMinHeight
 import com.theguard.ui.common.CardInnerPadding
 import com.theguard.ui.common.GuardScreen
@@ -49,6 +50,8 @@ private data class Resume(val step: Int, val total: Int)
  * o único a cheio.
  *
  * @param resumeStep passo em que ficou o guia "Já caí numa burla"; nulo se não começou.
+ * @param privacy o que acontece às mensagens, conforme o que a pessoa escolheu.
+ * @param question a pergunta sobre uma mensagem verificada antes, quando há uma.
  */
 @Composable
 fun HomeScreen(
@@ -56,9 +59,12 @@ fun HomeScreen(
     totalSteps: Int,
     onOpen: (Screen) -> Unit,
     modifier: Modifier = Modifier,
+    @StringRes privacy: Int = R.string.home_privacy,
+    question: @Composable () -> Unit = {},
 ) {
     GuardScreen(modifier = modifier) {
         ScreenHeader(title = R.string.app_name, intro = R.string.home_intro, icon = R.drawable.ic_shield)
+        question()
         PathButton(
             icon = R.drawable.ic_message,
             title = R.string.analysis_title,
@@ -79,8 +85,13 @@ fun HomeScreen(
             onClick = { onOpen(Screen.SCAM_GUIDE) },
             resume = resumeStep?.let { Resume(it, totalSteps) },
         )
+        BigTonalButton(
+            text = R.string.settings_open,
+            onClick = { onOpen(Screen.SETTINGS) },
+            icon = R.drawable.ic_settings,
+        )
         Text(
-            text = stringResource(R.string.home_privacy),
+            text = stringResource(privacy),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,

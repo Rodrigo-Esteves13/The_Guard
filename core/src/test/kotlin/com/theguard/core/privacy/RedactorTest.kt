@@ -1,0 +1,113 @@
+package com.theguard.core.privacy
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Exemplos inventados: nenhum número, conta ou endereço é de alguém. */
+class RedactorTest {
+
+    @Test
+    fun `telefones e codigos saem, com ou sem espacos`() {
+        assertEquals("Liga para o [numero]", Redactor.redact("Liga para o 912 000 000"))
+        assertEquals("Liga para o [numero]", Redactor.redact("Liga para o +351 912000000"))
+        assertEquals("O código é [numero].", Redactor.redact("O código é 483920."))
+        assertEquals("Ref [numero]", Redactor.redact("Ref 123-456-789"))
+    }
+
+    @Test
+    fun `um numero com espacos especiais ou invisiveis nao escapa`() {
+        assertEquals("[numero]", Redactor.redact("912 000 000"))
+        assertEquals("[numero]", Redactor.redact("912​000​000"))
+        assertEquals("[numero]", Redactor.redact("９１２０００"))
+    }
+
+    @Test
+    fun `valores pequenos e horas ficam`() {
+        val text = "Pague 20 euros ou 2,50€ nas próximas 24h."
+
+        assertEquals(text, Redactor.redact(text))
+    }
+
+    @Test
+    fun `emails, contas e ligacoes saem`() {
+        assertEquals("Escreva para [email]", Redactor.redact("Escreva para ana.silva@exemplo.pt"))
+        assertEquals("IBAN [iban]", Redactor.redact("IBAN PT50 0000 0000 0000 0000 0000 0"))
+        assertEquals("Veja [link] hoje", Redactor.redact("Veja https://exemplo.pt/a?id=1 hoje"))
+        assertEquals("Veja [link]", Redactor.redact("Veja www.exemplo.com"))
+        assertEquals("Veja [link]", Redactor.redact("Veja entregas-exemplo.com/pagar"))
+        assertEquals("Veja [link] já", Redactor.redact("Veja exemplo.xyz já"))
+    }
+
+    @Test
+    fun `matriculas e codigos com letras saem`() {
+        assertEquals("O carro [matricula] e o [matricula]", Redactor.redact("O carro AA-00-BB e o 00-cc-00"))
+        assertEquals("Use [codigo] agora", Redactor.redact("Use X7K9P2 agora"))
+        assertEquals("Ref [codigo]", Redactor.redact("Ref AB1234CD"))
+        // Valores, horas e palavras curtas não são códigos.
+        val text = "São 100euros pelo mp3 às 14h30, daqui a 15min"
+        assertEquals(text, Redactor.redact(text))
+    }
+
+    @Test
+    fun `palavras-passe e codigos curtos saem`() {
+        assertEquals("A minha senha é [codigo]", Redactor.redact("A minha senha é abc123"))
+        assertEquals("Senha: [codigo]", Redactor.redact("Senha: Benfica1"))
+        assertEquals("Palavra-passe = [codigo]", Redactor.redact("Palavra-passe = girassol"))
+        assertEquals("Código: [codigo]", Redactor.redact("Código: X7K9"))
+        assertEquals("O código é [codigo]", Redactor.redact("O código é 123"))
+        assertEquals("O codigo e [codigo]", Redactor.redact("O codigo e 45"))
+        assertEquals("CVV [codigo]", Redactor.redact("CVV 123"))
+        // "mudar a senha e o email" não diz qual é a senha.
+        val text = "Quer mudar a senha e o email?"
+        assertEquals(text, Redactor.redact(text))
+    }
+
+    @Test
+    fun `outros separadores, matriculas com espacos e nomes de utilizador saem`() {
+        assertEquals("Ligue [numero]", Redactor.redact("Ligue 912–000–000"))
+        assertEquals("[numero]", Redactor.redact("912‑000‑000"))
+        assertEquals("[numero]", Redactor.redact("912\t000\t000"))
+        assertEquals("O carro [matricula]", Redactor.redact("O carro AB 12 CD"))
+        assertEquals("de 10 em 10", Redactor.redact("de 10 em 10"))
+        assertEquals("Segue [utilizador] hoje", Redactor.redact("Segue @joao_ficticio hoje"))
+        assertEquals("Para [email], hoje", Redactor.redact("Para ana@exemplo.pt, hoje"))
+    }
+
+    @Test
+    fun `um telefone no ponto do corte nao fica a meio`() {
+        val filler = "a ".repeat((Redactor.MAX_CHARS - 6) / 2)
+
+        val redacted = Redactor.redact(filler + "912 000 000 e mais texto")
+
+        assertFalse("912" in redacted)
+        assertTrue(redacted.length <= Redactor.MAX_CHARS)
+    }
+
+    @Test
+    fun `o texto enviado nunca passa do limite`() {
+        val long = Redactor.redact("palavra ".repeat(5_000))
+        val withoutSpaces = Redactor.redact("a".repeat(50_000))
+        // As marcas "[numero]" são maiores do que quatro algarismos.
+        val manyCodes = Redactor.redact("1234 x ".repeat(400))
+
+        assertTrue(long.length <= Redactor.MAX_CHARS)
+        assertEquals(Redactor.MAX_CHARS, withoutSpaces.length)
+        assertTrue(manyCodes.length <= Redactor.MAX_CHARS)
+        assertFalse("1234" in manyCodes)
+    }
+
+    @Test(timeout = 5_000)
+    fun `texto feito para empatar as expressoes acaba depressa`() {
+        for (nasty in listOf("a.", "-", "1 ", "a", "a@", "1.", "pt")) {
+            Redactor.redact(nasty.repeat(10_000))
+        }
+    }
+
+    @Test
+    fun `vazia ou so emoji nao falha`() {
+        assertEquals("", Redactor.redact("   "))
+        assertEquals("😀", Redactor.redact("😀"))
+    }
+}

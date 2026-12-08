@@ -36,6 +36,8 @@ class GuardColorsTest {
         "título na faixa do alerta" to (colors.onError to colors.error),
         "texto no cartão de um guia" to (colors.onSurface to colors.surfaceContainer),
         "número do passo no cartão" to (colors.primary to colors.surfaceContainer),
+        "aviso de link" to (colors.error to colors.surface),
+        "explicação na caixa do link" to (colors.onSurface to colors.surface),
     )
 
     /** O que se tem de ver e não é texto. */

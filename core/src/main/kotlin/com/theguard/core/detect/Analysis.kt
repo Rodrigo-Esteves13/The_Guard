@@ -30,6 +30,9 @@ enum class InputNote {
      * reconhecidas.
      */
     MAYBE_NOT_PORTUGUESE,
+
+    /** Há um endereço da internet na mensagem: a app pede cuidado extra, qualquer que seja o resultado. */
+    HAS_LINK,
 }
 
 /**

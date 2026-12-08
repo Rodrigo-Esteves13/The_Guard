@@ -38,6 +38,11 @@ object TextPreparer {
     // Inclui os espaços especiais, como o espaço que não parte linha antes de um "€".
     private val whitespace = Regex("""[\s\p{Z}]+""")
 
+    // "nº", "n.º", "n°", "n.o" e "nr" querem dizer "número". Sem isto o "º" passava a "o" e
+    // "o meu novo nº" não coincidia com nenhuma expressão das regras.
+    private val numberAbbreviation =
+        Regex("""(?<![\p{L}\p{N}])[Nn](?:\.?[º°]|\.o(?!\p{L})|[Rr](?!\p{L})\.?)""")
+
     // Uma palavra é uma sequência de letras (de qualquer alfabeto) ou algarismos.
     private val wordPattern = Regex("""[\p{L}\p{N}]+""")
 
@@ -61,7 +66,7 @@ object TextPreparer {
      */
     fun normalize(text: String): String =
         clean(
-            Normalizer.normalize(text, Normalizer.Form.NFKD)
+            Normalizer.normalize(text.replace(numberAbbreviation, "numero "), Normalizer.Form.NFKD)
                 .replace(accentMarks, "")
                 .lowercase(Locale.ROOT),
         )

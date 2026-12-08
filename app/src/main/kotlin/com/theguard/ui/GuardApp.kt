@@ -19,8 +19,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.theguard.R
+import com.theguard.collect.Collector
+import com.theguard.collect.Consent
 import com.theguard.guide.ScamGuide
 import com.theguard.guide.ScamStep
+import com.theguard.language.AppLanguage
 import com.theguard.navigation.NavigationViewModel
 import com.theguard.navigation.Screen
 import com.theguard.remote.AndroidInstalledApps
@@ -31,10 +34,13 @@ import com.theguard.ui.analysis.AnalysisViewModel
 import com.theguard.ui.arena.ArenaScreen
 import com.theguard.ui.arena.ArenaViewModel
 import com.theguard.ui.common.Appear
+import com.theguard.ui.consent.ConsentScreen
 import com.theguard.ui.family.CallFamilyButton
 import com.theguard.ui.family.FamilyCheckScreen
 import com.theguard.ui.guide.ScamGuideScreen
+import com.theguard.ui.home.FeedbackCard
 import com.theguard.ui.home.HomeScreen
+import com.theguard.ui.settings.SettingsScreen
 
 /**
  * As aplicações de controlo remoto instaladas, só quando o guia chega ao passo que as mostra.
@@ -58,6 +64,15 @@ private fun titleOf(screen: Screen): Int = when (screen) {
     Screen.FAMILY_CHECK -> R.string.family_check_title
     Screen.SCAM_GUIDE -> R.string.guide_title
     Screen.ARENA -> R.string.arena_title
+    Screen.SETTINGS -> R.string.settings_title
+}
+
+/** A frase do fim do ecrã de início, que tem de ser verdade em cada caso. */
+@StringRes
+private fun privacyText(collector: Collector): Int = when {
+    !collector.available -> R.string.home_privacy
+    collector.consent == Consent.YES -> R.string.home_privacy_sharing
+    else -> R.string.home_privacy_local
 }
 
 /** Mostra o ecrã escolhido e liga cada um ao seu estado. */
@@ -68,6 +83,8 @@ fun GuardApp(
     arena: ArenaViewModel,
     guide: ScamGuide,
     speaker: Speaker,
+    collector: Collector,
+    onLanguage: (AppLanguage) -> Unit,
 ) {
     fun goHome() {
         // Mudar de ecrã cala a leitura em voz alta.
@@ -82,9 +99,14 @@ fun GuardApp(
     // No início, voltar sai da app, como é habitual.
     BackHandler(enabled = navigation.screen != Screen.HOME, onBack = ::goHome)
 
+    // Antes do primeiro início, a pergunta sobre guardar mensagens. Uma partilha não passa por
+    // aqui: quem pede ajuda sobre uma mensagem recebe a resposta primeiro.
+    val asksConsent =
+        navigation.screen == Screen.HOME && collector.available && collector.consent == null
+
     // A app muda de ecrã sem abrir janelas novas: sem este nome o TalkBack não o anunciava. Vai
     // em cada ecrã, e não no que os envolve, para o Android o tratar como um painel novo.
-    val title = stringResource(titleOf(navigation.screen))
+    val title = stringResource(if (asksConsent) R.string.consent_title else titleOf(navigation.screen))
     val pane = Modifier.semantics { paneTitle = title }
 
     // O fundo fica por trás enquanto o ecrã novo aparece.
@@ -93,13 +115,43 @@ fun GuardApp(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
     ) {
-        Appear(key = navigation.screen, modifier = Modifier.fillMaxSize()) {
+        Appear(key = navigation.screen to asksConsent, modifier = Modifier.fillMaxSize()) {
             when (navigation.screen) {
-                Screen.HOME -> HomeScreen(
-                    resumeStep = if (guide.isFirst) null else guide.number,
-                    totalSteps = guide.total,
-                    onOpen = navigation::open,
+                Screen.HOME -> if (asksConsent) {
+                    ConsentScreen(
+                        onChoose = collector::choose,
+                        modifier = pane,
+                        speech = speaker.state,
+                        onListen = speaker::speak,
+                        onStopListening = speaker::stop,
+                    )
+                } else {
+                    // Também quando a app volta ao ecrã, por exemplo no dia seguinte.
+                    LifecycleEventEffect(Lifecycle.Event.ON_START) { collector.lookForQuestion() }
+                    HomeScreen(
+                        resumeStep = if (guide.isFirst) null else guide.number,
+                        totalSteps = guide.total,
+                        onOpen = navigation::open,
+                        modifier = pane,
+                        privacy = privacyText(collector),
+                        question = {
+                            FeedbackCard(
+                                snippet = collector.question?.snippet,
+                                thanked = collector.thanked,
+                                onAnswer = collector::answer,
+                            )
+                        },
+                    )
+                }
+
+                Screen.SETTINGS -> SettingsScreen(
                     modifier = pane,
+                    language = AppLanguage.ofTag(stringResource(R.string.speech_language)),
+                    onLanguage = onLanguage,
+                    canCollect = collector.available,
+                    consent = collector.consent,
+                    onConsent = collector::choose,
+                    onBack = ::goHome,
                 )
 
                 Screen.ANALYSIS -> AnalysisScreen(

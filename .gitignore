@@ -27,3 +27,7 @@ keystore.properties
 # Registos
 *.log
 hs_err_pid*
+
+# Configuração do Firebase de cada pessoa (identifica o projeto e a chave da app)
+google-services.json
+.firebaserc

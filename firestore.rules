@@ -1,0 +1,42 @@
+rules_version = '2';
+
+// Regras da base de dados. A app só escreve: ninguém consegue ler as mensagens a não ser o dono
+// do projeto, na consola do Firebase. Não há contas de utilizador: o nome de cada documento é ao
+// acaso e só o telemóvel que o criou o sabe, e como não se pode listar nem ler, só ele consegue
+// juntar a resposta ou apagá-lo.
+//
+// Os nomes dos campos são os de FirestoreSink.kt (há um teste).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /messages/{message} {
+      allow create: if isMessage(request.resource.data);
+
+      // Só se pode acrescentar a resposta da pessoa, e só com um destes valores.
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['feedback'])
+          && request.resource.data.feedback in ['scam', 'not_scam', 'unsure'];
+
+      allow delete: if true;
+
+      allow read: if false;
+    }
+
+    // Tudo o resto está fechado.
+
+    function isMessage(data) {
+      return data.keys().hasOnly(['text', 'verdict', 'rules', 'hasLink', 'createdAt'])
+          && data.keys().hasAll(['text', 'verdict', 'rules', 'hasLink', 'createdAt'])
+          && data.text is string && data.text.size() > 0 && data.text.size() <= 2000
+          && data.verdict in ['alert', 'no_alert']
+          && data.rules is list && data.rules.size() <= 40
+          // Só identificadores de regras da app (os de RuleBook.kt). Regra nova: acrescentar
+          // aqui e publicar outra vez, senão a base de dados recusa essas mensagens.
+          && data.rules.hasOnly(['new-number', 'mbway-receive', 'asks-for-code', 'remote-access',
+              'blackmail', 'phone-excuse', 'mentions-code', 'prize-or-refund', 'easy-money',
+              'upfront-fee', 'threat', 'asks-for-data', 'by-mistake', 'has-link', 'urgency',
+              'money'])
+          && data.hasLink is bool
+          && data.createdAt == request.time;
+    }
+  }
+}

@@ -1,5 +1,6 @@
 package com.theguard
 
+import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -8,8 +9,10 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import com.theguard.arena.loadBundledArena
+import com.theguard.collect.collectorFor
 import com.theguard.guide.PreferencesProgressStore
 import com.theguard.guide.ScamGuide
+import com.theguard.language.LanguageSetting
 import com.theguard.navigation.NavigationViewModel
 import com.theguard.share.SharedInput
 import com.theguard.share.isNewShare
@@ -25,13 +28,23 @@ private const val KEY_SCREEN = "screen"
 
 /** Ponto de entrada da app. Entrega o que foi partilhado e mostra os ecrãs. */
 class MainActivity : ComponentActivity() {
-    private val viewModel: AnalysisViewModel by viewModels()
+    private val viewModel: AnalysisViewModel by viewModels {
+        // A recolha é da app inteira, por isso o ViewModel não fica a segurar esta atividade.
+        AnalysisViewModel.factory(collectorFor(applicationContext)::onAnalyzed)
+    }
     private val arenaViewModel: ArenaViewModel by viewModels {
-        ArenaViewModel.factory { loadBundledArena(applicationContext) }
+        // Guarda-se o contexto da app: o ViewModel dura mais do que esta atividade.
+        val app = applicationContext
+        ArenaViewModel.factory { loadBundledArena(app) }
     }
     private val navigation: NavigationViewModel by viewModels()
     private lateinit var speaker: Speaker
     private lateinit var scamGuide: ScamGuide
+
+    /** Antes do Android 13, a língua escolhida é aplicada aqui. */
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LanguageSetting.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -39,6 +52,8 @@ class MainActivity : ComponentActivity() {
         hideFromRecents()
         speaker = Speaker(AndroidSpeechEngine(this))
         scamGuide = ScamGuide(PreferencesProgressStore(this))
+        val collector = collectorFor(applicationContext)
+        collector.resume()
         if (savedInstanceState != null) {
             navigation.restore(savedInstanceState.getString(KEY_SCREEN))
         }
@@ -47,7 +62,15 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             GuardTheme {
-                GuardApp(navigation, viewModel, arenaViewModel, scamGuide, speaker)
+                GuardApp(
+                    navigation = navigation,
+                    analysis = viewModel,
+                    arena = arenaViewModel,
+                    guide = scamGuide,
+                    speaker = speaker,
+                    collector = collector,
+                    onLanguage = { LanguageSetting.choose(this, it) },
+                )
             }
         }
     }

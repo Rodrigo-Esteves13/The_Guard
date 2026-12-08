@@ -25,6 +25,7 @@
     <string name="result_alert_advice">Ligue para um número que já conhece, como o do cartão ou da fatura. Não use o número da mensagem.</string>
     <string name="result_reasons_title">Porquê</string>
     <string name="result_no_alert_title">Sem sinais detetados</string>
+    <string name="result_unsure_title">Não dá para ter certeza</string>
     <string name="result_no_alert_explanation">Isto não garante que a mensagem seja verdadeira.\n\nAntes de responder ou pagar, confirme por outro canal: ligue para um número que já tem.</string>
     <string name="result_weak_signals_title">Pontos a ter em atenção</string>
 
@@ -89,7 +90,45 @@
     <string name="home_family_check_hint">Pedem dinheiro ou dizem que mudaram de número</string>
     <string name="home_guide_hint">O que fazer agora, passo a passo</string>
     <string name="home_guide_resume">Parou no passo %1$d de %2$d.</string>
+    <!-- A frase certa depende de haver base de dados e do que a pessoa escolheu. -->
     <string name="home_privacy">A app não usa a internet nem guarda as mensagens.</string>
+    <string name="home_privacy_local">As mensagens que verificar não saem do telemóvel.</string>
+    <string name="home_privacy_sharing">As mensagens que verificar são guardadas, sem telefones nem contas.</string>
+
+    <!-- Link na mensagem: cuidado extra, com alerta ou sem ele -->
+    <string name="result_link_warning">Tem um link. Não carregue nele.</string>
+    <string name="result_link_help">Pode levar a uma página falsa. Se precisar, abra a app ou o site que já usa.</string>
+
+    <!-- Pergunta feita uma vez, antes de guardar seja o que for -->
+    <string name="consent_title">Ajude-nos a melhorar</string>
+    <string name="consent_why">Ajuda a app a descobrir mais burlas.</string>
+    <string name="consent_removed">Tiramos telefones, contas, códigos, emails e links. Nomes e moradas podem ficar.</string>
+    <string name="consent_where">Vão para a Google. Só o autor do projeto as lê.</string>
+    <string name="consent_question">Podemos guardar as suas mensagens?</string>
+    <string name="consent_yes">Sim, podem guardar</string>
+    <string name="consent_no">Não guardar</string>
+
+    <!-- Definições -->
+    <string name="settings_open">Definições e língua</string>
+    <string name="settings_title">Definições</string>
+    <string name="settings_language">Língua (Language)</string>
+    <!-- Cada língua com o seu próprio nome, nos dois ecrãs. -->
+    <string name="language_portuguese" translatable="false">Português</string>
+    <string name="language_english" translatable="false">English</string>
+    <string name="settings_messages">Guardar as mensagens</string>
+    <string name="settings_messages_help">Sem telefones, contas, códigos, emails nem links. Se escolher «Não guardar», o que este telemóvel enviou é apagado quando a app tiver internet.</string>
+    <string name="settings_messages_yes">Guardar</string>
+    <string name="settings_messages_no">Não guardar</string>
+
+    <!-- Pergunta feita mais tarde sobre uma mensagem verificada -->
+    <string name="feedback_title">Ajude-nos a melhorar</string>
+    <string name="feedback_intro">Há algum tempo verificou esta mensagem:</string>
+    <string name="feedback_quote">«%1$s»</string>
+    <string name="feedback_question">Afinal, era uma burla?</string>
+    <string name="feedback_scam">Sim, era burla</string>
+    <string name="feedback_not_scam">Não era burla</string>
+    <string name="feedback_unsure">Não sei</string>
+    <string name="feedback_thanks">Obrigado pela ajuda.</string>
 
     <!-- Arena: as duas abordagens lado a lado (para a demonstração do projeto) -->
     <string name="arena_open">Para a demonstração: comparar as duas abordagens</string>

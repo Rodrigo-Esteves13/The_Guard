@@ -46,6 +46,37 @@ class ResultTextTest {
     }
 
     @Test
+    fun `com link o aviso vem logo a seguir e nao se repete nos avisos de leitura`() {
+        val result = Analysis.NoAlert(emptyList(), setOf(InputNote.HAS_LINK, InputNote.TRUNCATED))
+
+        assertEquals(
+            listOf(
+                resource(R.string.result_unsure_title),
+                resource(R.string.result_link_warning),
+                resource(R.string.result_link_help),
+                resource(R.string.result_no_alert_explanation),
+                resource(R.string.note_truncated),
+            ),
+            spokenLines(result),
+        )
+    }
+
+    @Test
+    fun `com um ponto a ter em atencao o titulo nao diz que nao ha sinais`() {
+        val result = Analysis.NoAlert(listOf(Signal("a", "Motivo um.")), emptySet())
+
+        assertEquals(
+            listOf(
+                resource(R.string.result_unsure_title),
+                resource(R.string.result_no_alert_explanation),
+                resource(R.string.result_weak_signals_title),
+                Line.Plain("Motivo um."),
+            ),
+            spokenLines(result),
+        )
+    }
+
+    @Test
     fun `mensagem que nao se analisa le o titulo e a ajuda`() {
         assertEquals(
             listOf(

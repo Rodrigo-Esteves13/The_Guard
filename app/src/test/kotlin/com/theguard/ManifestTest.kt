@@ -2,7 +2,7 @@ package com.theguard
 
 import com.theguard.remote.RemoteControlApps
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
@@ -19,8 +19,22 @@ class ManifestTest {
         .replace(Regex("<!--.*?-->", RegexOption.DOT_MATCHES_ALL), "")
 
     @Test
-    fun `a app nao pede nenhuma permissao`() {
-        assertFalse(manifest, "uses-permission" in manifest)
+    fun `a app so pede as permissoes da internet`() {
+        val asked = Regex("""<uses-permission[^>]*android:name="([^"]+)"""")
+            .findAll(manifest)
+            .map { it.groupValues[1] }
+            .toSet()
+
+        assertEquals(
+            setOf("android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE"),
+            asked,
+        )
+    }
+
+    @Test
+    fun `as copias de seguranca continuam desligadas`() {
+        // O que a recolha guarda no telemóvel não pode ir para a conta da pessoa.
+        assertTrue("android:allowBackup=\"false\"" in manifest)
     }
 
     @Test

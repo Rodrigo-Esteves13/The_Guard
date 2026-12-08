@@ -2,6 +2,7 @@ package com.theguard.ui.analysis
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,6 +18,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -39,6 +41,7 @@ import com.theguard.ui.common.CardInnerPadding
 private val CardSpacing = 12.dp
 private val VerdictIconSize = 64.dp
 private val BulletSize = 10.dp
+private val LinkBorder = 3.dp
 
 // Quanto a cor do texto do cartão se vê na linha de separação.
 private const val DIVIDER_ALPHA = 0.25f
@@ -100,6 +103,7 @@ private fun AlertCard(result: Analysis.Alert) {
                 text = stringResource(R.string.result_alert_now),
                 style = MaterialTheme.typography.titleLarge,
             )
+            LinkWarning(result.notes)
             BodyText(R.string.result_alert_advice)
             HorizontalDivider(color = LocalContentColor.current.copy(alpha = DIVIDER_ALPHA))
             SectionTitle(R.string.result_reasons_title)
@@ -113,7 +117,8 @@ private fun AlertCard(result: Analysis.Alert) {
 @Composable
 private fun NoAlertCard(result: Analysis.NoAlert) {
     NeutralCard {
-        CardTitle(R.string.result_no_alert_title, icon = R.drawable.ic_question)
+        CardTitle(noAlertTitle(result), icon = R.drawable.ic_question)
+        LinkWarning(result.notes)
         BodyText(R.string.result_no_alert_explanation)
         if (result.weakSignals.isNotEmpty()) {
             SectionTitle(R.string.result_weak_signals_title)
@@ -245,5 +250,33 @@ internal fun SignalList(signals: List<Signal>) {
 /** Avisos sobre a forma como a mensagem foi lida. */
 @Composable
 internal fun NoteList(notes: Set<InputNote>) {
-    notes.forEach { note -> BodyText(noteText(note)) }
+    readingNotes(notes).forEach { note -> BodyText(noteText(note)) }
+}
+
+/**
+ * Cuidado extra quando há um link, com alerta ou sem ele: uma caixa com contorno vermelho. O
+ * endereço não é mostrado aqui nem fica clicável.
+ */
+@Composable
+private fun LinkWarning(notes: Set<InputNote>) {
+    if (InputNote.HAS_LINK !in notes) return
+    Surface(
+        color = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        shape = MaterialTheme.shapes.medium,
+        border = BorderStroke(LinkBorder, MaterialTheme.colorScheme.error),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(CardSpacing),
+            verticalArrangement = Arrangement.spacedBy(CardSpacing),
+        ) {
+            Text(
+                text = stringResource(R.string.result_link_warning),
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.error,
+            )
+            BodyText(R.string.result_link_help)
+        }
+    }
 }

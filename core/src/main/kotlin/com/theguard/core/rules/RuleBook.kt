@@ -69,14 +69,19 @@ object RuleBook {
             // Só pedidos diretos. "Introduza o código recebido" fica para "mentions-code".
             matcher = AnyOf(
                 AllOf(
-                    AnyPhrase("reenvia me", "reenvie me", "reenviar me"),
+                    // "-mo" ("manda-mo") só conta quando a mensagem fala de um código.
+                    AnyPhrase(
+                        "reenvia me", "reenvie me", "reenviar me", "reenvia mo", "reenvie mo",
+                        "reenviar mo", "envia mo", "enviar mo", "manda mo", "mandar mo",
+                    ),
                     AnyPhrase("codigo"),
                 ),
                 AnyPhrase(
                     "envia me o codigo", "envie me o codigo", "envie nos o codigo",
                     "manda me o codigo", "mande me o codigo", "diga me o codigo",
                     "diz me o codigo", "passa me o codigo", "confirme o seu codigo pin",
-                    "introduzindo a sua palavra passe",
+                    "introduzindo a sua palavra passe", "enviar me o codigo",
+                    "mandar me o codigo", "dizer me o codigo", "passar me o codigo",
                 ),
             ),
         ),
@@ -160,15 +165,23 @@ object RuleBook {
             id = "easy-money",
             reason = "Promete dinheiro fácil ou um emprego sem esforço.",
             weight = Weight.MEDIUM,
-            matcher = AnyPhrase(
-                // Emprego.
-                "oferta de emprego", "recrutamento", "recrutador*", "sem experiencia",
-                "a partir de casa", "part time",
-                // Lucros e dinheiro.
-                "ganhe entre", "ganhe ate", "ganhos garantidos", "dinheiro extra",
-                "invista", "lucre", "lucro garantido", "duplique", "cripto*", "bitcoin",
-                // Empréstimos.
-                "emprestimo pessoal", "sem fiador",
+            matcher = AnyOf(
+                AnyPhrase(
+                    // Emprego.
+                    "oferta de emprego", "recrutamento", "recrutador*", "sem experiencia",
+                    "part time",
+                    // Lucros e dinheiro.
+                    "ganhe entre", "ganhe ate", "ganhos garantidos", "dinheiro extra",
+                    "invista", "lucre", "lucro garantido", "duplique", "cripto*", "bitcoin",
+                    // Empréstimos.
+                    "emprestimo pessoal", "sem fiador",
+                ),
+                // Só quando também se fala de ganhar: "hoje estou a trabalhar a partir de casa"
+                // não conta.
+                AllOf(
+                    AnyPhrase("a partir de casa"),
+                    AnyPhrase("ganh*", "pagament*", "remunera*", "salario", "euros", "tarefa*"),
+                ),
             ),
         ),
         Rule(
@@ -193,7 +206,10 @@ object RuleBook {
                 // Perder uma conta ou um serviço.
                 "conta bloquead*", "cartao bloquead*", "sera bloquead*", "foi bloquead*",
                 "ficar bloquead*", "bloqueio", "conta suspens*", "sera suspens*",
-                "foi suspens*", "suspensao", "conta encerrad*", "sera encerrad*",
+                "foi suspens*", "conta encerrad*", "sera encerrad*",
+                // "suspensão do abastecimento de água" é um aviso normal, por isso com contexto.
+                "suspensao da sua", "suspensao da conta", "suspensao do seu",
+                "suspensao do servico", "evitar a suspensao", "evite a suspensao",
                 "foi encerrad*", "encerramento", "restringid*", "acesso limitado",
                 "temporariamente limitado", "sera cancelado", "sera cancelada",
                 "sera eliminado", "sera eliminada", "sera desativado", "sera desativada",

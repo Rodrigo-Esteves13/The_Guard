@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Não pede permissões: a app não usa a internet e as mensagens ficam no telemóvel. -->
+<!--
+  Só as duas permissões da internet, para a base de dados. São "normais": o Android não pergunta
+  nada. A análise das mensagens não usa a internet, e nada é enviado sem a pessoa dizer que sim.
+-->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!-- Android 11 ou superior: sem isto a app não vê a voz do telemóvel (ler em voz alta). -->
     <queries>

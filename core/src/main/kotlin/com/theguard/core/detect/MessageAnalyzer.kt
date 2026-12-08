@@ -1,6 +1,7 @@
 package com.theguard.core.detect
 
 import com.theguard.core.text.LanguageHint
+import com.theguard.core.text.Links
 import com.theguard.core.text.TextPreparer
 
 /**
@@ -25,6 +26,7 @@ class MessageAnalyzer(private val detector: Detector) {
         val notes = buildSet {
             if (text.truncated) add(InputNote.TRUNCATED)
             if (LanguageHint.looksNotPortuguese(text.words)) add(InputNote.MAYBE_NOT_PORTUGUESE)
+            if (Links.present(text.normalized)) add(InputNote.HAS_LINK)
         }
 
         val detection = detector.detect(text)

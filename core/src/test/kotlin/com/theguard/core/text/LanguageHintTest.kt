@@ -24,6 +24,27 @@ class LanguageHintTest {
     }
 
     @Test
+    fun `mensagem em espanhol`() {
+        assertTrue(looksNotPortuguese("Hola, usted tiene un paquete. Necesito su dirección hoy."))
+    }
+
+    @Test
+    fun `mensagem em frances`() {
+        assertTrue(looksNotPortuguese("Bonjour, votre colis est en attente. Veuillez payer les frais."))
+    }
+
+    @Test
+    fun `portugues com palavras que o espanhol tambem tem continua portugues`() {
+        assertFalse(looksNotPortuguese("Que bom, esta semana vou de comboio para casa por Coimbra."))
+    }
+
+    @Test
+    fun `uma so palavra espanhola ou francesa nao chega`() {
+        assertFalse(looksNotPortuguese("Gracias, amigo"))
+        assertFalse(looksNotPortuguese("Merci beaucoup"))
+    }
+
+    @Test
     fun `sem palavras comuns nao da aviso`() {
         assertFalse(looksNotPortuguese("Obrigado"))
     }

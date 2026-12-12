@@ -26,8 +26,8 @@ enum class InputNote {
     TRUNCATED,
 
     /**
-     * Parece estar em inglês; a deteção só foi feita para português. Outras línguas não são
-     * reconhecidas.
+     * Parece não estar em português, e a deteção só foi feita para português. Reconhece inglês,
+     * espanhol e francês; outras línguas passam sem aviso.
      */
     MAYBE_NOT_PORTUGUESE,
 

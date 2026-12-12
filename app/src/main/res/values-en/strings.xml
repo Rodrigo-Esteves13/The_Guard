@@ -46,8 +46,8 @@
     <string name="reason_asks_for_data">Asks for personal or bank details.</string>
     <string name="reason_by_mistake">Says something was done by mistake. If they say they sent you money, talk to your bank first.</string>
     <string name="reason_has_link">Has a link, which may lead to a fake page.</string>
-    <string name="reason_urgency">Pushes you to act quickly.</string>
-    <string name="reason_money">Talks about money or payments.</string>
+    <string name="reason_urgency">Uses words of hurry, like “today”, “now” or “urgent”.</string>
+    <string name="reason_money">Talks about money. Confirm before you pay anything.</string>
 
     <!-- Motivos do Naive Bayes. A palavra é a da mensagem, em português. -->
     <string name="reason_bayes_word">The word “%1$s” is more common in scams.</string>

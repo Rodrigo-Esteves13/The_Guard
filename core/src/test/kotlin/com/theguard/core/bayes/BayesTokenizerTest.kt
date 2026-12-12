@@ -26,11 +26,15 @@ class BayesTokenizerTest {
     }
 
     @Test
-    fun `enderecos sem barra ou de correio nao entram no modelo`() {
-        val addresses = listOf(
-            "ctt-entregas.com", "apoio@banco.pt", "(banco.pt)", "banco.pt:8080/x",
-            "banco.pt?id=1", "a.pt",
-        )
+    fun `endereco sem http nem barra tambem vira marca`() {
+        for (address in listOf("ctt-entregas.com", "(banco.pt)", "banco.pt?id=1", "a.pt")) {
+            assertEquals(address, listOf("veja", LINK, "hoje"), tokens("veja $address hoje"))
+        }
+    }
+
+    @Test
+    fun `enderecos de correio ou que nao sao link nao entram no modelo`() {
+        val addresses = listOf("apoio@banco.pt", "nome@sitio.example", "sitio.example")
 
         for (address in addresses) {
             assertEquals(address, listOf("veja", "hoje"), tokens("veja $address hoje"))

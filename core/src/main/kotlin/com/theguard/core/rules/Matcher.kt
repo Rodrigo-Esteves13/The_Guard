@@ -1,5 +1,6 @@
 package com.theguard.core.rules
 
+import com.theguard.core.text.Links
 import com.theguard.core.text.PreparedText
 import com.theguard.core.text.TextPreparer
 
@@ -80,6 +81,14 @@ sealed interface Matcher {
         private val regex = Regex(pattern)
 
         override fun matches(text: PreparedText): Boolean = regex.containsMatchIn(text.normalized)
+    }
+
+    /**
+     * Há um endereço da internet. É a mesma definição ([Links]) do aviso "Tem um link" do ecrã,
+     * para o aviso e a pontuação não discordarem. Nunca lê nem avalia o endereço.
+     */
+    object Link : Matcher {
+        override fun matches(text: PreparedText): Boolean = Links.present(text.normalized)
     }
 
     /** Basta uma das partes aparecer. Junta formas diferentes de procurar numa só regra. */

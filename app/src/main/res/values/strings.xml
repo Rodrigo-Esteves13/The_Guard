@@ -46,13 +46,13 @@
     <string name="reason_threat">Ameaça com bloqueio, corte ou multa, para que aja sem pensar.</string>
     <string name="reason_asks_for_data">Pede dados pessoais ou do banco.</string>
     <string name="reason_by_mistake">Diz que fez algo por engano. Se disser que lhe enviou dinheiro, fale primeiro com o seu banco.</string>
-    <string name="reason_has_link">Tem uma ligação (link), que pode levar a uma página falsa.</string>
-    <string name="reason_urgency">Pressiona para agir depressa.</string>
-    <string name="reason_money">Fala de dinheiro ou de pagamentos.</string>
+    <string name="reason_has_link">Tem um link, que pode levar a uma página falsa.</string>
+    <string name="reason_urgency">Usa palavras de pressa, como «hoje», «agora» ou «urgente».</string>
+    <string name="reason_money">Fala de dinheiro. Confirme antes de pagar seja o que for.</string>
 
     <!-- Motivos do Naive Bayes: iguais aos de NaiveBayesDetector.kt (há um teste). -->
     <string name="reason_bayes_word">A palavra «%1$s» é mais comum em burlas.</string>
-    <string name="reason_bayes_link">Tem uma ligação, o que é mais comum em burlas.</string>
+    <string name="reason_bayes_link">Tem um link, o que é mais comum em burlas.</string>
     <string name="reason_bayes_number">Tem números, o que é mais comum em burlas.</string>
     <string name="reason_bayes_general">O conjunto das palavras é mais comum em burlas.</string>
     <string name="reason_bayes_unknown">Não reconheço as palavras desta mensagem, por isso não a consigo avaliar.</string>

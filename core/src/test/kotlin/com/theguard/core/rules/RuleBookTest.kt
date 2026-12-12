@@ -151,7 +151,10 @@ class RuleBookTest {
         val hasLink = RuleBook.rules.single { it.id == "has-link" }
 
         assertTrue(fires(hasLink, "Veja em exemplo.pt/pagina"))
+        // Sem "http" e sem barra: é o que o aviso "Tem um link" do ecrã já mostrava.
+        assertTrue(fires(hasLink, "Veja em ctt-entregas.com"))
         assertFalse(fires(hasLink, "Chego às 20.30/21.00"))
+        assertFalse(fires(hasLink, "Escreva para apoio@banco.pt"))
     }
 
     @Test

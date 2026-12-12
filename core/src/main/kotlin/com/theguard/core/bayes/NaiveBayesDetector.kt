@@ -49,7 +49,7 @@ class NaiveBayesDetector(
         const val WORD_ID_PREFIX = "word:"
 
         private val markReasons = mapOf(
-            BayesTokenizer.LINK to "Tem uma ligação, o que é mais comum em burlas.",
+            BayesTokenizer.LINK to "Tem um link, o que é mais comum em burlas.",
             BayesTokenizer.NUMBER to "Tem números, o que é mais comum em burlas.",
         )
 

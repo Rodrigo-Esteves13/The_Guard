@@ -3,6 +3,7 @@ package com.theguard.core.rules
 import com.theguard.core.rules.Matcher.AllOf
 import com.theguard.core.rules.Matcher.AnyOf
 import com.theguard.core.rules.Matcher.AnyPhrase
+import com.theguard.core.rules.Matcher.Link
 import com.theguard.core.rules.Matcher.Pattern
 
 /**
@@ -252,14 +253,16 @@ object RuleBook {
         // Fracas: aparecem também em muitas mensagens verdadeiras. Só contam juntas.
         Rule(
             id = "has-link",
-            reason = "Tem uma ligação (link), que pode levar a uma página falsa.",
+            reason = "Tem um link, que pode levar a uma página falsa.",
             weight = Weight.WEAK,
-            // Só vê se existe uma ligação, com ou sem "http". Nunca lê nem avalia o endereço.
-            matcher = Pattern("""https?://|www\.|[a-z0-9]\.[a-z]{2,}/"""),
+            // Só vê se existe um link, com ou sem "http". Nunca lê nem avalia o endereço.
+            matcher = Link,
         ),
         Rule(
             id = "urgency",
-            reason = "Pressiona para agir depressa.",
+            // Descreve as palavras que encontrou, não a intenção de quem escreveu: "hoje" aparece
+            // em muitas conversas banais.
+            reason = "Usa palavras de pressa, como «hoje», «agora» ou «urgente».",
             weight = Weight.WEAK,
             matcher = AnyPhrase(
                 "urgent*", "urgencia", "imediat*", "hoje", "agora", "rapido", "o quanto antes",
@@ -269,7 +272,7 @@ object RuleBook {
         ),
         Rule(
             id = "money",
-            reason = "Fala de dinheiro ou de pagamentos.",
+            reason = "Fala de dinheiro. Confirme antes de pagar seja o que for.",
             weight = Weight.WEAK,
             // Valores e formas de pagar contam uma só vez.
             matcher = AnyOf(

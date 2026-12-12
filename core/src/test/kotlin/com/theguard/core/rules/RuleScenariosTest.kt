@@ -45,6 +45,17 @@ class RuleScenariosTest {
     }
 
     @Test
+    fun `falha - pedido MB WAY dito de outra forma escapa`() {
+        // A regra "mbway-receive" procura "carregar em aceitar", e não "aceitar o pedido".
+        val result = analyze<Analysis.NoAlert>(
+            "Já enviei o dinheiro por MB WAY, só tem de aceitar o pedido na aplicação para " +
+                "receber.",
+        )
+
+        assertEquals(listOf("money"), result.weakSignals.map { it.id })
+    }
+
+    @Test
     fun `limite - avisos sobre codigos nao sao um pedido`() {
         val notices = listOf(
             "Introduza o código recebido por SMS para entrar.",

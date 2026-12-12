@@ -1,5 +1,6 @@
 package com.theguard.core.bayes
 
+import com.theguard.core.text.Links
 import com.theguard.core.text.PreparedText
 import com.theguard.core.text.TextPreparer
 
@@ -14,11 +15,8 @@ object BayesTokenizer {
     const val LINK = "<ligacao>"
     const val NUMBER = "<numero>"
 
-    // A mesma definição da regra "has-link" (um teste confirma). Só vê se há uma ligação.
-    private val link = Regex("""https?://|www\.|[a-z0-9]\.[a-z]{2,}/""")
-
-    // Endereços que a regra não conta como ligação (sem "http" nem "/", ou de correio): saem
-    // inteiros, para o modelo nunca aprender pedaços de domínios.
+    // O que não é um link para [Links] mas parece um endereço (por exemplo, de correio): sai
+    // inteiro, para o modelo nunca aprender pedaços de domínios.
     private val address = Regex("""@|[a-z0-9-]\.(pt|com|net|org|eu|info|io|ly|example)\b""")
 
     fun tokens(text: PreparedText): List<String> =
@@ -26,7 +24,8 @@ object BayesTokenizer {
 
     /** Um pedaço sem espaços: uma ligação, um endereço (ignorado) ou palavras. */
     private fun tokensOf(chunk: String): List<String> = when {
-        link.containsMatchIn(chunk) -> listOf(LINK)
+        // A mesma definição da regra "has-link" e do aviso do ecrã.
+        Links.present(chunk) -> listOf(LINK)
         address.containsMatchIn(chunk) -> emptyList()
         else -> TextPreparer.words(chunk).map { word ->
             if (word.all(Char::isDigit)) NUMBER else word

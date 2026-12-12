@@ -76,6 +76,46 @@ class RedactorTest {
     }
 
     @Test
+    fun `um telefone partido por mudancas de linha ou virgulas sai`() {
+        assertEquals("Liga para o [numero]", Redactor.redact("Liga para o 912\n345\n678"))
+        assertEquals("Liga para o [numero]", Redactor.redact("Liga para o 912\r\n345\r\n678"))
+        assertEquals("Liga para o [numero]", Redactor.redact("Liga para o 912,345,678"))
+        // Valores com vírgula decimal e listas de números pequenos ficam.
+        val values = "Custa 2,50 ou 20,00 euros, e 1, 2, 3 vezes."
+        assertEquals(values, Redactor.redact(values))
+    }
+
+    @Test
+    fun `segredos com palavras pelo meio saem`() {
+        assertEquals(
+            "O código de acesso é [codigo]",
+            Redactor.redact("O código de acesso é KQXZTB"),
+        )
+        assertEquals(
+            "A minha senha do banco é [codigo]",
+            Redactor.redact("A minha senha do banco é Girassol"),
+        )
+        assertEquals("Senha do multibanco: [codigo]", Redactor.redact("Senha do multibanco: Rosa"))
+        assertEquals("O código é [numero].", Redactor.redact("O código é 483920."))
+        // Sem "é", ":" ou "=" a frase não diz qual é o segredo.
+        val text = "Quer mudar a senha e o email do banco?"
+        assertEquals(text, Redactor.redact(text))
+    }
+
+    @Test
+    fun `um pin curto sai como o cvv`() {
+        assertEquals("PIN [codigo]", Redactor.redact("PIN 482"))
+        assertEquals("O pin: [codigo]", Redactor.redact("O pin: 48"))
+    }
+
+    @Test
+    fun `um link com terminacao que tambem e palavra sai`() {
+        assertEquals("Pague em [link]", Redactor.redact("Pague em ctt-entregas.eu"))
+        val text = "Olá.Eu sou a tua neta. Liga-me.De manhã"
+        assertEquals(text, Redactor.redact(text))
+    }
+
+    @Test
     fun `um telefone no ponto do corte nao fica a meio`() {
         val filler = "a ".repeat((Redactor.MAX_CHARS - 6) / 2)
 
@@ -100,7 +140,12 @@ class RedactorTest {
 
     @Test(timeout = 5_000)
     fun `texto feito para empatar as expressoes acaba depressa`() {
-        for (nasty in listOf("a.", "-", "1 ", "a", "a@", "1.", "pt")) {
+        val nastyList = listOf(
+            "a.", "-", "1 ", "a", "a@", "1.", "pt",
+            // Para os padrões novos: vírgulas, linhas, segredos com palavras e "nome-x.eu".
+            "1,", "1\n", "12,3", "senha ", "senha do ", "código de a ", "a-", "a-b.", "liga-me.",
+        )
+        for (nasty in nastyList) {
             Redactor.redact(nasty.repeat(10_000))
         }
     }

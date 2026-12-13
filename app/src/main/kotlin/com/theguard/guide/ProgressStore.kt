@@ -5,12 +5,16 @@ import android.content.Context
 private const val FILE_NAME = "scam_guide"
 private const val KEY_STEP = "step"
 
-/** Onde fica o passo em que vai o guia "Já caí numa burla". Só guarda o nome do passo. */
+/**
+ * Onde fica o ponto em que vai o guia "Já caí numa burla". Só guarda um texto curto com a
+ * situação e o nome do passo, por exemplo "PAID:CALL_BANK" (as versões antigas guardavam só o
+ * nome do passo).
+ */
 interface ProgressStore {
-    /** Nome do passo guardado, ou nulo se não houver. */
+    /** O valor guardado, ou nulo se não houver. */
     fun load(): String?
 
-    /** Guarda o passo. Com nulo, apaga. */
+    /** Guarda o valor. Com nulo, apaga. */
     fun save(step: String?)
 }
 

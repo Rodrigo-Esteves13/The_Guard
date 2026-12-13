@@ -17,46 +17,136 @@ enum class ScamStep {
     SECOND_SCAM,
 }
 
+/** Resposta à pergunta "O que aconteceu?", que escolhe os passos que fazem falta. */
+enum class Situation(val steps: List<ScamStep>) {
+    PAID(
+        listOf(
+            ScamStep.STOP,
+            ScamStep.CALL_BANK,
+            ScamStep.ASK_FOR_HELP,
+            ScamStep.KEEP_EVIDENCE,
+            ScamStep.REPORT,
+            ScamStep.SECOND_SCAM,
+        ),
+    ),
+    GAVE_DATA(
+        listOf(
+            ScamStep.STOP,
+            ScamStep.CALL_BANK,
+            ScamStep.ASK_FOR_HELP,
+            ScamStep.CHANGE_PASSWORDS,
+            ScamStep.KEEP_EVIDENCE,
+            ScamStep.REPORT,
+            ScamStep.SECOND_SCAM,
+        ),
+    ),
+    ONLY_REPLIED(
+        listOf(
+            ScamStep.STOP,
+            ScamStep.ASK_FOR_HELP,
+            ScamStep.KEEP_EVIDENCE,
+            ScamStep.REPORT,
+            ScamStep.SECOND_SCAM,
+        ),
+    ),
+
+    // Instalou uma aplicação, fez várias coisas ou não sabe: todos os passos.
+    OTHER(ScamStep.entries.toList()),
+}
+
+// Separa a situação do passo no valor guardado, por exemplo "PAID:CALL_BANK".
+private const val SEPARATOR = ":"
+
 /**
- * Em que passo vai o guia. Cada mudança é logo guardada, para a pessoa voltar ao mesmo passo
- * mesmo que feche a app a meio.
+ * Em que ponto vai o guia: primeiro a pergunta "O que aconteceu?", depois só os passos dessa
+ * situação. Cada mudança é logo guardada, para a pessoa voltar ao mesmo passo mesmo que feche a
+ * app a meio.
  */
 class ScamGuide(private val store: ProgressStore) {
-    var step: ScamStep by mutableStateOf(savedStep())
+    // Nulo enquanto falta responder à pergunta.
+    private var situation by mutableStateOf<Situation?>(null)
+
+    var step: ScamStep by mutableStateOf(ScamStep.entries.first())
         private set
 
-    /** Número do passo, a contar de 1. */
-    val number: Int get() = step.ordinal + 1
+    init {
+        reload()
+    }
 
-    val total: Int get() = ScamStep.entries.size
+    /** Verdadeiro enquanto falta responder a "O que aconteceu?". */
+    val asksSituation: Boolean get() = situation == null
 
-    val isFirst: Boolean get() = step == ScamStep.entries.first()
+    // Na pergunta ainda não se sabe a situação: conta como a que tem todos os passos.
+    private val steps: List<ScamStep> get() = (situation ?: Situation.OTHER).steps
 
-    val isLast: Boolean get() = step == ScamStep.entries.last()
+    /** Número do passo dentro dos passos desta situação, a contar de 1. Na pergunta é 0. */
+    val number: Int get() = if (asksSituation) 0 else steps.indexOf(step) + 1
 
-    fun next() = moveTo(step.ordinal + 1)
+    /** Quantos passos tem esta situação. */
+    val total: Int get() = steps.size
 
-    fun previous() = moveTo(step.ordinal - 1)
+    /** Verdadeiro só na pergunta "O que aconteceu?", que é o início do guia. */
+    val isFirst: Boolean get() = asksSituation
 
-    /** Volta ao primeiro passo e apaga o que estava guardado. */
+    val isLast: Boolean get() = !asksSituation && step == steps.last()
+
+    /** Responde à pergunta e mostra o primeiro passo dessa situação. */
+    fun choose(situation: Situation) {
+        this.situation = situation
+        step = situation.steps.first()
+        save()
+    }
+
+    fun next() {
+        if (asksSituation) return
+        step = steps[(steps.indexOf(step) + 1).coerceAtMost(steps.lastIndex)]
+        save()
+    }
+
+    /** Recua um passo. No primeiro passo volta à pergunta, para se poder escolher outra. */
+    fun previous() {
+        if (asksSituation) return
+        val index = steps.indexOf(step)
+        if (index <= 0) {
+            restart()
+        } else {
+            step = steps[index - 1]
+            save()
+        }
+    }
+
+    /** Volta à pergunta e apaga o que estava guardado. */
     fun restart() {
+        situation = null
         step = ScamStep.entries.first()
         store.save(null)
     }
 
     /** Lê outra vez o que está guardado: outra janela da app pode ter mudado o passo. */
     fun reload() {
-        step = savedStep()
+        val saved = parse(store.load())
+        situation = saved?.first
+        step = saved?.second ?: ScamStep.entries.first()
     }
 
-    private fun moveTo(index: Int) {
-        step = ScamStep.entries[index.coerceIn(0, ScamStep.entries.lastIndex)]
-        store.save(step.name)
+    private fun save() {
+        store.save("${situation?.name}$SEPARATOR${step.name}")
     }
 
-    /** Um nome desconhecido (por exemplo, de uma versão antiga) leva ao primeiro passo. */
-    private fun savedStep(): ScamStep {
-        val saved = store.load()
-        return ScamStep.entries.firstOrNull { it.name == saved } ?: ScamStep.entries.first()
+    /**
+     * Situação e passo de um valor guardado. Um valor antigo, só com o nome do passo, vale como
+     * [Situation.OTHER] nesse passo. Um valor desconhecido dá nulo: o guia mostra a pergunta.
+     */
+    private fun parse(saved: String?): Pair<Situation, ScamStep>? {
+        if (saved == null) return null
+        val parts = saved.split(SEPARATOR)
+        val situation = when (parts.size) {
+            1 -> Situation.OTHER
+            2 -> Situation.entries.firstOrNull { it.name == parts[0] }
+            else -> null
+        }
+        val step = ScamStep.entries.firstOrNull { it.name == parts.last() }
+        if (situation == null || step == null || step !in situation.steps) return null
+        return situation to step
     }
 }

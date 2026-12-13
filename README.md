@@ -2,49 +2,141 @@
 
 Aplicação Android que ajuda pessoas idosas, ou com pouca experiência digital, a reconhecer
 burlas por mensagem e a reagir. A análise faz-se no telemóvel e não precisa de internet. Com
-consentimento, as mensagens verificadas são guardadas sem dados de contacto numa base de dados
-(ver "Base de dados"). Projeto individual de Tópicos Avançados de Computação.
+consentimento, as mensagens verificadas são guardadas numa base de dados, depois de uma limpeza
+que tenta tirar os dados de contacto (ver "Base de dados"). Projeto individual de Tópicos
+Avançados de Computação.
 
 ## Estado
 
-Em desenvolvimento: a app tem os três percursos. "Isto é burla?" analisa uma mensagem com o
-detetor por regras do módulo `core`, mostra os sinais encontrados, lê o resultado em voz alta e
-ajuda a ligar a um familiar. "É mesmo da família?" e "Já caí numa burla" são guias. O `core`
-tem também a segunda abordagem, Naive Bayes, e a app tem um ecrã que as mostra lado a lado; a
-escolha final depende da avaliação no conjunto de teste.
+A app tem os três percursos completos. "Isto é burla?" analisa uma mensagem com o detetor por
+regras do módulo `core`, mostra os sinais encontrados, lê o resultado em voz alta, ajuda a ligar
+a um familiar e a enviar-lhe o resultado. "É mesmo da família?" e "Já caí numa burla" são guias. O `core` tem também
+a segunda abordagem, Naive Bayes, e a app tem um ecrã que as mostra lado a lado.
+
+Falta a avaliação no conjunto de teste, que corre uma única vez, e a escolha da abordagem que
+dela resultar.
+
+## Instalar e correr
+
+### Requisitos
+
+- Android Studio (traz o JDK usado para compilar).
+- Android SDK Platform 36.
+- Telemóvel ou emulador com Android 8.0 (API 26) ou superior.
+- Internet na primeira compilação, para o Gradle descarregar as dependências.
+
+### Preparar
+
+Abrir a pasta no Android Studio configura tudo. Na linha de comandos (PowerShell, Windows),
+indicar o JDK e o SDK, ajustando os caminhos se necessário:
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
+```
+
+```powershell
+$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
+```
+
+### Testar e compilar
+
+```powershell
+.\gradlew.bat test
+```
+
+```powershell
+.\gradlew.bat assembleDebug
+```
+
+```powershell
+.\gradlew.bat assembleRelease
+```
+
+Em Linux ou macOS usar `sh gradlew` em vez de `.\gradlew.bat`.
+
+Os APK ficam em `app/build/outputs/apk/debug/app-debug.apk` e
+`app/build/outputs/apk/release/app-release.apk`. O de entrega é o `release`: o de depuração traz
+ferramentas de programação (uma atividade de pré-visualização do Compose que outras apps
+podem abrir). O `release` é assinado com uma chave própria, se existir um ficheiro
+`keystore.properties` na raiz (fora do git, com `storeFile`, `storePassword`, `keyAlias` e
+`keyPassword`); senão, com a chave de depuração do computador, que chega para instalar por APK.
+Nenhuma chave de assinatura está no repositório.
+
+### Instalar
+
+Com um telemóvel ligado (depuração USB ativa) ou um emulador aberto:
+
+```powershell
+.\gradlew.bat installRelease
+```
+
+Ou copiar `app-release.apk` para o telemóvel e abri-lo (o Android pede para permitir instalar
+de fora da loja).
+
+## Demonstração
+
+Com a app instalada, em modo de avião. As mensagens são inventadas para este roteiro e não vêm
+dos conjuntos de dados. Nomes dos botões em português. Numa versão com base de dados, depois da
+primeira análise a app pergunta se pode guardar as mensagens: escolher "Não guardar".
+
+| Passo | Fazer | Resultado |
+|---|---|---|
+| 1 | Partilhar de uma app de notas, ou colar: "Olá, quero ficar com o sofá. Para receber o dinheiro, tem de carregar em aceitar na aplicação MB WAY ainda hoje." | "Cuidado: pode ser burla", com três motivos |
+| 2 | "Ouvir em voz alta" | Lê o resultado, não a mensagem |
+| 3 | Analisar "Levas o pão para o jantar?" | "Sem sinais detetados" |
+| 4 | Analisar com o campo vazio | Pede para colar ou escrever |
+| 5 | Analisar "Boa tarde, fala do apoio ao cliente. Quando puder, ligue-nos de volta para tratarmos de um assunto seu." | A burla escapa: "Sem sinais detetados" |
+| 6 | "Já caí numa burla", "Paguei ou enviei dinheiro", avançar até ao passo 3, fechar a app e abrir | Retoma no passo 3 de 6 |
+| 7 | "Definições e língua", no fim "Para a demonstração: comparar as duas abordagens", analisar "A sua encomenda está retida. Pague 2 euros hoje em https://envio.example" | As duas dão alerta, com motivos diferentes |
 
 ## Usar
 
-O início tem três botões, um por percurso, e no fim um botão discreto para a demonstração do
-projeto (as duas abordagens lado a lado). Em cada percurso, "Voltar ao início" ou o voltar do telemóvel
-regressam a ele.
+O início tem três botões, um por percurso, e por baixo as definições. "Voltar ao início" vai
+sempre para o início. O voltar do telemóvel anda um passo para trás: do resultado para a mensagem,
+de um passo do guia para o anterior (e do primeiro para a pergunta "O que aconteceu?"), de uma
+pergunta de "É mesmo da família?" para a anterior, e de um guia aberto a partir de um resultado
+de volta a ele.
 
 - **Colar:** copiar o texto da mensagem, abrir a app, carregar em "Isto é burla?" e depois em
-  "Colar mensagem".
+  "Colar mensagem". O botão "Como é que copio a mensagem?" mostra os passos.
 - **Escrever:** em "Isto é burla?", escrever no campo e carregar em "Analisar".
 - **Partilhar:** noutra app, selecionar o texto, escolher "Partilhar" e depois "O Segurança".
-  Abre logo a análise.
+  Abre logo a análise. Nem todas as apps de mensagens oferecem "Partilhar" para texto.
 - **Ouvir:** com um resultado no ecrã, em "É mesmo da família?" ou num passo de "Já caí numa
   burla", carregar em "Ouvir em voz alta". Lê textos da app que estão no ecrã, nunca a mensagem
-  recebida. Usa a voz do telemóvel na língua da interface e a velocidade escolhida nas definições;
-  sem voz, a app avisa e o texto continua no ecrã.
-- **Ligar a um familiar:** escolher um número na lista de contactos do telemóvel; abre o
-  marcador com esse número e a pessoa é que faz a chamada.
-- **É mesmo da família?:** o que fazer antes de enviar dinheiro ou códigos a alguém que diz
-  ser da família.
-- **Já caí numa burla:** oito passos, um de cada vez. A app lembra o passo, mesmo depois de
-  fechada. No passo "Se instalou uma aplicação", avisa se o telemóvel tem uma aplicação de
-  controlo remoto conhecida (AnyDesk, TeamViewer QuickSupport ou Host, AirDroid e as suas
-  versões de apoio e empresa, Splashtop SOS, Zoho Assist, RustDesk). Não encontrar nenhuma não
-  aparece como boa notícia: nada se mostra.
-- **Duas abordagens:** no fim do início, "Para a demonstração: comparar as duas abordagens".
+  recebida. Usa a voz do telemóvel na língua da interface; nas definições pode pedir-se que leia
+  mais devagar. Sem voz, a app avisa e o texto continua no ecrã.
+- **O resultado:** o veredito aparece primeiro. Com alerta, diz o que não fazer, dá um conselho
+  conforme o tipo de burla (número novo, ameaça, apoio à distância ou código) e tem o botão
+  "Já paguei ou carreguei no link", que abre o guia. Sem alerta, diz em grande "Pode ser burla na
+  mesma". Uma mensagem noutra língua (inglês, espanhol ou francês), ou cortada por ser muito
+  longa, sem alerta, diz "Não consegui avaliar" em vez de "Sem sinais detetados".
+- **Ligar a um familiar:** nas definições pode guardar-se um familiar, e passa a haver "Ligar a"
+  seguido do nome, com um só toque. Sem isso, escolhe-se um número na lista de contactos. Em
+  qualquer dos casos abre o marcador e é a pessoa que faz a chamada. No alerta o botão fica preso
+  no fundo do ecrã.
+- **Enviar a um familiar:** abre a partilha do Android com o resultado e a mensagem sem os links.
+  A pessoa escolhe a quem; a app não envia nada sozinha.
+- **É mesmo da família?:** uma pergunta de cada vez (ligou para o número antigo, atendeu, foi essa
+  pessoa que pediu) e um resultado.
+- **Já caí numa burla:** começa por "O que aconteceu?" e mostra só os passos que fazem falta (de 5
+  a 8), um de cada vez. A app lembra a resposta e o passo, mesmo depois de fechada. Há botões para
+  abrir o marcador e ligar ao banco, para marcar a Linha Internet Segura (800 219 090) e para abrir
+  a Queixa Eletrónica.
+- **Controlo remoto:** se o telemóvel tem uma aplicação de controlo à distância conhecida
+  (AnyDesk, TeamViewer QuickSupport ou Host, AirDroid e as suas versões de apoio e empresa,
+  Splashtop SOS, Zoho Assist, RustDesk), há um aviso no início, no alerta de uma mensagem que fale
+  disso e no passo "Se instalou uma aplicação". Não encontrar nenhuma não aparece como boa
+  notícia: nada se mostra.
+- **Duas abordagens:** no fim das definições, "Para a demonstração: comparar as duas abordagens".
   Mostra a mesma mensagem analisada pelas regras e pelo Naive Bayes, com os motivos de cada uma e
   se concordam. É para a demonstração do projeto: o ecrã "Isto é burla?" continua a usar só as
   regras. O Naive Bayes vem já treinado num ficheiro de contagens de palavras (ver abaixo).
 - **Link na mensagem:** com alerta ou sem ele, o resultado tem uma caixa vermelha a pedir para
   não carregar no link. O endereço não é aberto, mostrado à parte nem avaliado.
-- **Definições e língua:** no fim do início. Escolher português ou inglês e, quando há base de
-  dados, se as mensagens são guardadas.
+- **Definições e língua:** o familiar a quem ligar, português ou inglês, a velocidade da voz, se
+  as mensagens são guardadas (quando há base de dados), como são tratados os dados e informação
+  sobre a app.
 
 ### Aspeto
 
@@ -71,6 +163,7 @@ se o telemóvel estiver em inglês, português nos outros casos testados (`pt-PT
 `fr-FR`). Escolhe-se na app, em "Definições e língua" (no Android 13 ou superior, também nas
 definições do telemóvel). **A deteção é só de mensagens em português**, nas duas línguas: a
 versão inglesa traduz os botões, os motivos, os guias e a voz, e diz isso no ecrã de análise.
+Uma mensagem que pareça inglês, espanhol ou francês leva um aviso.
 Em inglês a app chama-se "The Guard".
 
 ### Privacidade
@@ -78,183 +171,15 @@ Em inglês a app chama-se "The Guard".
 A app só pede as duas permissões normais da internet, que o Android não pergunta a ninguém, e
 só as usa para a base de dados. A mensagem analisada não é registada, e no Android 13 ou
 superior não aparece na miniatura dos ecrãs recentes. Sem consentimento (ou sem base de dados),
-fica só em memória e não sai do telemóvel. Os contactos não são guardados: o Android só entrega
-o número que a pessoa escolher. No telemóvel fica o passo do guia "Já caí numa burla", a língua
-escolhida, a resposta sobre guardar mensagens e, para quem disse que sim, o que está descrito em
-"Base de dados". As aplicações de controlo remoto são procuradas só pelos nove identificadores
+fica só em memória e não sai do telemóvel. A app não lê a lista de contactos: o Android só
+entrega o contacto que a pessoa escolher. No telemóvel fica o passo do guia "Já caí numa burla", a
+língua e a velocidade da voz, o familiar guardado nas definições (nome e número), a resposta sobre
+guardar mensagens e, para quem disse que sim, o que está descrito em "Base de dados". Nada disto
+vai para cópias de segurança. As aplicações de controlo remoto são procuradas só pelos nove identificadores
 da lista, declarados um a um no manifesto, e o resultado não é guardado; a app não vê as outras
 aplicações do telemóvel. O teclado do telemóvel pode aprender o que se escreve
 no campo da mensagem, o que a app não controla; colar a mensagem evita-o. A voz é um serviço do telemóvel, que pode precisar de internet se não
 tiver instalada a voz da língua da interface.
-
-## Base de dados (opcional)
-
-Cloud Firestore, no plano gratuito. Serve para juntar exemplos para melhorar a deteção. **Não
-altera o resultado das análises**, e as mensagens recolhidas não entram na avaliação das duas
-abordagens, que usa só os ficheiros de `data/`.
-
-- **Consentimento:** no primeiro início a app pergunta "Podemos guardar as suas mensagens?". Até
-  haver um "sim" nada é enviado. Nas definições pode mudar-se; escolher "Não guardar" apaga da
-  base de dados o que aquele telemóvel enviou, quando a app tiver internet. Se a app for
-  desinstalada ou os dados limpos antes disso, os documentos ficam.
-- **O que vai:** o texto sem emails, links, nomes de utilizador, IBAN, matrículas, palavras-passe
-  escritas a seguir a "senha é", códigos e números com quatro ou mais algarismos, se houve alerta,
-  os identificadores das regras, se havia link e a hora. Sem conta nem identificador do telemóvel.
-  A limpeza não apanha tudo: nomes, moradas, valores de três algarismos e emails escritos às
-  prestações ficam.
-- **Sem internet:** a biblioteca do Firestore guarda no telemóvel e envia quando houver rede,
-  com a app aberta (se estiver fechada, na próxima vez que se abrir).
-- **Pergunta posterior:** um dia depois (um minuto na versão de depuração), o início pergunta
-  "Afinal, era uma burla?" sobre uma das mensagens. A resposta junta-se ao documento. Para isso o
-  telemóvel guarda os primeiros 90 caracteres já limpos, e apaga-os depois da resposta ou ao fim
-  de 30 dias.
-- **Mensagens reais** nunca vão para o repositório nem para `data/`, que só tem fictícias.
-- **Regras de acesso** (`firestore.rules`): a app só cria, acrescenta a resposta e apaga; ler
-  está fechado. Não há contas: o nome de cada documento é ao acaso e só o telemóvel que o criou
-  o conhece. Não há App Check: quem extrair do APK a configuração do projeto pode escrever lixo
-  na base de dados. Para um projeto de escola aceita-se esse risco, que no plano gratuito não
-  tem custo, mas os dados recolhidos têm de ser revistos antes de se usarem. Uma regra de deteção
-  nova obriga a juntá-la a `firestore.rules` e a publicar outra vez.
-
-### Ligar um projeto Firebase
-
-Sem estes passos a app compila e funciona, e não pergunta nem envia nada.
-
-1. Em <https://console.firebase.google.com>, criar um projeto (o Google Analytics não é
-   preciso).
-2. Adicionar uma app Android com o nome de pacote `com.theguard`, descarregar
-   `google-services.json` e pô-lo em `app/`. Não vai para o git.
-3. Em "Firestore Database", criar a base de dados em modo de produção, numa localização na
-   Europa (por exemplo `eur3`). A localização não se muda depois.
-4. No separador "Regras", colar o conteúdo de `firestore.rules` e publicar.
-5. Compilar e instalar outra vez. As mensagens aparecem na consola, na coleção `messages`.
-
-## Requisitos
-
-- Android Studio (traz o JDK usado para compilar).
-- Android SDK Platform 36.
-- Telemóvel ou emulador com Android 8.0 (API 26) ou superior.
-- Internet na primeira compilação, para o Gradle descarregar as dependências.
-
-## Preparar
-
-Abrir a pasta no Android Studio configura tudo. Na linha de comandos (PowerShell, Windows),
-indicar o JDK e o SDK, ajustando os caminhos se necessário:
-
-```powershell
-$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
-```
-
-```powershell
-$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
-```
-
-## Testar e compilar
-
-```powershell
-.\gradlew.bat test
-```
-
-```powershell
-.\gradlew.bat assembleDebug
-```
-
-```powershell
-.\gradlew.bat assembleRelease
-```
-
-Em Linux ou macOS usar `sh gradlew` em vez de `.\gradlew.bat`.
-
-Os APK ficam em `app/build/outputs/apk/debug/app-debug.apk` e
-`app/build/outputs/apk/release/app-release.apk`. O de entrega é o `release`: o de depuração traz
-ferramentas de programação (uma atividade de pré-visualização do Compose que outras apps
-podem abrir). O `release` é assinado com a chave de depuração do computador, que chega para
-instalar por APK; nenhuma chave de assinatura está no repositório.
-
-## Instalar
-
-Com um telemóvel ligado (depuração USB ativa) ou um emulador aberto:
-
-```powershell
-.\gradlew.bat installRelease
-```
-
-Ou copiar `app-release.apk` para o telemóvel e abri-lo (o Android pede para permitir instalar
-de fora da loja).
-
-## Estrutura
-
-| Caminho | Conteúdo |
-|---|---|
-| `app/` | Aplicação Android (ecrãs em Jetpack Compose) |
-| `app/.../share/` | Validação do texto que chega por "Partilhar" |
-| `app/.../ui/analysis/` | Ecrã "Isto é burla?": estado, `ViewModel`, apresentação e o texto de cada motivo (`SignalText`) |
-| `app/src/main/res/values/`, `values-en/` | Textos em português e a tradução inglesa |
-| `app/.../speech/` | Leitura em voz alta: decisão (`Speaker`) e voz do Android |
-| `app/.../family/` | Ligar a um familiar: contactos, marcador e problemas possíveis |
-| `app/.../guide/` | Guia "Já caí numa burla": passos e passo guardado |
-| `app/.../navigation/` | Que ecrã está aberto |
-| `app/.../remote/` | Aplicações de controlo remoto conhecidas e como saber se estão instaladas |
-| `app/.../arena/`, `app/.../ui/arena/` | Ecrã "Duas abordagens": leitura do modelo que a app traz, estado e apresentação |
-| `app/src/main/assets/bayes-model.txt` | O Naive Bayes já treinado (só contagens de palavras); gerado por `:core:exportModel` |
-| `app/.../ui/home/`, `app/.../ui/guide/` | Ecrã de início e ecrã do guia |
-| `app/.../ui/family/`, `app/.../ui/common/` | Botão de ligar, "É mesmo da família?" e peças comuns (botões, base dos ecrãs, ouvir em voz alta, aparição suave) |
-| `app/.../ui/theme/`, `app/src/main/res/drawable/` | Cores, letras, formas e os desenhos dos ícones |
-| `core/` | Kotlin puro, sem Android: modelo, leitura e validação dos dados, análise de mensagens |
-| `core/.../text/` | Preparação do texto (minúsculas, sem acentos, palavras, limite de tamanho) |
-| `core/.../detect/` | Resultado da análise, interface comum dos detetores, casos limite, comparação lado a lado (`Arena`) |
-| `core/.../rules/` | Detetor por regras: lista de regras, pesos e limiar |
-| `core/.../bayes/` | Detetor Naive Bayes: contagem de palavras, pontuação e ficheiro do modelo (`ModelFile`) |
-| `core/.../eval/` | Comparação das duas abordagens, medidas, regra de decisão e execução no teste |
-| `data/desenvolvimento/` | Mensagens para afinar regras e treinar o modelo |
-| `data/teste/` | Mensagens para a avaliação final |
-| `gradle/libs.versions.toml` | Versões das dependências |
-| `app/.../collect/` | Recolha: o que se guarda, quando se pergunta e a ligação ao Firestore |
-| `app/.../language/`, `app/.../ui/settings/` | Língua escolhida e ecrã das definições |
-| `app/.../ui/consent/` | A pergunta antes de guardar mensagens |
-| `core/.../privacy/` | Limpeza do texto antes de sair do telemóvel (`Redactor`) |
-| `firestore.rules`, `firebase.json` | Regras de acesso à base de dados |
-
-## Dados
-
-Todas as mensagens são fictícias. São ficheiros de texto `.txt` em UTF-8, um por autor. A
-pasta define o conjunto. Cada mensagem começa por um cabeçalho na primeira coluna:
-
-```text
-### identificador etiqueta [dificil]
-```
-
-| Parte | Valores |
-|---|---|
-| identificador | `A1-01`: código anónimo do autor (`A` e um número), hífen, número |
-| etiqueta | `burla` ou `legitima` |
-| `dificil` | Opcional: caso difícil |
-
-O texto são as linhas seguintes, até ao próximo cabeçalho. Pode ter várias linhas, vírgulas,
-aspas e emoji, mas nenhuma linha pode começar por `###`. As linhas vazias no início e no fim
-são ignoradas.
-
-```text
-### A1-01 burla
-(texto da mensagem)
-
-### A1-02 legitima dificil
-(texto da mensagem, primeira linha)
-(segunda linha)
-```
-
-Validar os ficheiros:
-
-```powershell
-.\gradlew.bat :core:validateData
-```
-
-O comando mostra contagens por conjunto, ou os erros com ficheiro e linha, sem mostrar o
-texto das mensagens. São erros: pasta ou ficheiro vazio, ficheiro que não seja `.txt` em UTF-8,
-texto antes do primeiro cabeçalho, cabeçalho mal formado, identificador inválido, etiqueta
-desconhecida, mensagem sem texto, e identificador ou texto repetido, mesmo entre os dois
-conjuntos (o texto é comparado sem contar maiúsculas nem espaços). Com um erro, nenhum dado
-é carregado.
 
 ## Detetor por regras
 
@@ -285,13 +210,13 @@ motivo é mudá-lo em `RuleBook.kt` e em `values/strings.xml` (`reason_...`), e 
 | `threat` | média | bloqueio, corte, multa ou perda de acesso |
 | `asks-for-data` | média | pede dados pessoais ou do banco |
 | `by-mistake` | média | algo feito "por engano" |
-| `has-link` | fraca | existe uma ligação, com ou sem `http` (o endereço não é analisado) |
+| `has-link` | fraca | existe um link, com ou sem `http` (o endereço não é analisado) |
 | `urgency` | fraca | pressa para agir |
 | `money` | fraca | valores em euros ou formas de pagar |
 
 Casos limite tratados antes das regras: mensagem vazia ou só com emoji ou símbolos (não é
-analisada), muito longa (só os primeiros 5000 caracteres, com aviso) e em inglês (aviso: a
-deteção só foi feita para português). Caracteres invisíveis, espaços especiais e letras
+analisada), muito longa (só os primeiros 5000 caracteres, com aviso) e noutra língua (inglês,
+espanhol ou francês: aviso de que a deteção só foi feita para português). Caracteres invisíveis, espaços especiais e letras
 decoradas são limpos antes de procurar.
 
 Ver, nas mensagens de desenvolvimento (nunca lê o conjunto de teste), onde dispara cada regra,
@@ -312,72 +237,12 @@ Correm com `.\gradlew.bat test`.
 |---|---|---|
 | Normal: burla típica | alerta com os motivos | `RuleScenariosTest` |
 | Falha: burla calma sem sinais conhecidos | escapa, "sem sinais detetados" | `RuleScenariosTest` |
+| Falha: pedido MB WAY dito de outra forma ("só tem de aceitar o pedido") | escapa, só o sinal fraco do dinheiro | `RuleScenariosTest` |
 | Limite: só um sinal fraco | sem alerta, sinal registado | `RuleScenariosTest` |
 | Limite: aviso verdadeiro, urgente, com ligação e pagamento | falso alarme | `RuleScenariosTest` |
 | Limite: avisos sobre códigos e palavras de ameaça em contexto comum | sem alerta | `RuleScenariosTest` |
-| Limite: vazia, só emoji, muito longa, inglês | não analisada, ou analisada com aviso | `MessageAnalyzerTest` |
-
-### Casos da aplicação
-
-Com `.\gradlew.bat test` (`SharedInputTest`, `AnalysisViewModelTest`, `SpeakerTest`,
-`FamilyCallTest`, `ResultTextTest`, `ScamGuideTest`, `NavigationViewModelTest`,
-`RemoteControlAppsTest`, `ManifestTest`, `ArenaViewModelTest`, `BundledArenaTest`,
-`StringsTest`, `TranslationTest`, `SignalTextTest`, `GuardColorsTest` e `SpokenGuidesTest`) e à mão, num telemóvel
-ou emulador com a app instalada. Os casos de análise começam em "Isto é burla?" (nomes dos botões em português):
-
-| Caso | Passos | Resultado esperado |
-|---|---|---|
-| Normal | Escrever "mudei de número, guarda este" e carregar em "Analisar" | "Cuidado: pode ser burla", com o motivo |
-| Sem sinais | Escrever "Levas o pão para o jantar?" e analisar | "Sem sinais detetados", pede confirmação |
-| Vazia | Analisar com o campo vazio | Pede para colar ou escrever |
-| Só emoji | Analisar só com emoji | Diz que não há palavras |
-| Muito longa | Colar um texto com mais de 5000 caracteres | Analisa o início e avisa |
-| Nada copiado | Carregar em "Colar mensagem" sem texto copiado | Explica como copiar |
-| Partilha repetida | Partilhar duas mensagens seguidas | Mostra sempre a última |
-| Rotação | Rodar o ecrã com um resultado visível | O resultado mantém-se |
-| App fechada pelo sistema | Voltar à app depois de o sistema a fechar | Ecrã vazio, sem a mensagem antiga |
-| Ouvir | Com um resultado, carregar em "Ouvir em voz alta" | Lê o resultado; "Parar de ouvir" cala |
-| Voz indisponível | Desativar o serviço de voz nas definições e carregar em "Ouvir em voz alta" | Avisa que não conseguiu ler; o texto fica no ecrã |
-| Resultado novo a meio | Com a voz a ler, limpar ou analisar outra mensagem | A leitura para |
-| Ligar | Carregar em "Ligar a um familiar" e escolher um contacto | Abre o marcador com o número |
-| Contacto sem número | Escolher um contacto sem número | Explica e deixa escolher outro |
-| Sem app de contactos | Telemóvel sem lista de contactos | Abre o marcador vazio |
-| App fechada a meio do guia | No guia, avançar até ao passo 3, fechar a app nos recentes e abrir outra vez | O início diz "Parou no passo 3 de 8"; o guia abre no passo 3 e oferece recomeçar |
-| Terminar o guia | Carregar em "Terminar" no passo 8 | Volta ao início; o guia recomeça no passo 1 |
-| Voltar à análise | Analisar uma mensagem, voltar ao início e abrir "Isto é burla?" | Ecrã limpo |
-| Partilha a meio de um guia | Com um guia aberto, partilhar uma mensagem | Abre a análise; o guia mantém o passo |
-| Sair a ouvir | Com a voz a ler, carregar em "Voltar ao início" | A leitura para |
-| Sem internet | Em modo de avião, abrir os três percursos | Funcionam; só a voz depende do telemóvel |
-| Controlo remoto instalado | Instalar uma das aplicações da lista (por exemplo AnyDesk) e abrir o passo 4 do guia | Cartão "Controlo remoto neste telemóvel" com o nome da aplicação |
-| Sem controlo remoto | Abrir o passo 4 sem nenhuma dessas aplicações | Só o texto do passo; nenhum cartão, nenhuma frase de descanso |
-| Desinstalar e voltar | Com o cartão visível, desinstalar a aplicação nas definições e voltar à app | O cartão desaparece |
-| Arena, burla típica | No início, "Para a demonstração...", escrever "Ola, mudei de numero. Guarda este contacto. Preciso de dinheiro urgente." e analisar | Dois cartões em tons de alerta, os dois com "Dá alerta" e os seus motivos (`BundledArenaTest`) |
-| Arena, sem sinais | Escrever "Levas o pao para o jantar?" e analisar | Os dois "Sem alerta", em tons neutros, com a frase de confirmar por outro canal |
-| Arena, palavras desconhecidas | Escrever "zzzzqqqq xxxxwwww" e analisar | O cartão do Naive Bayes diz "Não avaliou" e que não reconhece as palavras; só as regras têm opinião |
-| Arena, caso limite | Analisar vazio, só emoji ou um texto enorme | Um só cartão com o motivo, ou os dois com o aviso de corte |
-| Arena, sem modelo | Apagar `bayes-model.txt` de `assets/` e compilar de novo (depois, `:core:exportModel` repõe-no) | O ecrã avisa que o Naive Bayes não carregou; "Isto é burla?" continua a funcionar |
-| Interface em inglês | Pôr o telemóvel (ou só a app) em inglês e analisar "mudei de numero, guarda este contacto" | "Warning: this may be a scam", com o motivo em inglês |
-| Mensagem em inglês | Analisar um texto em inglês | Aviso de que a deteção só funciona para português |
-| Animações desligadas | Nas definições de acessibilidade, remover as animações; analisar e avançar no guia | Tudo aparece de imediato, nada fica invisível |
-| Letra no dobro | Aumentar a letra do telemóvel ao máximo e percorrer os ecrãs | O texto cresce, os desenhos decorativos saem e o ecrã desloca-se |
-| Ouvir um guia | Em "É mesmo da família?" ou num passo do guia, carregar em "Ouvir em voz alta" | Lê o que está no ecrã; "Parar de ouvir" cala |
-| Mudar de passo a ouvir | Com a voz a ler um passo, carregar em "Passo seguinte" | A leitura para e o botão volta a "Ouvir em voz alta" |
-| Ecrã largo | Rodar o telemóvel com um resultado no ecrã | O texto fica numa coluna ao centro; o resultado mantém-se |
-| TalkBack | Com o TalkBack ligado, abrir cada percurso e analisar uma mensagem | Diz o nome do ecrã e o resultado (por confirmar num telemóvel) |
-| Link sem alerta | Analisar "As fotos estão em exemplo.com" | "Não dá para ter certeza" e a caixa "Tem um link. Não carregue nele." (`ResultTextTest`, `LinksTest`) |
-| Mudar de língua | Em "Definições e língua", carregar em "English" e reabrir a app | Fica em inglês |
-| Sem base de dados | Compilar sem `google-services.json` | Não pergunta nada; o início diz que a app não guarda as mensagens |
-| Recusar | Com base de dados, responder "Não guardar" e analisar | Nada é enviado (`CollectorTest`) |
-| Guardar sem internet | Responder "Sim", pôr em modo de avião, analisar; depois ligar a rede com a app aberta | O documento aparece na consola, sem números nem links |
-| Pergunta posterior | Na versão de depuração, esperar um minuto e voltar ao início | "Afinal, era uma burla?"; a resposta junta-se ao documento |
-| Deixar de guardar | Em "Definições", "Não guardar" | Os documentos daquele telemóvel são apagados |
-
-Os testes da base de dados são `CollectorTest`, `FirestoreRulesTest`, `RedactorTest` e
-`LinksTest`. As regras do Firestore só se confirmam num projeto Firebase.
-
-Os testes automáticos cobrem as decisões. As peças que falam com o Android
-(`AndroidSpeechEngine`, `PhoneIntents.kt`, `PreferencesProgressStore`, o botão de ligar e os
-ecrãs) só se verificam à mão.
+| Limite: vazia, só emoji | não analisada, com o motivo | `MessageAnalyzerTest` |
+| Limite: muito longa, inglês | analisada com aviso; sem alerta, o título diz que não conseguiu avaliar | `MessageAnalyzerTest`, `ResultTextTest` |
 
 ## Detetor Naive Bayes
 
@@ -385,11 +250,13 @@ Escrito de raiz, sem bibliotecas. Treinar é contar as palavras das burlas e das
 legítimas. Cada palavra vale `ln P(palavra | burla) - ln P(palavra | legítima)`, com suavização
 "mais um"; a mensagem é burla se a soma, com o ponto de partida do treino, passar de 0.
 
-- Cada ligação conta como uma só marca (o endereço não é aprendido) e cada número como outra.
+- Cada link conta como uma só marca (o endereço não é aprendido) e cada número como outra. A
+  definição de link é a mesma das regras e do aviso do ecrã (`Links.kt`).
 - Palavras nunca vistas são ignoradas. Sem nenhuma palavra conhecida, não há alerta e o motivo
   diz que a mensagem não foi reconhecida.
 - Os motivos são as até três palavras que mais puxam para burla.
-- Usa a mesma interface `Detector` que as regras. A app usa as regras até à comparação.
+- Usa a mesma interface `Detector` que as regras, por isso a avaliação trata as duas da mesma
+  maneira. O ecrã "Isto é burla?" usa as regras; o Naive Bayes vê-se em "Duas abordagens".
 
 A app traz o modelo já treinado em `app/src/main/assets/bayes-model.txt`: só as contagens de
 cada palavra nas burlas e nas legítimas, nunca os textos das mensagens. As palavras são as das
@@ -440,7 +307,7 @@ Corre uma só vez, com os detetores já fechados:
 Treina o Naive Bayes só no desenvolvimento, mede as duas abordagens no teste, aplica a regra de
 decisão e guarda o relatório em `resultados/teste.txt`, com contagens e identificadores, nunca o
 texto. Não corre sem a confirmação, com alterações sem commit, se o relatório já existir, ou se
-o teste não tiver 50 burlas, 50 legítimas, 20 casos difíceis e 3 autores que não escreveram o
+o teste não tiver 50 burlas, 50 legítimas, 20 casos difíceis e pelo menos 3 autores que não escreveram o
 desenvolvimento. Nenhuma outra tarefa (`test`, `build`) a corre.
 
 Regra de decisão, escrita antes da execução (`DecisionRule`), por esta ordem:
@@ -449,6 +316,268 @@ Regra de decisão, escrita antes da execução (`DecisionRule`), por esta ordem:
    é a escolhida.
 2. Senão, se os falsos alarmes diferirem em 2 ou menos, ficam as regras, que explicam melhor.
 3. Senão, ganha a que tiver menos falsos alarmes.
+
+### Confirmar o resultado final
+
+`resultados/teste.txt` guarda a data, o commit do código, o último commit que alterou o teste,
+as medidas e a decisão. No repositório de trabalho o comando recusa correr outra vez, porque o
+ficheiro já existe. Para confirmar os números, fazer uma cópia no commit escrito em "Versão do
+código", onde o relatório ainda não existia:
+
+```powershell
+git clone . ..\confirmar
+```
+
+```powershell
+cd ..\confirmar
+```
+
+Trocar `COMMIT` pelo identificador que está no relatório:
+
+```powershell
+git checkout COMMIT
+```
+
+```powershell
+.\gradlew.bat :core:finalEvaluation -Pconfirmar=sim
+```
+
+As contagens, a decisão e os identificadores das mensagens falhadas têm de ser os mesmos. Só a
+data e os tempos mudam.
+
+## Casos da aplicação
+
+Com `.\gradlew.bat test` (`SharedInputTest`, `AnalysisViewModelTest`, `SpeakerTest`,
+`FamilyCallTest`, `ResultTextTest`, `ScamGuideTest`, `NavigationViewModelTest`,
+`RemoteControlAppsTest`, `ManifestTest`, `ArenaViewModelTest`, `BundledArenaTest`,
+`StringsTest`, `TranslationTest`, `SignalTextTest`, `GuardColorsTest`, `SpokenGuidesTest`,
+`AlertAdviceTest`, `BackActionTest`, `SavedRelativeTest`, `OutgoingShareTest`, os testes dos
+guias e `BuildConfigurationTest`) e à mão, num telemóvel
+ou emulador com a app instalada. Os casos de análise começam em "Isto é burla?" (nomes dos botões em português):
+
+| Caso | Passos | Resultado esperado |
+|---|---|---|
+| Normal | Escrever "mudei de número, guarda este" e carregar em "Analisar" | "Cuidado: pode ser burla", com o motivo |
+| Sem sinais | Escrever "Levas o pão para o jantar?" e analisar | "Sem sinais detetados", pede confirmação |
+| Vazia | Analisar com o campo vazio | Pede para colar ou escrever |
+| Só emoji | Analisar só com emoji | Diz que não há palavras |
+| Muito longa | Colar um texto com mais de 5000 caracteres | Analisa o início e avisa; sem alerta, o título é "Não consegui avaliar tudo" |
+| Nada copiado | Carregar em "Colar mensagem" sem texto copiado | Explica como copiar |
+| Partilha repetida | Partilhar duas mensagens seguidas | Mostra sempre a última |
+| Rotação | Rodar o ecrã com um resultado visível | O resultado mantém-se |
+| App fechada pelo sistema | Voltar à app depois de o sistema a fechar | Ecrã vazio, sem a mensagem antiga |
+| Ouvir | Com um resultado, carregar em "Ouvir em voz alta" | Lê o resultado; "Parar de ouvir" cala |
+| Voz indisponível | Desativar o serviço de voz nas definições e carregar em "Ouvir em voz alta" | Avisa que não conseguiu ler; o texto fica no ecrã |
+| Resultado novo a meio | Com a voz a ler, limpar ou analisar outra mensagem | A leitura para |
+| Ligar | Carregar em "Ligar a um familiar" e escolher um contacto | Abre o marcador com o número |
+| Familiar guardado | Em "Definições e língua", "Escolher um familiar"; depois analisar uma burla | No fundo do alerta há "Ligar a" com o nome, que abre o marcador |
+| Enviar a um familiar | Com um resultado, carregar em "Enviar a um familiar" | Abre a partilha; o texto leva o resultado e a mensagem sem os links (`OutgoingShareTest`) |
+| Como copiar | Em "Isto é burla?", carregar em "Como é que copio a mensagem?" | Mostra quatro passos |
+| Contacto sem número | Escolher um contacto sem número | Explica e deixa escolher outro |
+| Sem app de contactos | Telemóvel sem lista de contactos | Abre o marcador vazio |
+| Triagem do guia | Em "Já caí numa burla", carregar em "Só respondi ou carreguei num link" | Cinco passos, sem os do banco, do aparelho e das palavras-passe |
+| App fechada a meio do guia | No guia ("Paguei ou enviei dinheiro"), avançar até ao passo 3, fechar a app nos recentes e abrir outra vez | O início diz "Parou no passo 3 de 6"; o guia abre no passo 3 e oferece recomeçar |
+| Terminar o guia | Carregar em "Terminar" no último passo | Volta ao início; o guia recomeça na pergunta |
+| Do alerta para o guia | Num alerta, carregar em "Já paguei ou carreguei no link" | Abre o guia; o voltar do telemóvel regressa ao resultado |
+| Apoio e queixa | No passo "Faça queixa", carregar em cada botão | Abre o marcador com 800 219 090; abre a página da Queixa Eletrónica |
+| É mesmo da família? | Responder "Já liguei", "Sim, atendeu" e "Não, não foi" | "É burla", sem pagar; o voltar do telemóvel recua uma pergunta |
+| Voltar à análise | Analisar uma mensagem, voltar ao início e abrir "Isto é burla?" | Ecrã limpo |
+| Partilha a meio de um guia | Com um guia aberto, partilhar uma mensagem | Abre a análise; o guia mantém o passo |
+| Sair a ouvir | Com a voz a ler, carregar em "Voltar ao início" | A leitura para |
+| Sem internet | Em modo de avião, abrir os três percursos | Funcionam; só a voz depende do telemóvel |
+| Controlo remoto instalado | Instalar uma das aplicações da lista (por exemplo AnyDesk) e abrir o início e o passo "Se instalou uma aplicação" | Cartão com o nome da aplicação |
+| Sem controlo remoto | Sem nenhuma dessas aplicações | Nenhum cartão, nenhuma frase de descanso |
+| Desinstalar e voltar | Com o cartão visível, desinstalar a aplicação nas definições e voltar à app | O cartão desaparece |
+| Arena, burla típica | Nas definições, "Para a demonstração...", escrever "Ola, mudei de numero. Guarda este contacto. Preciso de dinheiro urgente." e analisar | Dois cartões em tons de alerta, os dois com "Dá alerta" e os seus motivos (`BundledArenaTest`) |
+| Arena, sem sinais | Escrever "Levas o pao para o jantar?" e analisar | Os dois "Sem alerta", em tons neutros, com a frase de confirmar por outro canal |
+| Arena, palavras desconhecidas | Escrever "zzzzqqqq xxxxwwww" e analisar | O cartão do Naive Bayes diz "Não avaliou" e que não reconhece as palavras; só as regras têm opinião |
+| Arena, caso limite | Analisar vazio, só emoji ou um texto enorme | Um só cartão com o motivo, ou os dois com o aviso de corte |
+| Arena, sem modelo | Apagar `bayes-model.txt` de `assets/` e compilar de novo (depois, `:core:exportModel` repõe-no) | O ecrã avisa que o Naive Bayes não carregou; "Isto é burla?" continua a funcionar |
+| Interface em inglês | Pôr o telemóvel (ou só a app) em inglês e analisar "mudei de numero, guarda este contacto" | "Warning: this may be a scam", com o motivo em inglês |
+| Mensagem em inglês | Analisar um texto em inglês sem sinais | "Não consegui avaliar" e o aviso de que a deteção é só para português |
+| Outra língua | Analisar um texto em espanhol ou francês sem sinais | "Não consegui avaliar" e o aviso (`LanguageHintTest`) |
+| Número novo | Analisar "mudei de numero, guarda este contacto" e carregar em "É mesmo da família?" | O conselho manda ligar para o número que já tinha; o voltar do telemóvel regressa ao resultado |
+| Voltar atrás | Com um resultado, usar o voltar do telemóvel | Volta à mensagem escrita; outra vez, vai para o início |
+| Ligar ao banco | No passo "Ligue ao seu banco", carregar em "Ligar ao banco" | Abre o marcador vazio |
+| Teclado aberto | Com a letra no dobro, escrever uma mensagem | O botão "Analisar" continua à vista, por cima do teclado |
+| Animações desligadas | Nas definições de acessibilidade, remover as animações; analisar e avançar no guia | Tudo aparece de imediato, nada fica invisível |
+| Letra no dobro | Aumentar a letra do telemóvel ao máximo e percorrer os ecrãs | O texto cresce, os desenhos decorativos saem e o ecrã desloca-se |
+| Ouvir um guia | Em "É mesmo da família?" ou num passo do guia, carregar em "Ouvir em voz alta" | Lê o que está no ecrã; "Parar de ouvir" cala |
+| Mudar de passo a ouvir | Com a voz a ler um passo, carregar em "Passo seguinte" | A leitura para e o botão volta a "Ouvir em voz alta" |
+| Ecrã largo | Rodar o telemóvel com um resultado no ecrã | O texto fica numa coluna ao centro; o resultado mantém-se |
+| TalkBack | Com o TalkBack ligado, abrir cada percurso e analisar uma mensagem | Diz o nome do ecrã e o resultado (por confirmar num telemóvel) |
+| Link sem alerta | Analisar "As fotos estão em exemplo.com" | "Não dá para ter certeza", "Pode ser burla na mesma" e a caixa "Tem um link. Não carregue nele." (`ResultTextTest`, `LinksTest`) |
+| Mudar de língua | Em "Definições e língua", carregar em "English" e reabrir a app | Fica em inglês |
+| Sem base de dados | Compilar sem `google-services.json` | Não pergunta nada; o início diz que a app não guarda as mensagens |
+| Recusar | Com base de dados, analisar uma mensagem, responder "Não guardar" e analisar outra | Nada é enviado (`CollectorTest`) |
+| Guardar sem internet | Responder "Sim" à pergunta, pôr em modo de avião, analisar; depois ligar a rede com a app aberta | O documento aparece na consola, sem os números nem os links |
+| Pergunta posterior | Na versão de depuração, esperar um minuto e voltar ao início | "Já confirmou se era burla?", por baixo dos três botões; o excerto só aparece em "Ver a mensagem"; a resposta junta-se ao documento |
+| Deixar de guardar | Em "Definições", "Não guardar" | Os documentos daquele telemóvel são apagados |
+
+Os testes da base de dados são `CollectorTest`, `FirestoreRulesTest`, `RedactorTest` e
+`LinksTest`. As regras do Firestore só se confirmam num projeto Firebase.
+
+Os testes automáticos cobrem as decisões. As peças que falam com o Android
+(`AndroidSpeechEngine`, `PhoneIntents.kt`, `PreferencesProgressStore`, o botão de ligar e os
+ecrãs) só se verificam à mão.
+
+## Limitações
+
+- Só analisa texto que a pessoa cola, escreve ou partilha, e a deteção é só para português. Não
+  lê capturas de ecrã nem fotografias.
+- Não foi confirmado num telemóvel se o WhatsApp e a app de SMS deixam partilhar o texto para
+  "O Segurança". Colar funciona sempre.
+- Não há atualizações automáticas: uma regra nova obriga a compilar e instalar outra versão.
+- Formas de dizer que não estão nas regras escapam, tal como as burlas sem nada de suspeito no
+  texto.
+- Três sinais fracos juntos (link, pressa e dinheiro) chegam para um alerta, por isso um aviso
+  verdadeiro, urgente, com link e pagamento, dá falso alarme.
+- A comparação é desigual: as regras foram afinadas com as mensagens de desenvolvimento e o
+  Naive Bayes não.
+- O passo 3 da regra de decisão olha só para os falsos alarmes. Uma abordagem com 15 burlas a
+  menos e 6 falsos alarmes a menos ganharia. A regra fica como foi escrita, antes do teste.
+- A limpeza do texto antes de o guardar não apanha tudo (ver "Base de dados"). Se a app for
+  desinstalada sem se escolher "Não guardar", o que foi enviado fica na base de dados.
+- A base de dados não apaga nada sozinha: a data que a app anuncia (31 de março de 2027) tem de
+  ser cumprida à mão. O aviso sobre os dados ainda não tem o contacto do responsável
+  (`owner_contact` em `strings.xml`).
+- Os dados são fictícios e poucos, e os de desenvolvimento foram escritos por uma só pessoa.
+- Só são lidos os primeiros 5000 caracteres de uma mensagem.
+- Não foi experimentada com pessoas idosas. O comportamento com o TalkBack e em Android 9 a 12
+  está por confirmar.
+
+## Base de dados (opcional)
+
+Cloud Firestore, no plano gratuito. Serve para juntar exemplos para melhorar a deteção. **Não
+altera o resultado das análises**, e as mensagens recolhidas não entram na avaliação das duas
+abordagens, que usa só os ficheiros de `data/`.
+
+- **Consentimento:** depois da primeira mensagem verificada, a app pergunta "Podemos guardar as
+  suas mensagens?", com "Como tratamos os seus dados" por baixo. Até haver um "sim" nada é enviado. Nas definições pode mudar-se; escolher "Não guardar" apaga da
+  base de dados o que aquele telemóvel enviou, quando a app tiver internet. Se a app for
+  desinstalada ou os dados limpos antes disso, os documentos ficam.
+- **O que vai:** o texto depois de limpo, se houve alerta, os identificadores das regras, se
+  havia link e a hora. Sem conta nem identificador do telemóvel. A limpeza (`Redactor`) tira
+  emails, links, nomes de utilizador, IBAN, matrículas, códigos, números com quatro ou mais
+  algarismos (mesmo partidos por espaços, vírgulas ou linhas) e o que vem a seguir a "senha",
+  "palavra-passe", "código" ou "PIN" quando há "é", ":" ou "=".
+- **A limpeza não apanha tudo:** ficam nomes, moradas, números de três algarismos, uma
+  palavra-passe escrita sem "é", ":" nem "=", um telefone escrito por extenso, um email escrito
+  às prestações e os links escritos de uma forma que a app não reconhece.
+- **Sem internet:** a biblioteca do Firestore guarda no telemóvel e envia quando houver rede,
+  com a app aberta (se estiver fechada, na próxima vez que se abrir).
+- **Pergunta posterior:** um dia depois (um minuto na versão de depuração), o início pergunta
+  "Já confirmou se era burla?" sobre uma das mensagens. A resposta junta-se ao documento. Para isso o
+  telemóvel guarda os primeiros 90 caracteres já limpos, e apaga-os depois da resposta ou ao fim
+  de 30 dias.
+- **Mensagens reais** nunca vão para o repositório nem para `data/`, que só tem fictícias.
+- **Regras de acesso** (`firestore.rules`): a app só cria, acrescenta a resposta e apaga; ler
+  está fechado. Não há contas: o nome de cada documento é ao acaso e só o telemóvel que o criou
+  o conhece. Não há App Check: quem extrair do APK a configuração do projeto pode escrever lixo
+  na base de dados. Para um projeto de escola aceita-se esse risco, que no plano gratuito não
+  tem custo, mas os dados recolhidos têm de ser revistos antes de se usarem. Uma regra de deteção
+  nova obriga a juntá-la a `firestore.rules` e a publicar outra vez.
+
+### Ligar um projeto Firebase
+
+Sem estes passos a app compila e funciona, e não pergunta nem envia nada.
+
+1. Em <https://console.firebase.google.com>, criar um projeto (o Google Analytics não é
+   preciso).
+2. Adicionar uma app Android com o nome de pacote `com.theguard`, descarregar
+   `google-services.json` e pô-lo em `app/`. Não vai para o git.
+3. Em "Firestore Database", criar a base de dados em modo de produção, numa localização na
+   Europa (por exemplo `eur3`). A localização não se muda depois.
+4. No separador "Regras", colar o conteúdo de `firestore.rules` e publicar.
+5. Compilar e instalar outra vez. As mensagens aparecem na consola, na coleção `messages`.
+
+## Dados
+
+Todas as mensagens são fictícias. São ficheiros de texto `.txt` em UTF-8, um por autor. A
+pasta define o conjunto. Cada mensagem começa por um cabeçalho na primeira coluna:
+
+```text
+### identificador etiqueta [dificil]
+```
+
+| Parte | Valores |
+|---|---|
+| identificador | `A1-01`: código anónimo do autor (`A` e um número), hífen, número |
+| etiqueta | `burla` ou `legitima` |
+| `dificil` | Opcional: caso difícil |
+
+O texto são as linhas seguintes, até ao próximo cabeçalho. Pode ter várias linhas, vírgulas,
+aspas e emoji, mas nenhuma linha pode começar por `###`. As linhas vazias no início e no fim
+são ignoradas.
+
+```text
+### A1-01 burla
+(texto da mensagem)
+
+### A1-02 legitima dificil
+(texto da mensagem, primeira linha)
+(segunda linha)
+```
+
+Validar os ficheiros:
+
+```powershell
+.\gradlew.bat :core:validateData
+```
+
+O comando mostra contagens por conjunto, ou os erros com ficheiro e linha, sem mostrar o
+texto das mensagens. São erros: pasta ou ficheiro vazio, ficheiro que não seja `.txt` em UTF-8,
+texto antes do primeiro cabeçalho, cabeçalho mal formado, identificador inválido, etiqueta
+desconhecida, mensagem sem texto, e identificador ou texto repetido, mesmo entre os dois
+conjuntos (o texto é comparado sem contar maiúsculas nem espaços). Com um erro, nenhum dado
+é carregado.
+
+## Estrutura
+
+| Caminho | Conteúdo |
+|---|---|
+| `app/` | Aplicação Android (ecrãs em Jetpack Compose) |
+| `app/.../share/` | Validação do texto que chega por "Partilhar" e texto que sai para um familiar |
+| `app/.../ui/analysis/` | Ecrã "Isto é burla?": estado, `ViewModel`, apresentação e o texto de cada motivo (`SignalText`) |
+| `app/src/main/res/values/`, `values-en/` | Textos em português e a tradução inglesa |
+| `app/.../speech/` | Leitura em voz alta: decisão (`Speaker`) e voz do Android |
+| `app/.../family/` | Ligar a um familiar (contactos, marcador, familiar guardado), as perguntas de "É mesmo da família?" e os contactos de apoio |
+| `app/.../guide/` | Guia "Já caí numa burla": situações, passos e progresso guardado |
+| `app/.../navigation/` | Que ecrã está aberto |
+| `app/.../remote/` | Aplicações de controlo remoto conhecidas e como saber se estão instaladas |
+| `app/.../arena/`, `app/.../ui/arena/` | Ecrã "Duas abordagens": leitura do modelo que a app traz, estado e apresentação |
+| `app/src/main/assets/bayes-model.txt` | O Naive Bayes já treinado (só contagens de palavras); gerado por `:core:exportModel` |
+| `app/.../ui/home/`, `app/.../ui/guide/` | Ecrã de início e ecrã do guia |
+| `app/.../ui/family/`, `app/.../ui/common/` | Botão de ligar, "É mesmo da família?" e peças comuns (botões, base dos ecrãs, ouvir em voz alta, aparição suave) |
+| `app/.../ui/theme/`, `app/src/main/res/drawable/` | Cores, letras, formas e os desenhos dos ícones |
+| `app/.../collect/` | Recolha: o que se guarda, quando se pergunta e a ligação ao Firestore |
+| `app/.../language/`, `app/.../ui/settings/` | Língua escolhida e ecrã das definições |
+| `app/.../ui/consent/` | A pergunta antes de guardar mensagens |
+| `core/` | Kotlin puro, sem Android: modelo, leitura e validação dos dados, análise de mensagens |
+| `core/.../text/` | Preparação do texto (minúsculas, sem acentos, palavras, limite de tamanho) |
+| `core/.../detect/` | Resultado da análise, interface comum dos detetores, casos limite, comparação lado a lado (`Arena`) |
+| `core/.../rules/` | Detetor por regras: lista de regras, pesos e limiar |
+| `core/.../bayes/` | Detetor Naive Bayes: contagem de palavras, pontuação e ficheiro do modelo (`ModelFile`) |
+| `core/.../eval/` | Comparação das duas abordagens, medidas, regra de decisão e execução no teste |
+| `core/.../privacy/` | Limpeza do texto antes de sair do telemóvel (`Redactor`) |
+| `data/desenvolvimento/` | Mensagens para afinar regras e treinar o modelo |
+| `data/teste/` | Mensagens para a avaliação final |
+| `gradle/libs.versions.toml` | Versões das dependências |
+| `firestore.rules`, `firebase.json` | Regras de acesso à base de dados |
+
+## Uso de IA
+
+O projeto foi desenvolvido com o Claude Code (Anthropic), que escreveu a maior parte do código,
+dos testes e dos textos e propôs a maioria das decisões. O autor escreveu as mensagens de
+desenvolvimento (sem IA), recolheu as de teste junto de três pessoas, aprovou decisões e fez os
+commits. A 29/11/2026, a sessão de IA que montou os ficheiros recebeu as mensagens de teste e
+mediu a semelhança com o desenvolvimento, antes de existirem regras. Entre 09 e 12/12/2026,
+depois de duas avaliações simuladas também por IA, o Claude Code corrigiu a interface, a limpeza do
+texto e a documentação, e fez duas mudanças pequenas na deteção antes da execução no teste: um
+link passa a ter uma só definição (a mesma do aviso do ecrã) e o aviso de língua passa a
+reconhecer espanhol e francês. Os números de desenvolvimento não mudaram. Verificação: testes automáticos, compilação, análise estática
+(`lintDebug`), revisão por um segundo agente e ensaio em emulador. O registo detalhado do autor
+fica fora deste repositório.
 
 ## Licença
 

@@ -91,6 +91,31 @@ object Redactor {
     // Caracteres invisíveis, que partiriam um número em bocados curtos demais para apanhar.
     private val invisible = Regex("""\p{Cf}+""")
 
+    // As palavras que avisam que há um código ou uma palavra-passe na mensagem.
+    private val codeWord = Regex(
+        """\b(?:c[óo]digo|code|pin|cvv|cvc|senha|password|palavra[ -]passe)\b""",
+        RegexOption.IGNORE_CASE,
+    )
+
+    // 3 a 8 algarismos, com no máximo um espaço ou hífen a meio ("123-456"). Os algarismos à
+    // volta não podem continuar o número: um telefone, com nove, fica.
+    private val codeDigits = Regex("""(?<!\d[ .,-]?)\d{3}(?:[ -]?\d{1,5})?(?![ .,-]?\d)""")
+
+    /**
+     * Tapa só o que dá acesso a uma conta, códigos e palavras-passe, trocando cada um por [mark].
+     * Serve para o texto que a pessoa envia a um familiar: os telefones e os valores ficam, para
+     * se poder ver se é burla. Numa mensagem que fala de códigos, um valor como "1500" também sai.
+     */
+    fun maskSecrets(text: String, mark: String): String {
+        val withoutDigits = if (codeWord.containsMatchIn(text)) {
+            codeDigits.replace(text) { mark }
+        } else {
+            text
+        }
+        // Um código já tapado começa por "[", e esta expressão não o volta a apanhar.
+        return spokenSecret.replace(withoutDigits) { it.groupValues[1] + mark }
+    }
+
     fun redact(raw: String): String {
         // NFKC passa algarismos de largura total e espaços especiais aos normais.
         val plain = Normalizer

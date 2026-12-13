@@ -55,8 +55,9 @@
     <string name="result_share">Enviar a um familiar</string>
     <string name="share_intro">Recebi esta mensagem e não sei se é burla. Podes ajudar-me a ver?</string>
     <string name="share_verdict">A app O Segurança diz: %1$s</string>
-    <string name="share_message">Mensagem (sem os links): %1$s</string>
+    <string name="share_message">Mensagem (sem links nem códigos): %1$s</string>
     <string name="share_link_removed">[link retirado]</string>
+    <string name="share_code_removed">[código retirado]</string>
     <string name="share_problem">Não foi possível abrir a partilha neste telemóvel.</string>
 
     <!--

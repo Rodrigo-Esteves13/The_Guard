@@ -49,8 +49,9 @@
     <string name="result_share">Send to a relative</string>
     <string name="share_intro">I got this message and I am not sure if it is a scam. Can you help me check?</string>
     <string name="share_verdict">The Guard app says: %1$s</string>
-    <string name="share_message">Message (without the links): %1$s</string>
+    <string name="share_message">Message (without links or codes): %1$s</string>
     <string name="share_link_removed">[link removed]</string>
+    <string name="share_code_removed">[code removed]</string>
     <string name="share_problem">Sharing could not be opened on this phone.</string>
 
     <!-- Motivos das regras -->

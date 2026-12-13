@@ -25,7 +25,7 @@ private val ProblemSpacing = 8.dp
 
 /**
  * "Enviar a um familiar": abre a folha "Partilhar" do Android com o pedido de ajuda, o que a app
- * disse e a mensagem sem os links. A pessoa escolhe a quem e por onde; a app não envia nada
+ * disse e a mensagem sem links nem códigos. A pessoa escolhe a quem e por onde; a app não envia nada
  * sozinha.
  *
  * @param result o resultado no ecrã; o título dele é o que se diz ao familiar.
@@ -49,7 +49,11 @@ internal fun ShareResultButton(result: Analysis, message: String) {
         verdict = stringResource(R.string.share_verdict, said),
         message = stringResource(
             R.string.share_message,
-            messageForSharing(message, stringResource(R.string.share_link_removed)),
+            messageForSharing(
+                message,
+                linkRemoved = stringResource(R.string.share_link_removed),
+                codeRemoved = stringResource(R.string.share_code_removed),
+            ),
         ),
     )
     Column {

@@ -155,4 +155,15 @@ class RedactorTest {
         assertEquals("", Redactor.redact("   "))
         assertEquals("😀", Redactor.redact("😀"))
     }
+
+    @Test
+    fun `para um familiar saem os codigos e ficam os telefones e os valores`() {
+        fun mask(text: String) = Redactor.maskSecrets(text, "[x]")
+
+        assertEquals("[x] é o seu código.", mask("483920 é o seu código."))
+        assertEquals("Use o código [x] hoje.", mask("Use o código 4839 hoje."))
+        assertEquals("A sua senha é [x]", mask("A sua senha é Girassol"))
+        assertEquals("O código é [x]. Ligue 912 000 000.", mask("O código é 483920. Ligue 912 000 000."))
+        assertEquals("Pague 1500 euros para o 912000000.", mask("Pague 1500 euros para o 912000000."))
+    }
 }

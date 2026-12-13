@@ -1,8 +1,11 @@
 package com.theguard.share
 
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import com.theguard.MainActivity
+import com.theguard.core.privacy.Redactor
 import com.theguard.core.text.Links
 
 // Enviar o resultado a um familiar. A app não envia nada sozinha: abre a folha "Partilhar" do
@@ -14,15 +17,23 @@ const val SHARED_MESSAGE_MAX_CHARS = 500
 private const val CUT_MARK = "..."
 private const val SHARE_TYPE = "text/plain"
 
+// Qualquer coisa com a forma "nome.xx", incluindo emails e os endereços que [Links] deixa passar
+// ("correios.eu"). É mais larga de propósito: o WhatsApp e as SMS tornam-nos clicáveis, e numa
+// mensagem que vai para outra pessoa tirar a mais não faz mal.
+private val addressLike = Regex("""\S*[\p{L}\p{N}]\.\p{L}{2,}(?:\S*[\p{L}\p{N}/])?""")
+
 /**
- * A mensagem pronta a enviar: cada link trocado por [linkRemoved], para o familiar não carregar
- * nele por engano, e cortada em [SHARED_MESSAGE_MAX_CHARS]. Os links saem primeiro, para o corte
- * não deixar metade de um endereço que já não se reconhecia.
+ * A mensagem pronta a enviar: cada link ou email trocado por [linkRemoved], para o familiar não
+ * carregar nele por engano, cada código ou palavra-passe por [codeRemoved], e cortada em
+ * [SHARED_MESSAGE_MAX_CHARS]. Limpa-se antes de cortar, para o corte não deixar metade de um
+ * endereço ou de um código que já não se reconhecia.
  */
-fun messageForSharing(message: String, linkRemoved: String): String {
+fun messageForSharing(message: String, linkRemoved: String, codeRemoved: String): String {
     val withoutLinks = Links.pattern.replace(message.trim(), linkRemoved)
-    if (withoutLinks.length <= SHARED_MESSAGE_MAX_CHARS) return withoutLinks
-    var cut = withoutLinks.take(SHARED_MESSAGE_MAX_CHARS)
+    val withoutAddresses = addressLike.replace(withoutLinks, linkRemoved)
+    val clean = Redactor.maskSecrets(withoutAddresses, codeRemoved)
+    if (clean.length <= SHARED_MESSAGE_MAX_CHARS) return clean
+    var cut = clean.take(SHARED_MESSAGE_MAX_CHARS)
     // Não parte um emoji ao meio: ficava um carácter estragado no fim.
     if (cut.last().isHighSurrogate()) cut = cut.dropLast(1)
     return cut.trimEnd() + CUT_MARK
@@ -40,8 +51,13 @@ fun openShareSheet(context: Context, text: String): Boolean {
     val send = Intent(Intent.ACTION_SEND)
         .setType(SHARE_TYPE)
         .putExtra(Intent.EXTRA_TEXT, text)
+    // A própria app fica de fora da lista: partilhar para ela só substituía a análise no ecrã.
+    val chooser = Intent.createChooser(send, null).putExtra(
+        Intent.EXTRA_EXCLUDE_COMPONENTS,
+        arrayOf(ComponentName(context, MainActivity::class.java)),
+    )
     return try {
-        context.startActivity(Intent.createChooser(send, null))
+        context.startActivity(chooser)
         true
     } catch (e: ActivityNotFoundException) {
         false

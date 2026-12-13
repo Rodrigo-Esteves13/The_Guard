@@ -3,6 +3,7 @@ package com.theguard.speech
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import com.theguard.R
@@ -10,6 +11,11 @@ import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 
 private const val PREPARE_TIMEOUT_MILLIS = 8_000L
+
+// Para o Android, 1 é a velocidade normal da voz e menos do que 1 é mais devagar. Nas definições
+// do telemóvel a mesma velocidade é guardada em percentagem.
+private const val PHONE_RATE_PERCENT = 100
+private const val SLOW_FACTOR = 0.7f
 
 /** [SpeechEngine] feito com a voz do próprio telemóvel. Responde sempre na linha principal. */
 class AndroidSpeechEngine(context: Context) : SpeechEngine {
@@ -25,6 +31,15 @@ class AndroidSpeechEngine(context: Context) : SpeechEngine {
     private val waitingForEnd = ConcurrentHashMap<String, (Boolean) -> Unit>()
     private var textToSpeech: TextToSpeech? = null
     private var readings = 0
+
+    // A velocidade escolhida nas definições de voz do telemóvel: "normal" na app é essa, para
+    // não ficar mais depressa do que a pessoa já tinha escolhido.
+    private val phoneRate: Float = Settings.Secure.getInt(
+        appContext.contentResolver,
+        Settings.Secure.TTS_DEFAULT_RATE,
+        PHONE_RATE_PERCENT,
+    ) / PHONE_RATE_PERCENT.toFloat()
+    private var speechRate = phoneRate
 
     private val listener = object : UtteranceProgressListener() {
         override fun onStart(utteranceId: String) = Unit
@@ -60,9 +75,15 @@ class AndroidSpeechEngine(context: Context) : SpeechEngine {
         val voice = textToSpeech ?: return false
         val id = "reading-${++readings}"
         waitingForEnd[id] = onFinished
+        // Aqui, e não na preparação: assim vale também uma escolha feita depois.
+        voice.setSpeechRate(speechRate)
         val started = voice.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) == TextToSpeech.SUCCESS
         if (!started) waitingForEnd.remove(id)
         return started
+    }
+
+    override fun setSlow(slow: Boolean) {
+        speechRate = if (slow) phoneRate * SLOW_FACTOR else phoneRate
     }
 
     override fun stop() {

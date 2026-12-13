@@ -19,6 +19,7 @@ import com.theguard.share.isNewShare
 import com.theguard.share.readSharedInput
 import com.theguard.speech.AndroidSpeechEngine
 import com.theguard.speech.Speaker
+import com.theguard.speech.StoredVoicePreferences
 import com.theguard.ui.GuardApp
 import com.theguard.ui.analysis.AnalysisViewModel
 import com.theguard.ui.arena.ArenaViewModel
@@ -50,7 +51,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         hideFromRecents()
-        speaker = Speaker(AndroidSpeechEngine(this))
+        speaker = Speaker(AndroidSpeechEngine(this), StoredVoicePreferences(this))
         scamGuide = ScamGuide(PreferencesProgressStore(this))
         val collector = collectorFor(applicationContext)
         collector.resume()

@@ -11,6 +11,11 @@ class SpeakerTest {
         val endings = mutableListOf<(Boolean) -> Unit>()
         var stops = 0
         var shutDown = false
+        var slow: Boolean? = null
+
+        override fun setSlow(slow: Boolean) {
+            this.slow = slow
+        }
 
         override fun prepare(onReady: (Boolean) -> Unit) {
             ready = onReady
@@ -131,6 +136,43 @@ class SpeakerTest {
         engine.endings.first()(true)
 
         assertEquals(SpeechState.SPEAKING, speaker.state)
+    }
+
+    @Test
+    fun `sem escolha a voz fica a velocidade normal`() {
+        assertEquals(false, speaker.slow)
+        assertEquals(false, engine.slow)
+    }
+
+    @Test
+    fun `a velocidade guardada e aplicada ao abrir a app`() {
+        val saved = MemoryVoicePreferences()
+        saved.saveSlow(true)
+        val engine = FakeEngine()
+
+        val speaker = Speaker(engine, saved)
+
+        assertEquals(true, speaker.slow)
+        assertEquals(true, engine.slow)
+    }
+
+    @Test
+    fun `escolher mais devagar muda a voz e fica guardado`() {
+        val saved = MemoryVoicePreferences()
+        val engine = FakeEngine()
+        val speaker = Speaker(engine, saved)
+
+        speaker.chooseSlow(true)
+
+        assertEquals(true, speaker.slow)
+        assertEquals(true, engine.slow)
+        assertEquals(true, saved.isSlow())
+
+        speaker.chooseSlow(false)
+
+        assertEquals(false, speaker.slow)
+        assertEquals(false, engine.slow)
+        assertEquals(false, saved.isSlow())
     }
 
     @Test

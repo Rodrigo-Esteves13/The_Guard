@@ -16,9 +16,18 @@ enum class SpeechState {
 /**
  * Decide o que fazer quando a pessoa pede para ouvir ou para parar. Não conhece o Android:
  * fala através de um [SpeechEngine].
+ *
+ * @param preferences onde fica a velocidade escolhida nas Definições.
  */
-class Speaker(private val engine: SpeechEngine) {
+class Speaker(
+    private val engine: SpeechEngine,
+    private val preferences: VoicePreferences = MemoryVoicePreferences(),
+) {
     var state: SpeechState by mutableStateOf(SpeechState.IDLE)
+        private set
+
+    /** Se a voz lê mais devagar. */
+    var slow: Boolean by mutableStateOf(preferences.isSlow())
         private set
 
     // Nulo enquanto a voz ainda se prepara.
@@ -33,7 +42,15 @@ class Speaker(private val engine: SpeechEngine) {
     private var released = false
 
     init {
+        engine.setSlow(slow)
         engine.prepare(::onPrepared)
+    }
+
+    /** Muda a velocidade e guarda-a. Conta a partir da leitura seguinte. */
+    fun chooseSlow(slow: Boolean) {
+        preferences.saveSlow(slow)
+        this.slow = slow
+        engine.setSlow(slow)
     }
 
     fun speak(text: String) {

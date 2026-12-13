@@ -14,6 +14,9 @@ interface SpeechEngine {
      */
     fun speak(text: String, onFinished: (Boolean) -> Unit): Boolean
 
+    /** Ler mais devagar ou à velocidade normal. Vale para as leituras que começarem depois. */
+    fun setSlow(slow: Boolean)
+
     fun stop()
 
     /** Liberta a voz. Depois disto o motor não volta a ser usado. */

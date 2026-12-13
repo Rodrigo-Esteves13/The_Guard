@@ -22,9 +22,12 @@ fun startFamilyCall(
 ): CallProblem? =
     if (openContacts() || openDialer(null)) null else CallProblem.NO_PHONE_APP
 
+/** O número pronto a marcar, ou nulo se o texto não tem nenhum algarismo. */
+fun dialableNumber(number: String?): String? =
+    number?.trim()?.takeIf { text -> text.any { it.isDigit() } }
+
 /** Abre o marcador com o número do contacto escolhido. A chamada é a pessoa que a faz. */
 fun dialContact(number: String?, openDialer: (String?) -> Boolean): CallProblem? {
-    val dialable = number?.trim()?.takeIf { text -> text.any { it.isDigit() } }
-        ?: return CallProblem.NO_NUMBER
+    val dialable = dialableNumber(number) ?: return CallProblem.NO_NUMBER
     return if (openDialer(dialable)) null else CallProblem.NO_PHONE_APP
 }

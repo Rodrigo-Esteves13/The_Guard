@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.theguard.R
 import com.theguard.core.detect.Agreement
 import com.theguard.core.detect.Analysis
+import com.theguard.core.detect.InputNote
 import com.theguard.core.detect.SideBySide
 import com.theguard.core.detect.UnreadableReason
 import com.theguard.ui.analysis.BodyText
@@ -141,8 +142,10 @@ private fun ApproachCard(
         }
 
         is Analysis.NoAlert -> NeutralCard(modifier = oneBlock) {
+            // Como no ecrã normal: uma mensagem que parece estar noutra língua não foi avaliada.
+            val judged = evaluated && InputNote.MAYBE_NOT_PORTUGUESE !in analysis.notes
             val verdict =
-                if (evaluated) R.string.arena_verdict_no_alert else R.string.arena_verdict_not_evaluated
+                if (judged) R.string.arena_verdict_no_alert else R.string.arena_verdict_not_evaluated
             CardHeader(title, verdict)
             if (analysis.weakSignals.isNotEmpty()) {
                 SectionTitle(R.string.result_weak_signals_title)

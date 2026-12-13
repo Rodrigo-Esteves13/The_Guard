@@ -10,12 +10,20 @@
 
     <!-- Ecrã "Isto é burla?" -->
     <string name="analysis_title">Is this a scam?</string>
-    <string name="analysis_intro">Paste or type the message. Then tap «Check». Only messages written in Portuguese can be checked.</string>
+    <string name="analysis_intro">Copy the message you received and tap “Paste message”. Only messages written in Portuguese can be checked.</string>
     <string name="analysis_message_label">Message received</string>
     <string name="analysis_paste">Paste message</string>
     <string name="analysis_analyze">Check</string>
     <string name="analysis_clear">Clear</string>
     <string name="analysis_another">Check another message</string>
+    <string name="howto_open">How do I copy the message?</string>
+    <string name="howto_close">Close help</string>
+    <string name="howto_title">How to bring the message here</string>
+    <string name="howto_step_1">1. Open the message you received.</string>
+    <string name="howto_step_2">2. Press on it and hold your finger there until a menu appears.</string>
+    <string name="howto_step_3">3. Choose “Copy”.</string>
+    <string name="howto_step_4">4. Come back here and tap “Paste message”.</string>
+    <string name="howto_share">If the menu shows “Share”, you can also choose “The Guard”.</string>
 
     <!-- Quando não se consegue obter texto -->
     <string name="problem_clipboard_empty">There is no copied text. Open the message, copy the text and tap “Paste message” again.</string>
@@ -23,13 +31,27 @@
 
     <!-- Resultado -->
     <string name="result_alert_title">Warning: this may be a scam</string>
-    <string name="result_alert_now">Do not reply.\nDo not pay.\nDo not tap any link.</string>
+    <string name="result_alert_now">Do not reply.\nDo not pay.\nDo not give codes or personal details.</string>
     <string name="result_alert_advice">Call a number you already know, like the one on your card or on a bill. Do not use the number in the message.</string>
+    <string name="result_advice_family">Call that person on the number you had already saved. Do not use the new number or the one in the message.</string>
+    <string name="result_advice_blackmail">Do not pay. Talk to a relative or the police now.</string>
+    <string name="result_advice_remote">Do not install anything. If you already did, turn off the internet and ask someone you trust for help.</string>
+    <string name="result_advice_code">Do not tell the code to anyone, not even to someone who says they are from the bank.</string>
     <string name="result_reasons_title">Why</string>
     <string name="result_no_alert_title">No warning signs found</string>
     <string name="result_unsure_title">We cannot be sure</string>
-    <string name="result_no_alert_explanation">This does not guarantee that the message is genuine.\n\nBefore you reply or pay, confirm another way: call a number you already have.</string>
+    <string name="result_not_portuguese_title">I could not check it</string>
+    <string name="result_truncated_title">I could not check all of it</string>
+    <string name="result_no_alert_explanation">This does not guarantee that the message is genuine.\n\nConfirm another way: call a number you already have.</string>
     <string name="result_weak_signals_title">Things to keep in mind</string>
+    <string name="result_no_alert_now">It may still be a scam.\nConfirm before you reply or pay.</string>
+    <string name="result_already_acted">I already paid or tapped the link</string>
+    <string name="result_share">Send to a relative</string>
+    <string name="share_intro">I got this message and I am not sure if it is a scam. Can you help me check?</string>
+    <string name="share_verdict">The Guard app says: %1$s</string>
+    <string name="share_message">Message (without the links): %1$s</string>
+    <string name="share_link_removed">[link removed]</string>
+    <string name="share_problem">Sharing could not be opened on this phone.</string>
 
     <!-- Motivos das regras -->
     <string name="reason_new_number">Says they have a new number. Many scams pretend to be a relative this way.</string>
@@ -66,7 +88,7 @@
 
     <!-- Avisos sobre a leitura -->
     <string name="note_truncated">Note: the message is very long. Only the beginning was checked.</string>
-    <string name="note_maybe_not_portuguese">Note: the message seems to be in English. Detection only works for Portuguese.</string>
+    <string name="note_maybe_not_portuguese">Note: the message does not seem to be in Portuguese. Detection only works for Portuguese.</string>
 
     <!-- Ler em voz alta -->
     <string name="speech_language">en-GB</string>
@@ -96,6 +118,7 @@
     <string name="home_privacy">The app does not use the internet and does not keep your messages.</string>
     <string name="home_privacy_local">The messages you check do not leave your phone.</string>
     <string name="home_privacy_sharing">The messages you check are kept, without phone numbers or accounts.</string>
+    <string name="remote_warning_title">Warning: remote control</string>
 
     <string name="result_link_warning">It has a link. Do not tap it.</string>
     <string name="result_link_help">It may lead to a fake page. If you need to, open the app or website you already use.</string>

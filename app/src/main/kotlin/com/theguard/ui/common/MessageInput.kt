@@ -47,6 +47,11 @@ fun MessageField(
 /**
  * "Colar", o botão de analisar e "Limpar". Fica a cheio o passo que falta: colar com o campo
  * vazio, analisar quando já há texto.
+ *
+ * @param showSubmit falso quando o botão de analisar está preso acima do teclado: assim não
+ * aparece duas vezes.
+ * @param showPaste falso quando o ecrã já tem "Colar" noutro sítio (em "Isto é burla?" fica por
+ * cima do campo). A arena mantém-no aqui.
  */
 @Composable
 fun MessageActions(
@@ -58,14 +63,26 @@ fun MessageActions(
     onPaste: () -> Unit,
     onSubmit: () -> Unit,
     onClear: () -> Unit,
+    showSubmit: Boolean = true,
+    showPaste: Boolean = true,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(ItemSpacing)) {
-        BigButton(pasteLabel, onClick = onPaste, icon = R.drawable.ic_paste, primary = !hasText)
-        BigButton(submitLabel, onClick = onSubmit, icon = R.drawable.ic_search, primary = hasText)
+        if (showPaste) {
+            BigButton(pasteLabel, onClick = onPaste, icon = R.drawable.ic_paste, primary = !hasText)
+        }
+        if (showSubmit) {
+            SubmitButton(submitLabel, hasText, onSubmit)
+        }
         if (showClear) {
             QuietButton(clearLabel, onClear)
         }
     }
+}
+
+/** O botão de analisar: a cheio quando já há texto. Também é o que fica preso acima do teclado. */
+@Composable
+fun SubmitButton(@StringRes label: Int, hasText: Boolean, onSubmit: () -> Unit) {
+    BigButton(label, onClick = onSubmit, icon = R.drawable.ic_search, primary = hasText)
 }
 
 /** Botão só com texto, para o que se faz menos vezes. */

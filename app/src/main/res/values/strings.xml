@@ -8,12 +8,22 @@
 
     <!-- Ecrã "Isto é burla?" -->
     <string name="analysis_title">Isto é burla?</string>
-    <string name="analysis_intro">Cole ou escreva a mensagem. Depois carregue em «Analisar».</string>
+    <string name="analysis_intro">Copie a mensagem que recebeu e carregue em «Colar mensagem».</string>
     <string name="analysis_message_label">Mensagem recebida</string>
     <string name="analysis_paste">Colar mensagem</string>
     <string name="analysis_analyze">Analisar</string>
     <string name="analysis_clear">Limpar</string>
     <string name="analysis_another">Verificar outra mensagem</string>
+
+    <!-- Ajuda para trazer a mensagem: copiar é o caminho que existe sempre. Partilhar só se a app de mensagens o oferecer. -->
+    <string name="howto_open">Como é que copio a mensagem?</string>
+    <string name="howto_close">Fechar a ajuda</string>
+    <string name="howto_title">Como trazer a mensagem</string>
+    <string name="howto_step_1">1. Abra a mensagem que recebeu.</string>
+    <string name="howto_step_2">2. Carregue nela com o dedo e não largue, até aparecer um menu.</string>
+    <string name="howto_step_3">3. Escolha «Copiar».</string>
+    <string name="howto_step_4">4. Volte aqui e carregue em «Colar mensagem».</string>
+    <string name="howto_share">Se no menu aparecer «Partilhar», também pode escolher «O Segurança».</string>
 
     <!-- Quando não se consegue obter texto -->
     <string name="problem_clipboard_empty">Não há texto copiado. Abra a mensagem, copie o texto e carregue outra vez em «Colar mensagem».</string>
@@ -21,13 +31,31 @@
 
     <!-- Resultado -->
     <string name="result_alert_title">Cuidado: pode ser burla</string>
-    <string name="result_alert_now">Não responda.\nNão pague.\nNão carregue em ligações.</string>
+    <string name="result_alert_now">Não responda.\nNão pague.\nNão dê códigos nem dados.</string>
+    <!-- O conselho muda com o tipo de burla. Este é o de quando nenhum outro se aplica. -->
     <string name="result_alert_advice">Ligue para um número que já conhece, como o do cartão ou da fatura. Não use o número da mensagem.</string>
+    <string name="result_advice_family">Ligue para o número dessa pessoa que já tinha guardado. Não use o número novo nem o da mensagem.</string>
+    <string name="result_advice_blackmail">Não pague. Fale já com um familiar ou com a polícia.</string>
+    <string name="result_advice_remote">Não instale nada. Se já instalou, desligue a internet e peça ajuda a alguém de confiança.</string>
+    <string name="result_advice_code">Não diga o código a ninguém, nem a quem diga ser do banco.</string>
     <string name="result_reasons_title">Porquê</string>
     <string name="result_no_alert_title">Sem sinais detetados</string>
     <string name="result_unsure_title">Não dá para ter certeza</string>
-    <string name="result_no_alert_explanation">Isto não garante que a mensagem seja verdadeira.\n\nAntes de responder ou pagar, confirme por outro canal: ligue para um número que já tem.</string>
+    <!-- Quando a análise não foi feita (ou só em parte), o título não pode dizer que não há sinais. -->
+    <string name="result_not_portuguese_title">Não consegui avaliar</string>
+    <string name="result_truncated_title">Não consegui avaliar tudo</string>
+    <string name="result_no_alert_explanation">Isto não garante que a mensagem seja verdadeira.\n\nConfirme por outro canal: ligue para um número que já tem.</string>
     <string name="result_weak_signals_title">Pontos a ter em atenção</string>
+
+    <!-- Ações no resultado -->
+    <string name="result_no_alert_now">Pode ser burla na mesma.\nConfirme antes de responder ou pagar.</string>
+    <string name="result_already_acted">Já paguei ou carreguei no link</string>
+    <string name="result_share">Enviar a um familiar</string>
+    <string name="share_intro">Recebi esta mensagem e não sei se é burla. Podes ajudar-me a ver?</string>
+    <string name="share_verdict">A app O Segurança diz: %1$s</string>
+    <string name="share_message">Mensagem (sem os links): %1$s</string>
+    <string name="share_link_removed">[link retirado]</string>
+    <string name="share_problem">Não foi possível abrir a partilha neste telemóvel.</string>
 
     <!--
       Motivos das regras: o nome é "reason_" mais o identificador da regra. O texto português é
@@ -67,7 +95,7 @@
 
     <!-- Avisos sobre a leitura -->
     <string name="note_truncated">Atenção: a mensagem é muito longa. Só o início foi analisado.</string>
-    <string name="note_maybe_not_portuguese">Atenção: a mensagem parece estar em inglês. A deteção só foi feita para português.</string>
+    <string name="note_maybe_not_portuguese">Atenção: a mensagem parece não estar em português. A deteção só foi feita para português.</string>
 
     <!-- Ler em voz alta. A voz tem de ser da mesma língua que os textos. -->
     <string name="speech_language">pt-PT</string>
@@ -99,6 +127,9 @@
     <string name="home_privacy">A app não usa a internet nem guarda as mensagens.</string>
     <string name="home_privacy_local">As mensagens que verificar não saem do telemóvel.</string>
     <string name="home_privacy_sharing">As mensagens que verificar são guardadas, sem telefones nem contas.</string>
+
+    <!-- Aviso no início e no resultado quando há uma app de controlo remoto instalada. O texto é o plural guide_remote_body. -->
+    <string name="remote_warning_title">Atenção: controlo à distância</string>
 
     <!-- Link na mensagem: cuidado extra, com alerta ou sem ele -->
     <string name="result_link_warning">Tem um link. Não carregue nele.</string>

@@ -37,6 +37,7 @@ import com.theguard.ui.analysis.AnalysisViewModel
 import com.theguard.ui.arena.ArenaScreen
 import com.theguard.ui.arena.ArenaViewModel
 import com.theguard.ui.common.Appear
+import com.theguard.ui.common.RemoteAppsWarning
 import com.theguard.ui.consent.ConsentScreen
 import com.theguard.ui.family.CallFamilyButton
 import com.theguard.ui.family.FamilyCheckScreen
@@ -173,19 +174,32 @@ fun GuardApp(
                     onBack = ::goHome,
                 )
 
-                Screen.ANALYSIS -> AnalysisScreen(
-                    modifier = pane,
-                    state = analysis.state,
-                    onMessageChange = analysis::onMessageChange,
-                    onAnalyze = analysis::analyze,
-                    onPaste = analysis::paste,
-                    onClear = analysis::clear,
-                    onBack = ::goHome,
-                    speech = speaker.state,
-                    onListen = speaker::speak,
-                    onStopListening = speaker::stop,
-                    familyCall = { CallFamilyButton() },
-                )
+                Screen.ANALYSIS -> {
+                    val apps = remoteApps()
+                    AnalysisScreen(
+                        modifier = pane,
+                        state = analysis.state,
+                        onMessageChange = analysis::onMessageChange,
+                        onAnalyze = analysis::analyze,
+                        onPaste = analysis::paste,
+                        onClear = analysis::clear,
+                        onBack = ::goHome,
+                        speech = speaker.state,
+                        onListen = speaker::speak,
+                        onStopListening = speaker::stop,
+                        familyCall = { CallFamilyButton() },
+                        onFamilyCheck = {
+                            speaker.stop()
+                            navigation.openFromResult(Screen.FAMILY_CHECK)
+                        },
+                        quickCall = { CallFamilyButton(compact = true) },
+                        onAlreadyActed = {
+                            speaker.stop()
+                            navigation.openFromResult(Screen.SCAM_GUIDE)
+                        },
+                        remoteWarning = { RemoteAppsWarning(apps) },
+                    )
+                }
 
                 Screen.FAMILY_CHECK -> FamilyCheckScreen(
                     modifier = pane,

@@ -36,7 +36,12 @@ import com.theguard.core.detect.Analysis
 import com.theguard.core.detect.InputNote
 import com.theguard.core.detect.Signal
 import com.theguard.core.detect.UnreadableReason
+import com.theguard.ui.common.BigButton
+import com.theguard.ui.common.BigTonalButton
 import com.theguard.ui.common.CardInnerPadding
+import com.theguard.ui.common.hasRoomForDecoration
+import com.theguard.ui.theme.AlertColors
+import com.theguard.ui.theme.alertColors
 
 private val CardSpacing = 12.dp
 private val VerdictIconSize = 64.dp
@@ -48,22 +53,35 @@ private const val DIVIDER_ALPHA = 0.25f
 
 /**
  * Zona por baixo dos botões: o problema ao obter o texto e o resultado da análise.
- * Nada aqui é clicável, para ninguém abrir uma ligação que venha numa mensagem.
+ * Nenhum texto aqui é clicável, para ninguém abrir um link que venha numa mensagem. Os únicos
+ * botões são os da app: ouvir, "Já paguei ou carreguei no link" e, num alerta de falso familiar,
+ * "É mesmo da família?".
+ *
+ * @param listen o botão de ouvir, posto logo a seguir ao veredito (e às três ordens do alerta),
+ * para se ver sem deslocar o ecrã.
+ * @param onFamilyCheck abre "É mesmo da família?" quando o conselho o oferece.
+ * @param onAlreadyActed abre o guia "Já caí numa burla" a partir do alerta.
+ * @param remoteWarning o aviso das aplicações de controlo à distância, posto no alerta logo a
+ * seguir ao botão de ouvir.
  */
 @Composable
 internal fun AnalysisFeedback(
     problem: InputProblem?,
     result: Analysis?,
     modifier: Modifier = Modifier,
+    listen: @Composable () -> Unit = {},
+    onFamilyCheck: () -> Unit = {},
+    onAlreadyActed: () -> Unit = {},
+    remoteWarning: @Composable () -> Unit = {},
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(CardSpacing)) {
         if (problem != null) {
             ProblemCard(problem)
         }
         when (result) {
-            is Analysis.Alert -> AlertCard(result)
-            is Analysis.NoAlert -> NoAlertCard(result)
-            is Analysis.Unreadable -> UnreadableCard(result.reason)
+            is Analysis.Alert -> AlertCard(result, listen, onFamilyCheck, onAlreadyActed, remoteWarning)
+            is Analysis.NoAlert -> NoAlertCard(result, listen)
+            is Analysis.Unreadable -> UnreadableCard(result.reason, listen)
             null -> Unit
         }
     }
@@ -76,13 +94,25 @@ private fun ProblemCard(problem: InputProblem) {
     }
 }
 
-/** O alerta tem uma faixa vermelha a cheio no topo: percebe-se antes de ler. */
+/**
+ * O alerta tem uma faixa vermelha a cheio no topo: percebe-se antes de ler. As cores são as do
+ * alerta ([alertColors]), para o desenho ser o mesmo no modo claro e no escuro.
+ */
 @Composable
-private fun AlertCard(result: Analysis.Alert) {
+private fun AlertCard(
+    result: Analysis.Alert,
+    listen: @Composable () -> Unit,
+    onFamilyCheck: () -> Unit,
+    onAlreadyActed: () -> Unit,
+    remoteWarning: @Composable () -> Unit,
+) {
+    val colors = alertColors()
+    val advice = alertAdvice(result.signals)
+    val reasons = shownSignals(result.signals, result.notes)
     Card(
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.errorContainer,
-            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+            containerColor = colors.body,
+            contentColor = colors.onBody,
         ),
         shape = MaterialTheme.shapes.large,
         modifier = Modifier.fillMaxWidth(),
@@ -90,10 +120,10 @@ private fun AlertCard(result: Analysis.Alert) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.error)
+                .background(colors.band)
                 .padding(CardInnerPadding),
         ) {
-            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onError) {
+            CompositionLocalProvider(LocalContentColor provides colors.onBand) {
                 CardTitle(R.string.result_alert_title, icon = R.drawable.ic_warning)
             }
         }
@@ -103,35 +133,67 @@ private fun AlertCard(result: Analysis.Alert) {
                 text = stringResource(R.string.result_alert_now),
                 style = MaterialTheme.typography.titleLarge,
             )
-            LinkWarning(result.notes)
-            BodyText(R.string.result_alert_advice)
-            HorizontalDivider(color = LocalContentColor.current.copy(alpha = DIVIDER_ALPHA))
-            SectionTitle(R.string.result_reasons_title)
-            SignalList(result.signals)
+            listen()
+            remoteWarning()
+            LinkWarning(result.notes, colors)
+            BodyText(advice.textRes)
+            if (advice.offersFamilyCheck) {
+                BigButton(
+                    text = R.string.family_check_title,
+                    onClick = onFamilyCheck,
+                    icon = R.drawable.ic_family,
+                )
+            }
+            // Para quem já pagou ou já carregou no link: vai direto ao guia "Já caí numa burla",
+            // sem ter de voltar ao início e descobrir o terceiro botão.
+            BigTonalButton(
+                text = R.string.result_already_acted,
+                onClick = onAlreadyActed,
+                icon = R.drawable.ic_lifebuoy,
+            )
+            if (reasons.isNotEmpty()) {
+                HorizontalDivider(color = LocalContentColor.current.copy(alpha = DIVIDER_ALPHA))
+                SectionTitle(R.string.result_reasons_title)
+                SignalList(reasons)
+            }
             NoteList(result.notes)
         }
     }
 }
 
-/** Cores neutras de propósito: não ter sinais não é uma aprovação da mensagem. */
+/**
+ * Cores neutras de propósito: não ter sinais não é uma aprovação da mensagem. Os avisos sobre a
+ * leitura (outra língua, texto cortado) vêm logo a seguir ao título, que é o que eles explicam.
+ */
 @Composable
-private fun NoAlertCard(result: Analysis.NoAlert) {
+private fun NoAlertCard(result: Analysis.NoAlert, listen: @Composable () -> Unit) {
+    val weak = shownSignals(result.weakSignals, result.notes)
     NeutralCard {
         CardTitle(noAlertTitle(result), icon = R.drawable.ic_question)
-        LinkWarning(result.notes)
-        BodyText(R.string.result_no_alert_explanation)
-        if (result.weakSignals.isNotEmpty()) {
-            SectionTitle(R.string.result_weak_signals_title)
-            SignalList(result.weakSignals)
+        // Logo a seguir ao título e em letra grande, como as ordens do alerta: um ponto de
+        // interrogação cinzento podia ler-se como "está tudo bem".
+        if (showsNoAlertNow(result)) {
+            Text(
+                text = stringResource(R.string.result_no_alert_now),
+                style = MaterialTheme.typography.titleLarge,
+            )
         }
         NoteList(result.notes)
+        listen()
+        LinkWarning(result.notes)
+        BodyText(R.string.result_no_alert_explanation)
+        if (weak.isNotEmpty()) {
+            SectionTitle(R.string.result_weak_signals_title)
+            SignalList(weak)
+        }
     }
 }
 
 @Composable
-private fun UnreadableCard(reason: UnreadableReason) {
+private fun UnreadableCard(reason: UnreadableReason, listen: @Composable () -> Unit) {
     NeutralCard {
         CardTitle(unreadableTitle(reason))
+        listen()
         BodyText(unreadableHelp(reason))
     }
 }
@@ -180,12 +242,13 @@ private fun CardBody(content: @Composable () -> Unit) {
  * é o bloco inteiro que passa a cabeçalho, e salta-se diretamente para o resultado.
  *
  * @param icon desenho grande por cima do título, só decorativo: o título diz o resultado, e quem
- * não distingue as cores tem a forma.
+ * não distingue as cores tem a forma. Com a letra muito grande não aparece: o espaço é para o
+ * título e as ordens se verem sem deslocar.
  */
 @Composable
 internal fun CardTitle(@StringRes text: Int, @DrawableRes icon: Int? = null) {
     Column(verticalArrangement = Arrangement.spacedBy(CardSpacing)) {
-        icon?.let {
+        icon?.takeIf { hasRoomForDecoration() }?.let {
             Icon(
                 painter = painterResource(it),
                 contentDescription = null,
@@ -256,15 +319,17 @@ internal fun NoteList(notes: Set<InputNote>) {
 /**
  * Cuidado extra quando há um link, com alerta ou sem ele: uma caixa com contorno vermelho. O
  * endereço não é mostrado aqui nem fica clicável.
+ *
+ * @param colors as do alerta; sem alerta, as do modo claro ou escuro do telemóvel.
  */
 @Composable
-private fun LinkWarning(notes: Set<InputNote>) {
+private fun LinkWarning(notes: Set<InputNote>, colors: AlertColors = alertColors()) {
     if (InputNote.HAS_LINK !in notes) return
     Surface(
-        color = MaterialTheme.colorScheme.surface,
-        contentColor = MaterialTheme.colorScheme.onSurface,
+        color = colors.linkBox,
+        contentColor = colors.onLinkBox,
         shape = MaterialTheme.shapes.medium,
-        border = BorderStroke(LinkBorder, MaterialTheme.colorScheme.error),
+        border = BorderStroke(LinkBorder, colors.linkAccent),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
@@ -274,7 +339,7 @@ private fun LinkWarning(notes: Set<InputNote>) {
             Text(
                 text = stringResource(R.string.result_link_warning),
                 style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.error,
+                color = colors.linkAccent,
             )
             BodyText(R.string.result_link_help)
         }

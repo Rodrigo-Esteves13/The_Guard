@@ -41,10 +41,16 @@ class AnalysisViewModel(
         onAnalyzed(state.message, result)
     }
 
-    /** Cola o texto copiado e analisa logo. Sem texto, mantém o que estava no ecrã. */
+    /**
+     * Cola o texto copiado e analisa logo. Sem texto, mantém o que estava no campo e mostra um só
+     * aviso: o de "não há mensagem para analisar", se lá estava, sai.
+     */
     fun paste(text: String?) {
         if (text.isNullOrBlank()) {
-            state = state.copy(problem = InputProblem.CLIPBOARD_EMPTY)
+            state = state.copy(
+                result = state.result.takeUnless { it is Analysis.Unreadable },
+                problem = InputProblem.CLIPBOARD_EMPTY,
+            )
         } else {
             showAndAnalyze(text)
         }
@@ -52,6 +58,11 @@ class AnalysisViewModel(
 
     fun clear() {
         state = AnalysisUiState()
+    }
+
+    /** Volta ao campo com a mensagem lá, sem a resposta: o voltar do telemóvel não a apaga. */
+    fun edit() {
+        state = AnalysisUiState(message = state.message)
     }
 
     /**

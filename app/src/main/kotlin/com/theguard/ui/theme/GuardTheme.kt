@@ -48,5 +48,10 @@ fun GuardTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = colors, typography = typography, shapes = shapes, content = content)
 }
 
+/** As cores do cartão de alerta, do modo claro ou escuro, como o resto do tema. */
+@Composable
+internal fun alertColors(): AlertColors =
+    if (isSystemInDarkTheme()) DarkAlertColors else LightAlertColors
+
 private fun TextStyle.sized(size: Pair<TextUnit, TextUnit>, weight: FontWeight? = fontWeight) =
     copy(fontSize = size.first, lineHeight = size.second, fontWeight = weight)

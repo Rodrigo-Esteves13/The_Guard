@@ -62,3 +62,44 @@ internal val DarkColors = darkColorScheme(
     errorContainer = Color(0xFF8C0009),
     onErrorContainer = Color(0xFFFFE9E6),
 )
+
+/**
+ * As cores do cartão de alerta. Têm nome próprio para o alerta ter o mesmo desenho no modo claro e
+ * no escuro: faixa do título vermelha forte com letra branca, corpo vermelho (claro ou escuro) e
+ * a caixa do link mais clara do que o corpo, com contorno vermelho.
+ *
+ * @property band fundo da faixa do título; [onBand] é o texto e o desenho dela.
+ * @property body fundo do resto do cartão; [onBody] é o texto.
+ * @property linkBox fundo da caixa do link; [onLinkBox] é o texto dela.
+ * @property linkAccent o título e o contorno da caixa do link.
+ */
+internal data class AlertColors(
+    val band: Color,
+    val onBand: Color,
+    val body: Color,
+    val onBody: Color,
+    val linkBox: Color,
+    val onLinkBox: Color,
+    val linkAccent: Color,
+)
+
+internal val LightAlertColors = AlertColors(
+    band = LightColors.error,
+    onBand = Color.White,
+    body = LightColors.errorContainer,
+    onBody = LightColors.onErrorContainer,
+    linkBox = LightColors.surface,
+    onLinkBox = LightColors.onSurface,
+    linkAccent = LightColors.error,
+)
+
+// No escuro, o vermelho claro do esquema (error) só serve para texto: na faixa ficava rosa.
+internal val DarkAlertColors = AlertColors(
+    band = Color(0xFF93000A),
+    onBand = Color.White,
+    body = Color(0xFF3B0907),
+    onBody = Color(0xFFFFE9E6),
+    linkBox = Color(0xFF52201C),
+    onLinkBox = Color(0xFFFFE9E6),
+    linkAccent = DarkColors.error,
+)

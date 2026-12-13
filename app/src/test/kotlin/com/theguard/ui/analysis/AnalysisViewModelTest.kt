@@ -187,6 +187,38 @@ class AnalysisViewModelTest {
     }
 
     @Test
+    fun `colar sem texto tira o aviso de nao haver mensagem e fica um so erro`() {
+        viewModel.analyze()
+        assertEquals(Analysis.Unreadable(UnreadableReason.EMPTY), viewModel.state.result)
+
+        viewModel.paste(null)
+
+        assertNull(viewModel.state.result)
+        assertEquals(InputProblem.CLIPBOARD_EMPTY, viewModel.state.problem)
+    }
+
+    @Test
+    fun `colar sem texto mantem o que esta escrito no campo`() {
+        viewModel.onMessageChange(EMOJI)
+        viewModel.analyze()
+        assertTrue(viewModel.state.result is Analysis.Unreadable)
+
+        viewModel.paste(null)
+
+        assertNull(viewModel.state.result)
+        assertEquals(EMOJI, viewModel.state.message)
+    }
+
+    @Test
+    fun `editar tira a resposta e deixa a mensagem no campo`() {
+        viewModel.paste(SCAM)
+
+        viewModel.edit()
+
+        assertEquals(AnalysisUiState(message = SCAM), viewModel.state)
+    }
+
+    @Test
     fun `limpar volta ao inicio`() {
         viewModel.paste(SCAM)
 

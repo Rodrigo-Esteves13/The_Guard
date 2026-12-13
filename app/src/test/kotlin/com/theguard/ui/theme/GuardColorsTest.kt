@@ -9,6 +9,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+// Abaixo disto, uma cor é escura: com letra branca por cima, lê-se bem.
+private const val DARK_BAND = 0.1f
+
 /** O público inclui pessoas que vêem mal: o texto tem de se destacar bem do fundo. */
 class GuardColorsTest {
     // O nível mais exigente das recomendações de acessibilidade para texto (WCAG AAA).
@@ -45,7 +48,27 @@ class GuardColorsTest {
         "barra do guia" to (colors.primary to colors.secondaryContainer),
         "desenho e barra nos botões do início" to (colors.primary to colors.surface),
         "contorno do campo da mensagem" to (colors.outline to colors.background),
+        // Os botões secundários têm contorno: sem ele confundiam-se com os cartões.
+        "contorno de um botão secundário no fundo" to (colors.outline to colors.background),
+        "contorno de um botão secundário num cartão" to (colors.outline to colors.surfaceContainer),
+        "contorno de um botão secundário no cartão neutro" to (colors.outline to colors.surfaceVariant),
+        "contorno de um botão secundário no seu fundo" to (colors.outline to colors.secondaryContainer),
+        "opção escolhida nas definições" to (colors.primary to colors.surfaceContainer),
     )
+
+    /** O cartão de alerta, com as suas cores próprias. */
+    private fun alertTextPairs(alert: AlertColors): Map<String, Pair<Color, Color>> = mapOf(
+        "título na faixa do alerta" to (alert.onBand to alert.band),
+        "texto no corpo do alerta" to (alert.onBody to alert.body),
+        "aviso de link" to (alert.linkAccent to alert.linkBox),
+        "explicação na caixa do link" to (alert.onLinkBox to alert.linkBox),
+    )
+
+    private fun alertShapePairs(alert: AlertColors): Map<String, Pair<Color, Color>> = mapOf(
+        "contorno da caixa do link" to (alert.linkAccent to alert.body),
+    )
+
+    private val alertModes = listOf("claro" to LightAlertColors, "escuro" to DarkAlertColors)
 
     private fun assertContrast(minimum: Float, pairs: (ColorScheme) -> Map<String, Pair<Color, Color>>) {
         for ((mode, colors) in listOf("claro" to LightColors, "escuro" to DarkColors)) {
@@ -64,6 +87,33 @@ class GuardColorsTest {
     @Test
     fun `a barra e o contorno distinguem-se do fundo`() {
         assertContrast(minimumShapeContrast, ::shapePairs)
+    }
+
+    @Test
+    fun `o alerta le-se bem no modo claro e no escuro`() {
+        for ((mode, alert) in alertModes) {
+            for ((name, pair) in alertTextPairs(alert)) {
+                val value = contrast(pair.first, pair.second)
+                assertTrue("$mode, $name: $value", value >= minimumContrast)
+            }
+            for ((name, pair) in alertShapePairs(alert)) {
+                val value = contrast(pair.first, pair.second)
+                assertTrue("$mode, $name: $value", value >= minimumShapeContrast)
+            }
+        }
+    }
+
+    @Test
+    fun `o alerta tem o mesmo desenho nos dois modos`() {
+        for ((mode, alert) in alertModes) {
+            // Faixa vermelha forte com letra branca.
+            assertEquals(mode, Color.White, alert.onBand)
+            assertTrue("$mode: faixa vermelha", alert.band.red > 2 * alert.band.green)
+            assertTrue("$mode: faixa forte", alert.band.luminance() < DARK_BAND)
+            // O corpo também é vermelho, e a caixa do link não é mais escura do que ele.
+            assertTrue("$mode: corpo vermelho", alert.body.red > alert.body.green)
+            assertTrue("$mode: caixa do link", alert.linkBox.luminance() >= alert.body.luminance())
+        }
     }
 
     @Test

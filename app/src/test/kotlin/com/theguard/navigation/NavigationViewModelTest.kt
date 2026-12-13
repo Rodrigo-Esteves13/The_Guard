@@ -2,6 +2,8 @@ package com.theguard.navigation
 
 import com.theguard.share.SharedInput
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NavigationViewModelTest {
@@ -67,6 +69,26 @@ class NavigationViewModelTest {
         navigation.onShared(SharedInput.Text("mensagem inventada"))
 
         assertEquals(Screen.ANALYSIS, navigation.screen)
+    }
+
+    @Test
+    fun `lembra-se de que a familia foi aberta a partir da resposta, ate abrir outro ecra`() {
+        navigation.open(Screen.ANALYSIS)
+        navigation.openFromResult(Screen.FAMILY_CHECK)
+        assertEquals(Screen.FAMILY_CHECK, navigation.screen)
+        assertTrue(navigation.openedFromResult)
+
+        navigation.open(Screen.SCAM_GUIDE)
+        assertFalse(navigation.openedFromResult)
+    }
+
+    @Test
+    fun `o guia tambem se pode abrir a partir da resposta`() {
+        navigation.open(Screen.ANALYSIS)
+        navigation.openFromResult(Screen.SCAM_GUIDE)
+
+        assertEquals(Screen.SCAM_GUIDE, navigation.screen)
+        assertTrue(navigation.openedFromResult)
     }
 
     @Test

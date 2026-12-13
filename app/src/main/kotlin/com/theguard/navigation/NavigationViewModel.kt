@@ -24,19 +24,30 @@ class NavigationViewModel : ViewModel() {
     var screen: Screen by mutableStateOf(Screen.HOME)
         private set
 
+    /** O ecrã atual foi aberto a partir de uma resposta: voltar atrás regressa a ela. */
+    var openedFromResult: Boolean by mutableStateOf(false)
+        private set
+
     fun open(destination: Screen) {
         screen = destination
+        openedFromResult = false
+    }
+
+    /** Abre um ecrã a partir da resposta de "Isto é burla?", por exemplo "É mesmo da família?". */
+    fun openFromResult(destination: Screen) {
+        screen = destination
+        openedFromResult = true
     }
 
     /** Uma partilha vai sempre para a análise, esteja a pessoa onde estiver. */
     fun onShared(input: SharedInput) {
         if (input != SharedInput.None) {
-            screen = Screen.ANALYSIS
+            open(Screen.ANALYSIS)
         }
     }
 
-    /** Repõe o ecrã depois de o Android ter fechado a app. */
+    /** Repõe o ecrã depois de o Android ter fechado a app. A resposta já não existe. */
     fun restore(savedName: String?) {
-        screen = Screen.entries.firstOrNull { it.name == savedName } ?: Screen.HOME
+        open(Screen.entries.firstOrNull { it.name == savedName } ?: Screen.HOME)
     }
 }

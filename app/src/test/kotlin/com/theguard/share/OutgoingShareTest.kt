@@ -1,0 +1,60 @@
+package com.theguard.share
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class OutgoingShareTest {
+    private val removed = "[link retirado]"
+
+    @Test
+    fun `os links saem da mensagem`() {
+        val shared = messageForSharing(
+            "Pague em https://exemplo-inventado.com/pagar ou em www.outro-exemplo.pt hoje.",
+            removed,
+        )
+
+        assertEquals("Pague em $removed ou em $removed hoje.", shared)
+    }
+
+    @Test
+    fun `mensagem sem links fica igual, sem espacos a volta`() {
+        assertEquals("Olá, sou eu.", messageForSharing("  Olá, sou eu.\n", removed))
+    }
+
+    @Test
+    fun `mensagem comprida e cortada e diz que foi cortada`() {
+        val shared = messageForSharing("a".repeat(SHARED_MESSAGE_MAX_CHARS * 2), removed)
+
+        assertTrue(shared.endsWith("..."))
+        assertEquals(SHARED_MESSAGE_MAX_CHARS + "...".length, shared.length)
+    }
+
+    @Test
+    fun `o corte nao parte um emoji ao meio`() {
+        // O emoji ocupa dois caracteres e começa no último lugar que cabe.
+        val text = "a".repeat(SHARED_MESSAGE_MAX_CHARS - 1) + "😀" + "fim"
+
+        val shared = messageForSharing(text, removed)
+
+        assertFalse(shared.removeSuffix("...").last().isHighSurrogate())
+    }
+
+    @Test
+    fun `um link no fim de uma mensagem comprida nao fica a meio`() {
+        val text = "a ".repeat(SHARED_MESSAGE_MAX_CHARS / 2 - 2) + "https://exemplo-inventado.com/x"
+
+        val shared = messageForSharing(text, removed)
+
+        assertFalse(shared.contains("exemplo-inventado"))
+    }
+
+    @Test
+    fun `o texto junta o pedido, o veredito e a mensagem em paragrafos`() {
+        assertEquals(
+            "Pedido.\n\nVeredito.\n\nMensagem.",
+            sharedText("Pedido.", "Veredito.", "Mensagem."),
+        )
+    }
+}

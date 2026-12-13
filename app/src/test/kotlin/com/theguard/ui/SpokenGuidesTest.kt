@@ -3,14 +3,21 @@ package com.theguard.ui
 import com.theguard.ENGLISH_STRINGS
 import com.theguard.PORTUGUESE_STRINGS
 import com.theguard.R
+import com.theguard.family.FamilyCheck
 import com.theguard.guide.ScamStep
+import com.theguard.guide.Situation
 import com.theguard.readStrings
 import com.theguard.ui.analysis.Line
-import com.theguard.ui.family.FamilyChecks
 import com.theguard.ui.family.familySpeech
+import com.theguard.ui.family.familyTextOf
+import com.theguard.ui.guide.answerOf
 import com.theguard.ui.guide.guideSpeech
+import com.theguard.ui.guide.paragraphsOf
 import com.theguard.ui.guide.remoteAppsLine
+import com.theguard.ui.guide.textOf
+import com.theguard.ui.guide.triageSpeech
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -29,7 +36,8 @@ class SpokenGuidesTest {
         return if (resource.args.isEmpty()) text else text.format(*resource.args.toTypedArray())
     }
 
-    private fun progress(number: Int) = Line.Resource(R.string.guide_progress, listOf(number, total))
+    private fun progress(number: Int, of: Int = total) =
+        Line.Resource(R.string.guide_progress, listOf(number, of))
 
     private val deviceStep = listOf(
         progress(4),
@@ -45,15 +53,69 @@ class SpokenGuidesTest {
                 Line.Resource(R.string.guide_stop_title),
                 Line.Resource(R.string.guide_stop_body),
             ),
-            guideSpeech(ScamStep.STOP),
+            guideSpeech(ScamStep.STOP, 1, total),
         )
     }
 
     @Test
-    fun `cada passo le textos diferentes`() {
-        val titlesAndBodies = ScamStep.entries.flatMap { guideSpeech(it).drop(1) }
+    fun `o numero lido e o da situacao escolhida`() {
+        assertEquals(progress(2, of = 5), guideSpeech(ScamStep.ASK_FOR_HELP, 2, 5).first())
+    }
 
-        assertEquals(2 * total, titlesAndBodies.distinct().size)
+    @Test
+    fun `cada passo le textos diferentes`() {
+        val titlesAndBodies = ScamStep.entries.flatMap { guideSpeech(it, 1, total).drop(1) }
+
+        // Mais cinco: a frase do botão "Ligar ao banco" e os dois botões do passo da queixa,
+        // cada um com a sua frase.
+        assertEquals(2 * total + 5, titlesAndBodies.distinct().size)
+    }
+
+    @Test
+    fun `no passo do banco le tambem a frase do botao de ligar`() {
+        assertEquals(
+            listOf(
+                progress(2),
+                Line.Resource(R.string.guide_bank_title),
+                Line.Resource(R.string.guide_bank_body),
+                Line.Resource(R.string.guide_call_bank_hint),
+            ),
+            guideSpeech(ScamStep.CALL_BANK, 2, total),
+        )
+    }
+
+    @Test
+    fun `no passo da queixa le os dois contactos`() {
+        assertEquals(
+            listOf(
+                progress(7),
+                Line.Resource(R.string.guide_report_title),
+                Line.Resource(R.string.guide_report_body),
+                Line.Resource(R.string.guide_call_helpline),
+                Line.Resource(R.string.guide_helpline_hint),
+                Line.Resource(R.string.guide_report_online),
+                Line.Resource(R.string.guide_report_online_hint),
+            ),
+            guideSpeech(ScamStep.REPORT, 7, total),
+        )
+    }
+
+    @Test
+    fun `o guia manda carregar no botao, nao passar ao passo seguinte`() {
+        for (path in listOf(PORTUGUESE_STRINGS, ENGLISH_STRINGS)) {
+            for (step in ScamStep.entries) {
+                val body = filled(Line.Resource(textOf(step).body), path)
+                assertTrue("$path, $step", "passe ao passo seguinte" !in body)
+                assertTrue("$path, $step", "go to the next step" !in body)
+            }
+        }
+    }
+
+    @Test
+    fun `os paragrafos separam-se pela linha em branco`() {
+        assertEquals(listOf("Um.", "Dois.", "Tres."), paragraphsOf("Um.\n\nDois.\n\n Tres. "))
+        assertEquals(listOf("Só um."), paragraphsOf("Só um."))
+        assertEquals(emptyList<String>(), paragraphsOf(""))
     }
 
     @Test
@@ -62,16 +124,16 @@ class SpokenGuidesTest {
 
         assertEquals(
             deviceStep + Line.Resource(R.string.guide_remote_title) + remoteAppsLine(apps),
-            guideSpeech(ScamStep.CHECK_DEVICE, apps),
+            guideSpeech(ScamStep.CHECK_DEVICE, 4, total, apps),
         )
-        assertEquals(deviceStep, guideSpeech(ScamStep.CHECK_DEVICE))
+        assertEquals(deviceStep, guideSpeech(ScamStep.CHECK_DEVICE, 4, total))
     }
 
     @Test
     fun `noutro passo o aviso nao e lido`() {
         assertEquals(
-            guideSpeech(ScamStep.STOP),
-            guideSpeech(ScamStep.STOP, listOf("AnyDesk")),
+            guideSpeech(ScamStep.STOP, 1, total),
+            guideSpeech(ScamStep.STOP, 1, total, listOf("AnyDesk")),
         )
     }
 
@@ -79,13 +141,13 @@ class SpokenGuidesTest {
     fun `ao retomar le primeiro o convite a recomecar`() {
         assertEquals(
             listOf(Line.Resource(R.string.guide_resumed)) + deviceStep,
-            guideSpeech(ScamStep.CHECK_DEVICE, resumed = true),
+            guideSpeech(ScamStep.CHECK_DEVICE, 4, total, resumed = true),
         )
     }
 
     @Test
     fun `o numero do passo preenche o texto nas duas linguas`() {
-        val first = guideSpeech(ScamStep.STOP).first()
+        val first = guideSpeech(ScamStep.STOP, 1, total).first()
 
         assertEquals("Passo 1 de $total", filled(first, PORTUGUESE_STRINGS))
         assertTrue(filled(first, ENGLISH_STRINGS).contains("1"))
@@ -93,11 +155,68 @@ class SpokenGuidesTest {
     }
 
     @Test
-    fun `o ecra da familia le a introducao e cada verificacao pela ordem do ecra`() {
-        val expected = listOf(Line.Resource(R.string.family_check_intro)) +
-            FamilyChecks.map { Line.Resource(it) }
+    fun `a pergunta do guia le o aviso, a pergunta e as quatro respostas`() {
+        val expected = listOf(
+            Line.Resource(R.string.guide_triage_first),
+            Line.Resource(R.string.guide_triage_title),
+        ) + Situation.entries.map { Line.Resource(answerOf(it)) }
 
-        assertEquals(expected, familySpeech())
-        assertEquals(5, FamilyChecks.distinct().size)
+        assertEquals(expected, triageSpeech())
+        assertEquals(4, Situation.entries.map { answerOf(it) }.distinct().size)
+    }
+
+    @Test
+    fun `o ecra da familia le a introducao so no inicio`() {
+        val first = familySpeech(FamilyCheck.CALL_OLD_NUMBER)
+
+        assertEquals(Line.Resource(R.string.family_check_intro), first.first())
+        assertTrue(Line.Resource(R.string.family_check_called) in first)
+        for (check in FamilyCheck.entries.filter { !it.isFirst }) {
+            assertFalse(check.name, Line.Resource(R.string.family_check_intro) in familySpeech(check))
+        }
+    }
+
+    @Test
+    fun `cada pergunta da familia le a pergunta e as duas respostas`() {
+        assertEquals(
+            listOf(
+                Line.Resource(R.string.family_check_question_answered),
+                Line.Resource(R.string.family_check_yes_answered),
+                Line.Resource(R.string.family_check_no_answered),
+            ),
+            familySpeech(FamilyCheck.DID_ANSWER),
+        )
+        assertEquals(
+            listOf(
+                Line.Resource(R.string.family_check_question_request),
+                Line.Resource(R.string.family_check_voice),
+                Line.Resource(R.string.family_check_yes_request),
+                Line.Resource(R.string.family_check_no_request),
+            ),
+            familySpeech(FamilyCheck.WAS_THEM),
+        )
+    }
+
+    @Test
+    fun `os resultados da familia tem titulo e texto e nenhuma resposta`() {
+        for (check in FamilyCheck.entries.filter { it.isResult }) {
+            val text = familyTextOf(check)
+            assertTrue(check.name, text.title != null)
+            assertTrue(check.name, text.body.isNotEmpty())
+            assertEquals(check.name, null, text.yes)
+            assertEquals(check.name, null, text.no)
+        }
+    }
+
+    @Test
+    fun `nenhum texto do ecra da familia diz seguro`() {
+        val ids = FamilyCheck.entries.flatMap { familySpeech(it) }
+        for (path in listOf(PORTUGUESE_STRINGS, ENGLISH_STRINGS)) {
+            for (line in ids) {
+                val text = filled(line, path).lowercase()
+                assertFalse("$path: $text", "seguro" in text)
+                assertFalse("$path: $text", "safe" in text)
+            }
+        }
     }
 }

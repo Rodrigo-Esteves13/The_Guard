@@ -2,16 +2,19 @@ package com.theguard.ui.common
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -37,6 +40,8 @@ private val ScreenPadding = 20.dp
 private val ContentMaxWidth = 600.dp
 private val HeaderBadgeSize = 56.dp
 private val HeaderSpacing = 8.dp
+private val PinnedPadding = 8.dp
+private val BackButtonBorder = 2.dp
 
 /** Espaço entre os elementos de um ecrã. */
 val ItemSpacing = 16.dp
@@ -48,39 +53,71 @@ private const val LARGE_FONT_SCALE = 1.5f
 @Composable
 fun hasRoomForDecoration(): Boolean = LocalDensity.current.fontScale < LARGE_FONT_SCALE
 
+/** Verdadeiro enquanto o teclado do telemóvel está aberto. */
+@Composable
+fun isKeyboardOpen(): Boolean = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+
 /**
  * Base de todos os ecrãs: margens, deslocamento, espaço para o teclado e, quando há [onBack],
  * o botão para voltar ao início.
+ *
+ * @param backAtBottom põe o "Voltar ao início" no fim do ecrã em vez de no topo: por exemplo com
+ * uma resposta, que tem de ser a primeira coisa a ver.
+ * @param pinned o que fica preso por baixo do ecrã, fora do deslocamento, logo acima do teclado.
+ * Com a letra grande e o teclado aberto, um botão no meio do ecrã deixava de se ver.
  */
 @Composable
 fun GuardScreen(
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
     scrollState: ScrollState = rememberScrollState(),
+    backAtBottom: Boolean = false,
+    pinned: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Scaffold(modifier = modifier.fillMaxSize()) { systemBarsPadding ->
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(systemBarsPadding)
                 // Evita que o espaço da barra de baixo conte outra vez no espaço do teclado.
                 .consumeWindowInsets(systemBarsPadding)
-                .imePadding()
-                .verticalScroll(scrollState),
-            contentAlignment = Alignment.TopCenter,
+                .imePadding(),
         ) {
-            Column(
+            Box(
                 modifier = Modifier
-                    .widthIn(max = ContentMaxWidth)
+                    .weight(1f)
                     .fillMaxWidth()
-                    .padding(ScreenPadding),
-                verticalArrangement = Arrangement.spacedBy(ItemSpacing),
+                    .verticalScroll(scrollState),
+                contentAlignment = Alignment.TopCenter,
             ) {
-                if (onBack != null) {
-                    BackHomeButton(onBack)
+                Column(
+                    modifier = Modifier
+                        .widthIn(max = ContentMaxWidth)
+                        .fillMaxWidth()
+                        .padding(ScreenPadding),
+                    verticalArrangement = Arrangement.spacedBy(ItemSpacing),
+                ) {
+                    if (onBack != null && !backAtBottom) {
+                        BackHomeButton(onBack)
+                    }
+                    content()
+                    if (onBack != null && backAtBottom) {
+                        BackHomeButton(onBack)
+                    }
                 }
-                content()
+            }
+            if (pinned != null) {
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                    Box(
+                        modifier = Modifier
+                            .widthIn(max = ContentMaxWidth)
+                            .fillMaxWidth()
+                            .padding(horizontal = ScreenPadding, vertical = PinnedPadding),
+                    ) {
+                        pinned()
+                    }
+                }
             }
         }
     }
@@ -126,10 +163,17 @@ fun ScreenHeader(
     }
 }
 
-/** Para quem não usa o botão ou o gesto de voltar do telemóvel. */
+/**
+ * Para quem não usa o botão ou o gesto de voltar do telemóvel. Tem contorno, como os outros
+ * botões secundários, para não se confundir com um cartão.
+ */
 @Composable
 private fun BackHomeButton(onClick: () -> Unit) {
-    FilledTonalButton(onClick = onClick, modifier = Modifier.heightIn(min = ButtonMinHeight)) {
+    FilledTonalButton(
+        onClick = onClick,
+        border = BorderStroke(BackButtonBorder, MaterialTheme.colorScheme.outline),
+        modifier = Modifier.heightIn(min = ButtonMinHeight),
+    ) {
         ButtonContent(R.string.back_home, R.drawable.ic_back)
     }
 }

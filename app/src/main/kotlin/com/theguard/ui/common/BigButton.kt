@@ -2,6 +2,7 @@ package com.theguard.ui.common
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,12 +27,14 @@ val ButtonMinHeight = 64.dp
 private val ButtonIconSize = 30.dp
 private val ButtonPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
 private val ButtonIconSpacing = 12.dp
+private val SecondaryBorder = 2.dp
 
 /**
  * Botão a toda a largura.
  *
- * @param primary o passo que se espera a seguir fica a cheio; os outros em tom claro. É o mesmo
- * botão nos dois casos, para o TalkBack não perder o foco quando a cor muda.
+ * @param primary o passo que se espera a seguir fica a cheio; os outros em tom claro, com um
+ * contorno bem visível: sem ele, o tom claro quase não se distinguia dos cartões, que não se
+ * carregam. É o mesmo botão nos dois casos, para o TalkBack não perder o foco quando a cor muda.
  */
 @Composable
 fun BigButton(
@@ -49,6 +52,7 @@ fun BigButton(
         } else {
             ButtonDefaults.filledTonalButtonColors()
         },
+        border = if (primary) null else BorderStroke(SecondaryBorder, MaterialTheme.colorScheme.outline),
         interactionSource = press.source,
         contentPadding = ButtonPadding,
         modifier = modifier
@@ -62,7 +66,7 @@ fun BigButton(
 
 /**
  * Botão secundário, a toda a largura. Preenchido em tom claro porque um botão só com contorno
- * vê-se mal.
+ * vê-se mal, e com contorno para não parecer um cartão.
  */
 @Composable
 fun BigTonalButton(

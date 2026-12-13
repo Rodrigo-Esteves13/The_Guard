@@ -1,6 +1,7 @@
 package com.theguard.ui.guide
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,6 +30,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.theguard.R
 import com.theguard.guide.ScamStep
+import com.theguard.guide.Situation
 import com.theguard.speech.SpeechState
 import com.theguard.ui.analysis.joinForSpeech
 import com.theguard.ui.analysis.lineText
@@ -46,26 +48,37 @@ import com.theguard.ui.theme.GuardTheme
 private val NoticePadding = 16.dp
 private val ProgressHeight = 12.dp
 
+// Espaço entre os parágrafos de um passo: maior do que entre linhas, para se ler aos bocados.
+private val ParagraphSpacing = 20.dp
+
 /**
- * Ecrã "Já caí numa burla": um passo de cada vez.
+ * Ecrã "Já caí numa burla": primeiro a pergunta "O que aconteceu?", depois um passo de cada vez,
+ * só os dessa situação.
  *
- * @param familyCall o botão de ligar a um familiar, mostrado no passo de pedir ajuda.
+ * @param step o passo a mostrar. Nulo: mostra a pergunta "O que aconteceu?" com as 4 respostas.
+ * @param number número do passo dentro dos passos da situação escolhida, a contar de 1.
+ * @param total quantos passos tem essa situação.
  * @param remoteApps nomes das aplicações de controlo remoto instaladas, mostrados no passo do
  * aparelho. Vazio: nada se mostra, porque não encontrar nenhuma não quer dizer que esteja tudo
  * bem.
+ * @param onSituation a resposta escolhida na pergunta.
+ * @param familyCall o botão de ligar a um familiar, mostrado no passo de pedir ajuda.
  * @param speech estado da leitura em voz alta.
  * @param onListen pede para ler o texto dado: o do passo que está no ecrã.
  */
 @Composable
 fun ScamGuideScreen(
-    step: ScamStep,
+    step: ScamStep?,
+    number: Int,
+    total: Int,
+    remoteApps: List<String>,
+    onSituation: (Situation) -> Unit,
     onNext: () -> Unit,
     onPrevious: () -> Unit,
     onRestart: () -> Unit,
     onFinish: () -> Unit,
-    onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    remoteApps: List<String> = emptyList(),
+    onBack: () -> Unit,
     speech: SpeechState = SpeechState.IDLE,
     onListen: (String) -> Unit = {},
     onStopListening: () -> Unit = {},
@@ -74,8 +87,6 @@ fun ScamGuideScreen(
     // Mudar de passo cala a leitura do anterior.
     LaunchedEffect(step) { onStopListening() }
 
-    // O aviso das aplicações de controlo remoto é só do passo do aparelho.
-    val apps = remoteApps.takeIf { step == ScamStep.CHECK_DEVICE }.orEmpty()
     val scrollState = rememberScrollState()
     // O passo novo começa a ver-se de cima. Rodar o telemóvel não mexe: o passo é o mesmo.
     var shownStep by rememberSaveable { mutableStateOf(step) }
@@ -86,25 +97,88 @@ fun ScamGuideScreen(
         }
     }
 
-    val isFirst = step == ScamStep.entries.first()
-    val isLast = step == ScamStep.entries.last()
-    // O passo em que o guia abriu. Se não for o primeiro, a pessoa está a retomar, e o que
-    // ficou para trás pode ser de uma burla antiga: o "recomeçar" tem de se ver logo.
-    val openedAt = rememberSaveable { step }
+    // O passo em que o guia abriu. Se não for a pergunta, a pessoa está a retomar, e o que ficou
+    // para trás pode ser de uma burla antiga: o "recomeçar" tem de se ver logo.
+    val openedAt by rememberSaveable { mutableStateOf(step) }
     // Depois de mudar de passo, voltar ao do início não é retomar outra vez.
     var movedAway by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(step) {
         if (step != openedAt) movedAway = true
     }
-    val resumed = !isFirst && !movedAway && step == openedAt
+    val resumed = step != null && !movedAway && step == openedAt
 
-    GuardScreen(modifier = modifier, onBack = onBack, scrollState = scrollState) {
-        ScreenHeader(
-            title = R.string.guide_title,
-            // A explicação só faz falta a quem começa.
-            intro = R.string.guide_intro.takeIf { isFirst },
-            icon = R.drawable.ic_lifebuoy,
+    if (step == null) {
+        TriageQuestion(
+            onSituation = onSituation,
+            modifier = modifier,
+            onBack = onBack,
+            speech = speech,
+            onListen = onListen,
+            onStopListening = onStopListening,
         )
+    } else {
+        StepScreen(
+            step = step,
+            number = number,
+            total = total,
+            remoteApps = remoteApps,
+            resumed = resumed,
+            onNext = onNext,
+            onPrevious = onPrevious,
+            onRestart = onRestart,
+            onFinish = onFinish,
+            modifier = modifier,
+            onBack = onBack,
+            scrollState = scrollState,
+            speech = speech,
+            onListen = onListen,
+            onStopListening = onStopListening,
+            familyCall = familyCall,
+        )
+    }
+}
+
+/** Um passo do guia, com o "Passo seguinte" preso no fundo do ecrã. */
+@Composable
+private fun StepScreen(
+    step: ScamStep,
+    number: Int,
+    total: Int,
+    remoteApps: List<String>,
+    resumed: Boolean,
+    onNext: () -> Unit,
+    onPrevious: () -> Unit,
+    onRestart: () -> Unit,
+    onFinish: () -> Unit,
+    modifier: Modifier,
+    onBack: () -> Unit,
+    scrollState: ScrollState,
+    speech: SpeechState,
+    onListen: (String) -> Unit,
+    onStopListening: () -> Unit,
+    familyCall: @Composable () -> Unit,
+) {
+    val isLast = number >= total
+    // No passo do banco, o que se espera é que ligue: esse botão fica a cheio e o "Passo
+    // seguinte" em tom claro.
+    val callsBank = step == ScamStep.CALL_BANK
+    // O aviso das aplicações de controlo remoto é só do passo do aparelho.
+    val apps = remoteApps.takeIf { step == ScamStep.CHECK_DEVICE }.orEmpty()
+
+    GuardScreen(
+        modifier = modifier,
+        onBack = onBack,
+        scrollState = scrollState,
+        // O "Passo seguinte" fica sempre à vista, por baixo do texto, sem ter de deslocar.
+        pinned = {
+            BigButton(
+                text = if (isLast) R.string.guide_finish else R.string.guide_next,
+                onClick = if (isLast) onFinish else onNext,
+                primary = !callsBank,
+            )
+        },
+    ) {
+        ScreenHeader(title = R.string.guide_title, icon = R.drawable.ic_lifebuoy)
         if (resumed) {
             Text(
                 text = stringResource(R.string.guide_resumed),
@@ -112,36 +186,79 @@ fun ScamGuideScreen(
             )
             BigTonalButton(R.string.guide_restart, onClick = onRestart)
         }
-        GuideProgress(step)
+        GuideProgress(number, total)
         // Antes do texto, para quem tem dificuldade em ler ver logo o botão.
-        val spoken = joinForSpeech(guideSpeech(step, apps, resumed).map { lineText(it) })
+        val lines = guideSpeech(step, number, total, apps, resumed)
+        val spoken = joinForSpeech(lines.map { lineText(it) })
         ListenControls(spoken, speech, onListen, onStopListening)
-        StepContent(step, apps)
-        if (step == ScamStep.ASK_FOR_HELP) {
-            familyCall()
+        StepContent(step, number, total, apps)
+        when (step) {
+            ScamStep.ASK_FOR_HELP -> familyCall()
+            ScamStep.CALL_BANK -> CallBankButton()
+            ScamStep.REPORT -> ReportButtons()
+            else -> Unit
         }
-        BigButton(
-            text = if (isLast) R.string.guide_finish else R.string.guide_next,
-            onClick = if (isLast) onFinish else onNext,
-        )
-        if (!isFirst) {
-            BigTonalButton(R.string.guide_previous, onClick = onPrevious)
-        }
+        // No primeiro passo, volta à pergunta "O que aconteceu?".
+        BigTonalButton(R.string.guide_previous, onClick = onPrevious)
         // Ao retomar, o "recomeçar" já está em cima.
-        if (!isFirst && !resumed) {
+        if (!resumed) {
             QuietButton(R.string.guide_restart, onClick = onRestart)
         }
     }
 }
 
 /**
- * Barra com o quanto já se andou. É só desenho: o texto "Passo n de 8" diz o mesmo, por isso o
+ * A pergunta "O que aconteceu?": cada resposta leva só aos passos que fazem falta. Antes dela,
+ * o mais urgente, que vale para todos.
+ */
+@Composable
+private fun TriageQuestion(
+    onSituation: (Situation) -> Unit,
+    modifier: Modifier,
+    onBack: () -> Unit,
+    speech: SpeechState,
+    onListen: (String) -> Unit,
+    onStopListening: () -> Unit,
+) {
+    GuardScreen(modifier = modifier, onBack = onBack) {
+        ScreenHeader(
+            title = R.string.guide_title,
+            intro = R.string.guide_intro,
+            icon = R.drawable.ic_lifebuoy,
+        )
+        val spoken = joinForSpeech(triageSpeech().map { lineText(it) })
+        ListenControls(spoken, speech, onListen, onStopListening)
+        // Anunciada pelo TalkBack quando se volta do primeiro passo para a pergunta.
+        ContentCard(
+            modifier = Modifier.semantics(mergeDescendants = true) {
+                liveRegion = LiveRegionMode.Polite
+            },
+        ) {
+            Text(
+                text = stringResource(R.string.guide_triage_first),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                text = stringResource(R.string.guide_triage_title),
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.semantics { heading() },
+            )
+        }
+        // Todas com o mesmo peso: nenhuma resposta é a "certa".
+        Situation.entries.forEach { situation ->
+            BigButton(text = answerOf(situation), onClick = { onSituation(situation) })
+        }
+    }
+}
+
+/**
+ * Barra com o quanto já se andou. É só desenho: o texto "Passo n de m" diz o mesmo, por isso o
  * TalkBack não a lê.
  */
 @Composable
-private fun GuideProgress(step: ScamStep) {
+private fun GuideProgress(number: Int, total: Int) {
     val done by animateFloatAsState(
-        targetValue = (step.ordinal + 1f) / ScamStep.entries.size,
+        targetValue = number.toFloat() / total.coerceAtLeast(1),
         label = "guide-progress",
     )
     LinearProgressIndicator(
@@ -157,10 +274,11 @@ private fun GuideProgress(step: ScamStep) {
 
 /**
  * Número, título e explicação do passo, e o aviso das aplicações de controlo remoto quando
- * há. O TalkBack anuncia o passo novo quando muda.
+ * há. Cada parágrafo da explicação fica separado, para se ler de relance. O TalkBack anuncia o
+ * passo novo quando muda.
  */
 @Composable
-private fun StepContent(step: ScamStep, remoteApps: List<String>) {
+private fun StepContent(step: ScamStep, number: Int, total: Int, remoteApps: List<String>) {
     val text = textOf(step)
     Appear(
         key = step,
@@ -170,7 +288,7 @@ private fun StepContent(step: ScamStep, remoteApps: List<String>) {
     ) {
         ContentCard {
             Text(
-                text = stringResource(R.string.guide_progress, step.ordinal + 1, ScamStep.entries.size),
+                text = stringResource(R.string.guide_progress, number, total),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -179,7 +297,11 @@ private fun StepContent(step: ScamStep, remoteApps: List<String>) {
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.semantics { heading() },
             )
-            Text(text = stringResource(text.body), style = MaterialTheme.typography.bodyLarge)
+            Column(verticalArrangement = Arrangement.spacedBy(ParagraphSpacing)) {
+                paragraphsOf(stringResource(text.body)).forEach { paragraph ->
+                    Text(text = paragraph, style = MaterialTheme.typography.bodyLarge)
+                }
+            }
         }
         if (remoteApps.isNotEmpty()) {
             RemoteAppsNotice(remoteApps)
@@ -219,6 +341,29 @@ private fun ScamGuidePreview() {
     GuardTheme {
         ScamGuideScreen(
             step = ScamStep.CALL_BANK,
+            number = 2,
+            total = 6,
+            remoteApps = emptyList(),
+            onSituation = {},
+            onNext = {},
+            onPrevious = {},
+            onRestart = {},
+            onFinish = {},
+            onBack = {},
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun TriagePreview() {
+    GuardTheme {
+        ScamGuideScreen(
+            step = null,
+            number = 0,
+            total = 8,
+            remoteApps = emptyList(),
+            onSituation = {},
             onNext = {},
             onPrevious = {},
             onRestart = {},

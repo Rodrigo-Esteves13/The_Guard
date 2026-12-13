@@ -21,11 +21,14 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import com.theguard.R
 import com.theguard.collect.Collector
 import com.theguard.collect.Consent
+import com.theguard.core.detect.Analysis
 import com.theguard.guide.ScamGuide
 import com.theguard.guide.ScamStep
 import com.theguard.language.AppLanguage
+import com.theguard.navigation.BackAction
 import com.theguard.navigation.NavigationViewModel
 import com.theguard.navigation.Screen
+import com.theguard.navigation.backAction
 import com.theguard.remote.AndroidInstalledApps
 import com.theguard.remote.RemoteControlApps
 import com.theguard.speech.Speaker
@@ -43,13 +46,12 @@ import com.theguard.ui.home.HomeScreen
 import com.theguard.ui.settings.SettingsScreen
 
 /**
- * As aplicações de controlo remoto instaladas, só quando o guia chega ao passo que as mostra.
+ * As aplicações de controlo remoto instaladas, para o início, o resultado da análise e o guia.
  * Volta a perguntar ao Android sempre que a app regressa ao ecrã, por exemplo depois de a
  * pessoa desinstalar uma aplicação nas definições.
  */
 @Composable
-private fun remoteApps(step: ScamStep): List<String> {
-    if (step != ScamStep.CHECK_DEVICE) return emptyList()
+private fun remoteApps(): List<String> {
     val packageManager = LocalContext.current.packageManager
     var returns by remember { mutableIntStateOf(0) }
     LifecycleEventEffect(Lifecycle.Event.ON_START) { returns++ }
@@ -96,13 +98,30 @@ fun GuardApp(
         navigation.open(Screen.HOME)
     }
 
-    // No início, voltar sai da app, como é habitual.
-    BackHandler(enabled = navigation.screen != Screen.HOME, onBack = ::goHome)
+    // O voltar do telemóvel recua um passo sem deitar fora o trabalho (ver backAction). O botão
+    // "Voltar ao início" de cada ecrã continua a ir ao início.
+    fun goBack() {
+        val hasAnswer = analysis.state.result.let { it is Analysis.Alert || it is Analysis.NoAlert }
+        when (backAction(navigation.screen, hasAnswer, guide.isFirst, navigation.openedFromResult)) {
+            BackAction.EDIT_MESSAGE -> {
+                speaker.stop()
+                analysis.edit()
+            }
+            BackAction.PREVIOUS_STEP -> guide.previous()
+            BackAction.BACK_TO_RESULT -> {
+                speaker.stop()
+                navigation.open(Screen.ANALYSIS)
+            }
+            BackAction.HOME -> goHome()
+        }
+    }
 
-    // Antes do primeiro início, a pergunta sobre guardar mensagens. Uma partilha não passa por
-    // aqui: quem pede ajuda sobre uma mensagem recebe a resposta primeiro.
-    val asksConsent =
-        navigation.screen == Screen.HOME && collector.available && collector.consent == null
+    // No início, voltar sai da app, como é habitual.
+    BackHandler(enabled = navigation.screen != Screen.HOME, onBack = ::goBack)
+
+    // A pergunta sobre guardar mensagens aparece no início, só depois da primeira mensagem
+    // verificada: primeiro a pessoa vê para que serve a app. Até lá nada é guardado.
+    val asksConsent = navigation.screen == Screen.HOME && collector.asksConsent
 
     // A app muda de ecrã sem abrir janelas novas: sem este nome o TalkBack não o anunciava. Vai
     // em cada ecrã, e não no que os envolve, para o Android o tratar como um painel novo.
@@ -183,8 +202,12 @@ fun GuardApp(
 
                 Screen.SCAM_GUIDE -> ScamGuideScreen(
                     modifier = pane,
-                    step = guide.step,
-                    remoteApps = remoteApps(guide.step),
+                    // Nulo: falta responder "O que aconteceu?".
+                    step = if (guide.asksSituation) null else guide.step,
+                    number = guide.number,
+                    total = guide.total,
+                    remoteApps = if (guide.step == ScamStep.CHECK_DEVICE) remoteApps() else emptyList(),
+                    onSituation = guide::choose,
                     onNext = guide::next,
                     onPrevious = guide::previous,
                     onRestart = guide::restart,

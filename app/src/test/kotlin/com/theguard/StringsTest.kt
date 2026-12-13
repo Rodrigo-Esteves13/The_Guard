@@ -19,8 +19,13 @@ class StringsTest {
         RegexOption.IGNORE_CASE,
     )
 
+    // Nomes verdadeiros de serviços de apoio, que não são a app a prometer nada.
+    private val properNames = listOf("Linha Internet Segura")
+
     private fun found(texts: List<String>, promise: Regex): List<String> =
-        texts.filter { promise.containsMatchIn(it) }
+        texts.filter { text ->
+            promise.containsMatchIn(properNames.fold(text) { rest, name -> rest.replace(name, "") })
+        }
 
     @Test
     fun `nenhum texto diz que uma mensagem e segura`() {

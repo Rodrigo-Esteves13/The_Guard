@@ -5,6 +5,7 @@ import com.theguard.core.detect.MessageAnalyzer
 import com.theguard.core.detect.Signal
 import com.theguard.core.rules.RuleDetector
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -36,6 +37,11 @@ private class FakeStore : CollectionStore {
     override fun saveAnsweredAtMillis(millis: Long) {
         answeredAt = millis
     }
+    var checked = false
+    override fun checkedMessage(): Boolean = checked
+    override fun markMessageChecked() {
+        checked = true
+    }
 }
 
 /** Regista o que seria enviado. */
@@ -44,11 +50,17 @@ private class FakeSink(override val available: Boolean = true) : SampleSink {
     val answers = mutableListOf<Pair<String, Feedback>>()
     val deleted = mutableListOf<String>()
     var resumed = 0
+    private val rejections = mutableMapOf<String, (String) -> Unit>()
 
-    override fun send(sample: Sample): String {
+    override fun send(sample: Sample, onRejected: (String) -> Unit): String {
         sent += sample
-        return "doc${sent.size}"
+        val id = "doc${sent.size}"
+        rejections[id] = onRejected
+        return id
     }
+
+    /** Como se o servidor recusasse a mensagem com este nome. */
+    fun reject(id: String) = rejections.getValue(id)(id)
     override fun answer(id: String, feedback: Feedback) {
         answers += id to feedback
     }
@@ -228,6 +240,53 @@ class CollectorTest {
         store.used = true
         collector().resume()
         assertEquals(1, sink.resumed)
+    }
+
+    @Test
+    fun `so pergunta se pode guardar depois da primeira verificacao util`() {
+        val collector = collector()
+        assertFalse(collector.asksConsent)
+
+        // Vazia ou só emoji não conta: a pessoa ainda não viu uma resposta.
+        collector.check("")
+        collector.check("😀")
+        assertFalse(collector.asksConsent)
+
+        collector.check("Bom dia")
+        assertTrue(collector.asksConsent)
+        // Até responder, nada sai do telemóvel.
+        assertTrue(sink.sent.isEmpty())
+        assertTrue(store.saved.isEmpty())
+
+        // Fechar e abrir a app: a pergunta continua por fazer.
+        assertTrue(collector().asksConsent)
+
+        collector.choose(Consent.NO)
+        assertFalse(collector.asksConsent)
+    }
+
+    @Test
+    fun `sem base de dados nunca pergunta`() {
+        val collector = collector(FakeSink(available = false))
+        collector.check("Bom dia")
+
+        assertFalse(collector.asksConsent)
+    }
+
+    @Test
+    fun `mensagem recusada pela base de dados sai da lista e da pergunta`() {
+        val collector = collector()
+        collector.choose(Consent.YES)
+        collector.check("Bom dia")
+        collector.check("Boa tarde")
+        now += DELAY
+        collector.lookForQuestion()
+        assertEquals("doc2", collector.question?.id)
+
+        sink.reject("doc2")
+
+        assertNull(collector.question)
+        assertEquals(listOf("doc1"), store.saved.map { it.id })
     }
 
     @Test

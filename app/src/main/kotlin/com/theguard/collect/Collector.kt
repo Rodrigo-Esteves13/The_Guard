@@ -44,6 +44,15 @@ class Collector(
     var consent: Consent? by mutableStateOf(store.consent())
         private set
 
+    /** Já se verificou uma mensagem a sério (não vazia nem só emoji) neste telemóvel. */
+    private var checkedMessage: Boolean by mutableStateOf(store.checkedMessage())
+
+    /**
+     * Se é altura de perguntar se se podem guardar mensagens: há base de dados, ainda não houve
+     * resposta, e a pessoa já verificou uma mensagem, por isso já viu para que serve a app.
+     */
+    val asksConsent: Boolean get() = sink.available && consent == null && checkedMessage
+
     /** A mensagem por que se está a perguntar, ou nulo. */
     var question: SentSample? by mutableStateOf(null)
         private set
@@ -71,13 +80,18 @@ class Collector(
 
     /** Chamado a cada análise em "Isto é burla?". */
     fun onAnalyzed(message: String, result: Analysis) {
-        if (!sink.available || consent != Consent.YES) return
         val (alert, signals, notes) = when (result) {
             is Analysis.Alert -> Triple(true, result.signals, result.notes)
             is Analysis.NoAlert -> Triple(false, result.weakSignals, result.notes)
             // Vazia ou só emoji: não há nada para aprender.
             is Analysis.Unreadable -> return
         }
+        // Lembra-se da primeira verificação útil, para perguntar depois. Não guarda a mensagem.
+        if (!checkedMessage) {
+            store.markMessageChecked()
+            checkedMessage = true
+        }
+        if (!sink.available || consent != Consent.YES) return
         val text = Redactor.redact(message)
         if (text.isEmpty()) return
         val samples = store.samples()
@@ -88,7 +102,7 @@ class Collector(
         // que não passaram pela limpeza, e a base de dados recusava-os.
         val rules = signals.map { it.id }.filter { it in knownRules }
         val sample = Sample(text, alert, rules, InputNote.HAS_LINK in notes)
-        val id = sink.send(sample)
+        val id = sink.send(sample, onRejected = ::forget)
         store.markDatabaseUsed()
         val sent = SentSample(id, fingerprint, clock(), snippetOf(text))
         store.saveSamples(samples + sent)
@@ -123,6 +137,15 @@ class Collector(
         store.saveAnsweredAtMillis(clock())
         question = null
         thanked = true
+    }
+
+    /**
+     * A base de dados recusou a mensagem: ela não ficou lá, por isso sai da lista do telemóvel e
+     * não se pergunta por ela.
+     */
+    private fun forget(id: String) {
+        store.saveSamples(store.samples().filterNot { it.id == id })
+        if (question?.id == id) question = null
     }
 
     private fun snippetOf(text: String): String =

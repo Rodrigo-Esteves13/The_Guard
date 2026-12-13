@@ -8,8 +8,12 @@ interface SampleSink {
     /** Falso quando a app foi compilada sem base de dados: então não pergunta nem envia nada. */
     val available: Boolean
 
-    /** Envia uma mensagem e devolve o nome com que ficou. */
-    fun send(sample: Sample): String
+    /**
+     * Envia uma mensagem e devolve o nome com que ficou.
+     *
+     * @param onRejected chamado mais tarde, com esse nome, se a base de dados recusar a mensagem.
+     */
+    fun send(sample: Sample, onRejected: (String) -> Unit): String
 
     fun answer(id: String, feedback: Feedback)
 
@@ -23,7 +27,7 @@ interface SampleSink {
 object NoDatabase : SampleSink {
     override val available = false
 
-    override fun send(sample: Sample): String = ""
+    override fun send(sample: Sample, onRejected: (String) -> Unit): String = ""
 
     override fun answer(id: String, feedback: Feedback) = Unit
 

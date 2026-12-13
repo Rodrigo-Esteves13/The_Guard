@@ -7,6 +7,7 @@ private const val KEY_CONSENT = "consent"
 private const val KEY_SAMPLES = "samples"
 private const val KEY_USED = "used_database"
 private const val KEY_ANSWERED_AT = "answered_at"
+private const val KEY_CHECKED = "checked_message"
 private const val FIELD = '\t'
 private const val FIELDS = 4
 
@@ -29,6 +30,11 @@ interface CollectionStore {
     fun answeredAtMillis(): Long?
 
     fun saveAnsweredAtMillis(millis: Long)
+
+    /** Já se verificou pelo menos uma mensagem: só então se pergunta se se podem guardar. */
+    fun checkedMessage(): Boolean
+
+    fun markMessageChecked()
 }
 
 /** Guarda nas preferências da app. As cópias de segurança estão desligadas no manifesto. */
@@ -62,6 +68,12 @@ class PreferencesCollectionStore(context: Context) : CollectionStore {
 
     override fun saveAnsweredAtMillis(millis: Long) {
         preferences.edit().putLong(KEY_ANSWERED_AT, millis).apply()
+    }
+
+    override fun checkedMessage(): Boolean = preferences.getBoolean(KEY_CHECKED, false)
+
+    override fun markMessageChecked() {
+        preferences.edit().putBoolean(KEY_CHECKED, true).apply()
     }
 }
 

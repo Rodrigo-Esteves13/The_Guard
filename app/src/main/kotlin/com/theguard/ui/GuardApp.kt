@@ -148,12 +148,14 @@ fun GuardApp(
                 } else {
                     // Também quando a app volta ao ecrã, por exemplo no dia seguinte.
                     LifecycleEventEffect(Lifecycle.Event.ON_START) { collector.lookForQuestion() }
+                    val apps = remoteApps()
                     HomeScreen(
                         resumeStep = if (guide.isFirst) null else guide.number,
                         totalSteps = guide.total,
                         onOpen = navigation::open,
                         modifier = pane,
                         privacy = privacyText(collector),
+                        remoteWarning = { RemoteAppsWarning(apps) },
                         question = {
                             FeedbackCard(
                                 snippet = collector.question?.snippet,
@@ -172,6 +174,14 @@ fun GuardApp(
                     consent = collector.consent,
                     onConsent = collector::choose,
                     onBack = ::goHome,
+                    voiceSlow = speaker.slow,
+                    onVoiceSlow = speaker::chooseSlow,
+                    onTryVoice = speaker::speak,
+                    speech = speaker.state,
+                    onOpenArena = {
+                        speaker.stop()
+                        navigation.open(Screen.ARENA)
+                    },
                 )
 
                 Screen.ANALYSIS -> {

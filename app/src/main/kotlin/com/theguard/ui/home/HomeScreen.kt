@@ -7,14 +7,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -26,7 +24,6 @@ import com.theguard.R
 import com.theguard.guide.ScamStep
 import com.theguard.navigation.Screen
 import com.theguard.ui.common.BigTonalButton
-import com.theguard.ui.common.ButtonMinHeight
 import com.theguard.ui.common.CardInnerPadding
 import com.theguard.ui.common.GuardScreen
 import com.theguard.ui.common.IconBadge
@@ -51,7 +48,10 @@ private data class Resume(val step: Int, val total: Int)
  *
  * @param resumeStep passo em que ficou o guia "Já caí numa burla"; nulo se não começou.
  * @param privacy o que acontece às mensagens, conforme o que a pessoa escolheu.
- * @param question a pergunta sobre uma mensagem verificada antes, quando há uma.
+ * @param question a pergunta sobre uma mensagem verificada antes, quando há uma. Fica por baixo
+ * dos três percursos: não os empurra para fora do ecrã.
+ * @param remoteWarning o aviso de uma aplicação de controlo à distância instalada. Fica por cima
+ * dos percursos: quem está a ser controlado tem de o ver logo.
  */
 @Composable
 fun HomeScreen(
@@ -61,10 +61,11 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     @StringRes privacy: Int = R.string.home_privacy,
     question: @Composable () -> Unit = {},
+    remoteWarning: @Composable () -> Unit = {},
 ) {
     GuardScreen(modifier = modifier) {
         ScreenHeader(title = R.string.app_name, intro = R.string.home_intro, icon = R.drawable.ic_shield)
-        question()
+        remoteWarning()
         PathButton(
             icon = R.drawable.ic_message,
             title = R.string.analysis_title,
@@ -85,6 +86,7 @@ fun HomeScreen(
             onClick = { onOpen(Screen.SCAM_GUIDE) },
             resume = resumeStep?.let { Resume(it, totalSteps) },
         )
+        question()
         BigTonalButton(
             text = R.string.settings_open,
             onClick = { onOpen(Screen.SETTINGS) },
@@ -99,22 +101,8 @@ fun HomeScreen(
                 .fillMaxWidth()
                 .padding(top = PrivacySpacing),
         )
-        // Para a demonstração do projeto, não para quem usa a app: fica discreto, no fim.
-        TextButton(
-            onClick = { onOpen(Screen.ARENA) },
-            colors = ButtonDefaults.textButtonColors(
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = ButtonMinHeight),
-        ) {
-            Text(
-                text = stringResource(R.string.arena_open),
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center,
-            )
-        }
+        // A comparação das duas abordagens é para a demonstração do projeto, não para quem usa a
+        // app: abre-se nas Definições.
     }
 }
 

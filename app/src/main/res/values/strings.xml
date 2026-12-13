@@ -5,6 +5,8 @@
 -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt">
     <string name="app_name">O Segurança</string>
+    <!-- Contacto do autor, mostrado em «Sobre esta app». Vazio: a linha não aparece. -->
+    <string name="owner_contact" translatable="false"></string>
 
     <!-- Ecrã "Isto é burla?" -->
     <string name="analysis_title">Isto é burla?</string>
@@ -126,7 +128,7 @@
     <!-- A frase certa depende de haver base de dados e do que a pessoa escolheu. -->
     <string name="home_privacy">A app não usa a internet nem guarda as mensagens.</string>
     <string name="home_privacy_local">As mensagens que verificar não saem do telemóvel.</string>
-    <string name="home_privacy_sharing">As mensagens que verificar são guardadas, sem telefones nem contas.</string>
+    <string name="home_privacy_sharing">As mensagens que verificar saem do telemóvel e são guardadas na Google. Nomes e moradas podem ir junto.</string>
 
     <!-- Aviso no início e no resultado quando há uma app de controlo remoto instalada. O texto é o plural guide_remote_body. -->
     <string name="remote_warning_title">Atenção: controlo à distância</string>
@@ -135,14 +137,27 @@
     <string name="result_link_warning">Tem um link. Não carregue nele.</string>
     <string name="result_link_help">Pode levar a uma página falsa. Se precisar, abra a app ou o site que já usa.</string>
 
-    <!-- Pergunta feita uma vez, antes de guardar seja o que for -->
+    <!--
+      Pergunta feita uma vez, antes de guardar seja o que for, depois da primeira mensagem
+      verificada. A limpeza não é perfeita: os textos não podem prometer que tira tudo (há um teste).
+    -->
     <string name="consent_title">Ajude-nos a melhorar</string>
-    <string name="consent_why">Ajuda a app a descobrir mais burlas.</string>
-    <string name="consent_removed">Tiramos telefones, contas, códigos, emails e links. Nomes e moradas podem ficar.</string>
-    <string name="consent_where">Vão para a Google. Só o autor do projeto as lê.</string>
+    <string name="consent_why">Servem para o autor estudar burlas novas e melhorar a app. A app não aprende sozinha.</string>
+    <string name="consent_removed">Tentamos tirar telefones, contas, códigos, emails e links, mas pode escapar alguma coisa. Nomes e moradas podem ficar.</string>
+    <string name="consent_where">Vão para a Google. Só o autor do projeto as lê. Para as apagar, escolha «Não guardar» nas definições antes de desinstalar a app.</string>
     <string name="consent_question">Podemos guardar as suas mensagens?</string>
     <string name="consent_yes">Sim, podem guardar</string>
     <string name="consent_no">Não guardar</string>
+
+    <!-- Informação sobre os dados (artigo 13.º do RGPD). A data é um compromisso: o autor tem de apagar a base de dados até lá. -->
+    <string name="privacy_open">Como tratamos os seus dados</string>
+    <string name="privacy_close">Fechar a explicação</string>
+    <string name="privacy_who">Quem guarda: o autor desta app, para um trabalho de um curso.</string>
+    <string name="privacy_what">O que é guardado, só se disser que sim: o texto das mensagens que verificar, o resultado da análise, o dia e a hora e, se responder, se era burla.</string>
+    <string name="privacy_why">Para quê: estudar burlas novas e melhorar as regras da app.</string>
+    <string name="privacy_where">Onde: numa base de dados da Google. Só o autor a lê.</string>
+    <string name="privacy_how_long">Até quando: 31 de março de 2027. Depois é apagado.</string>
+    <string name="privacy_rights">Pode mudar de ideias nas Definições, em «Não guardar»: o que este telemóvel enviou é apagado. Também pode fazer queixa à Comissão Nacional de Proteção de Dados (CNPD).</string>
 
     <!-- Definições -->
     <string name="settings_open">Definições e língua</string>
@@ -152,19 +167,40 @@
     <string name="language_portuguese" translatable="false">Português</string>
     <string name="language_english" translatable="false">English</string>
     <string name="settings_messages">Guardar as mensagens</string>
-    <string name="settings_messages_help">Sem telefones, contas, códigos, emails nem links. Se escolher «Não guardar», o que este telemóvel enviou é apagado quando a app tiver internet.</string>
+    <string name="settings_messages_help">Tentamos tirar telefones, contas, códigos, emails e links, mas pode escapar alguma coisa. Com «Não guardar», o que este telemóvel enviou é apagado quando houver internet. Se desinstalar a app sem o fazer, fica guardado.</string>
     <string name="settings_messages_yes">Guardar</string>
     <string name="settings_messages_no">Não guardar</string>
 
+    <!-- Familiar guardado, voz e informação sobre a app -->
+    <string name="settings_relative">Familiar a quem ligar</string>
+    <string name="settings_relative_help">Guarde o número de um familiar. Fica só neste telemóvel. Escolha com calma, de preferência com o familiar ao lado.</string>
+    <string name="settings_relative_saved">Guardado: %1$s, %2$s</string>
+    <string name="settings_relative_choose">Escolher um familiar</string>
+    <string name="settings_relative_change">Escolher outro familiar</string>
+    <string name="settings_relative_forget">Apagar este familiar</string>
+    <string name="settings_relative_no_contacts">Não foi possível abrir os contactos neste telemóvel.</string>
+    <string name="settings_voice">Voz</string>
+    <string name="settings_voice_normal">Velocidade normal</string>
+    <string name="settings_voice_slow">Mais devagar</string>
+    <string name="settings_voice_try">Experimentar a voz</string>
+    <string name="settings_voice_sample">É assim que vou ler os resultados.</string>
+    <string name="settings_about">Sobre esta app</string>
+    <string name="about_text">É um trabalho de um curso de Engenharia Informática. Não é do banco, da polícia nem do Estado, e nunca lhe vai pedir dinheiro nem códigos.</string>
+    <string name="about_version">Versão %1$s</string>
+    <string name="about_contact">Contacto: %1$s</string>
+
     <!-- Pergunta feita mais tarde sobre uma mensagem verificada -->
     <string name="feedback_title">Ajude-nos a melhorar</string>
-    <string name="feedback_intro">Há algum tempo verificou esta mensagem:</string>
+    <string name="feedback_intro">Há uns dias verificou uma mensagem.</string>
     <string name="feedback_quote">«%1$s»</string>
-    <string name="feedback_question">Afinal, era uma burla?</string>
+    <string name="feedback_question">Já confirmou se era burla?</string>
     <string name="feedback_scam">Sim, era burla</string>
     <string name="feedback_not_scam">Não era burla</string>
-    <string name="feedback_unsure">Não sei</string>
+    <string name="feedback_unsure">Ainda não sei</string>
     <string name="feedback_thanks">Obrigado pela ajuda.</string>
+
+    <!-- O excerto só aparece quando a pessoa pede: outra pessoa pode estar a olhar para o telemóvel. -->
+    <string name="feedback_show">Ver a mensagem</string>
 
     <!-- Arena: as duas abordagens lado a lado (para a demonstração do projeto) -->
     <string name="arena_open">Para a demonstração: comparar as duas abordagens</string>

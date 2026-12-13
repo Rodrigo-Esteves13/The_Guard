@@ -117,36 +117,61 @@
     <string name="home_guide_resume">You stopped at step %1$d of %2$d.</string>
     <string name="home_privacy">The app does not use the internet and does not keep your messages.</string>
     <string name="home_privacy_local">The messages you check do not leave your phone.</string>
-    <string name="home_privacy_sharing">The messages you check are kept, without phone numbers or accounts.</string>
+    <string name="home_privacy_sharing">The messages you check leave your phone and are stored by Google. Names and addresses may go with them.</string>
     <string name="remote_warning_title">Warning: remote control</string>
 
     <string name="result_link_warning">It has a link. Do not tap it.</string>
     <string name="result_link_help">It may lead to a fake page. If you need to, open the app or website you already use.</string>
 
     <string name="consent_title">Help us improve</string>
-    <string name="consent_why">It helps the app find more scams.</string>
-    <string name="consent_removed">We remove phone numbers, accounts, codes, emails and links. Names and addresses may remain.</string>
-    <string name="consent_where">They go to Google. Only the author of the project reads them.</string>
+    <string name="consent_why">They help the author study new scams and improve the app. The app does not learn by itself.</string>
+    <string name="consent_removed">We try to remove phone numbers, accounts, codes, emails and links, but something may slip through. Names and addresses may remain.</string>
+    <string name="consent_where">They go to Google. Only the author of the project reads them. To delete them, choose “Do not keep” in the settings before you uninstall the app.</string>
     <string name="consent_question">May we keep your messages?</string>
     <string name="consent_yes">Yes, keep them</string>
     <string name="consent_no">Do not keep them</string>
+    <string name="privacy_open">How we handle your data</string>
+    <string name="privacy_close">Close the explanation</string>
+    <string name="privacy_who">Who keeps it: the author of this app, for a course project.</string>
+    <string name="privacy_what">What is kept, only if you say yes: the text of the messages you check, the result of the check, the date and time and, if you answer, whether it was a scam.</string>
+    <string name="privacy_why">What for: to study new scams and improve the rules of the app.</string>
+    <string name="privacy_where">Where: in a Google database. Only the author reads it.</string>
+    <string name="privacy_how_long">Until when: 31 March 2027. After that it is deleted.</string>
+    <string name="privacy_rights">You can change your mind in Settings, with “Do not keep”: what this phone has sent is deleted. You can also complain to the Portuguese data protection authority (CNPD).</string>
 
     <string name="settings_open">Settings and language</string>
     <string name="settings_title">Settings</string>
     <string name="settings_language">Language (Língua)</string>
     <string name="settings_messages">Keeping messages</string>
-    <string name="settings_messages_help">Without phone numbers, accounts, codes, emails or links. If you choose not to keep them, what this phone has sent is deleted when the app has internet.</string>
+    <string name="settings_messages_help">We try to remove phone numbers, accounts, codes, emails and links, but something may slip through. With “Do not keep”, what this phone has sent is deleted when there is internet. If you uninstall the app without doing this, it stays stored.</string>
     <string name="settings_messages_yes">Keep</string>
     <string name="settings_messages_no">Do not keep</string>
+    <string name="settings_relative">Relative to call</string>
+    <string name="settings_relative_help">Save the number of a relative. It stays only on this phone. Choose calmly, if possible with your relative next to you.</string>
+    <string name="settings_relative_saved">Saved: %1$s, %2$s</string>
+    <string name="settings_relative_choose">Choose a relative</string>
+    <string name="settings_relative_change">Choose another relative</string>
+    <string name="settings_relative_forget">Delete this relative</string>
+    <string name="settings_relative_no_contacts">The contacts could not be opened on this phone.</string>
+    <string name="settings_voice">Voice</string>
+    <string name="settings_voice_normal">Normal speed</string>
+    <string name="settings_voice_slow">Slower</string>
+    <string name="settings_voice_try">Try the voice</string>
+    <string name="settings_voice_sample">This is how I will read the results.</string>
+    <string name="settings_about">About this app</string>
+    <string name="about_text">It is a project from a Computer Engineering course. It does not belong to a bank, the police or the government, and it will never ask you for money or codes.</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_contact">Contact: %1$s</string>
 
     <string name="feedback_title">Help us improve</string>
-    <string name="feedback_intro">You checked this message some time ago:</string>
+    <string name="feedback_intro">You checked a message a few days ago.</string>
     <string name="feedback_quote">“%1$s”</string>
-    <string name="feedback_question">Was it a scam after all?</string>
+    <string name="feedback_question">Have you found out whether it was a scam?</string>
     <string name="feedback_scam">Yes, it was a scam</string>
     <string name="feedback_not_scam">It was not a scam</string>
-    <string name="feedback_unsure">I do not know</string>
+    <string name="feedback_unsure">I still do not know</string>
     <string name="feedback_thanks">Thank you for helping.</string>
+    <string name="feedback_show">Show the message</string>
 
     <!-- Arena -->
     <string name="arena_open">For the demonstration: compare the two approaches</string>

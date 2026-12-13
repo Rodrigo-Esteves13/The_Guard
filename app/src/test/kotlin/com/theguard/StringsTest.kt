@@ -1,6 +1,7 @@
 package com.theguard
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -11,6 +12,12 @@ class StringsTest {
 
     private val portuguese = allTexts(PORTUGUESE_STRINGS)
     private val english = allTexts(ENGLISH_STRINGS)
+
+    private val ptStrings = readStrings(PORTUGUESE_STRINGS)
+    private val enStrings = readStrings(ENGLISH_STRINGS)
+
+    private fun ptText(name: String) = ptStrings.getValue(name).texts.getValue("")
+    private fun enText(name: String) = enStrings.getValue(name).texts.getValue("")
 
     // O nome da app, «O Segurança», não conta: é um nome, não uma promessa.
     private val portuguesePromise = Regex("""\bsegur[oa]s?\b""", RegexOption.IGNORE_CASE)
@@ -31,6 +38,34 @@ class StringsTest {
     fun `nenhum texto diz que uma mensagem e segura`() {
         assertEquals(emptyList<String>(), found(portuguese, portuguesePromise))
         assertEquals(emptyList<String>(), found(english, englishPromise))
+    }
+
+    @Test
+    fun `os textos sobre guardar mensagens nao prometem que a limpeza tira tudo`() {
+        val honest = listOf("consent_removed", "consent_where", "settings_messages_help", "home_privacy_sharing")
+        val promise = Regex("""\b(tiramos|sem telefones|we remove|without phone)\b""", RegexOption.IGNORE_CASE)
+        for ((path, strings) in listOf(PORTUGUESE_STRINGS to ptStrings, ENGLISH_STRINGS to enStrings)) {
+            for (name in honest) {
+                val text = strings.getValue(name).texts.getValue("")
+                assertFalse("$path, $name: $text", promise.containsMatchIn(text))
+            }
+        }
+        for (name in listOf("consent_removed", "settings_messages_help")) {
+            assertTrue(name, "pode escapar" in ptText(name))
+            assertTrue(name, "may slip through" in enText(name))
+        }
+        // Desinstalar sem escolher «Não guardar» deixa as mensagens na base de dados.
+        for (name in listOf("consent_where", "settings_messages_help")) {
+            assertTrue(name, "desinstalar" in ptText(name))
+            assertTrue(name, "uninstall" in enText(name))
+        }
+    }
+
+    @Test
+    fun `um link chama-se sempre link, porque ligar e telefonar`() {
+        val withLigacao = portuguese.filter { Regex("""liga[cç](ão|ões)""", RegexOption.IGNORE_CASE).containsMatchIn(it) }
+
+        assertEquals(emptyList<String>(), withLigacao)
     }
 
     @Test

@@ -54,6 +54,8 @@ fun ConsentScreen(
         )
         BigTonalButton(R.string.consent_yes, onClick = { choose(Consent.YES) })
         BigTonalButton(R.string.consent_no, onClick = { choose(Consent.NO) })
+        // Depois dos botões, para não empurrar a pergunta para fora do ecrã.
+        PrivacyNotice()
     }
 }
 

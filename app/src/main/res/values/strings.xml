@@ -179,6 +179,8 @@
     <string name="settings_relative_choose">Escolher um familiar</string>
     <string name="settings_relative_change">Escolher outro familiar</string>
     <string name="settings_relative_forget">Apagar este familiar</string>
+    <string name="settings_relative_forget_question">Apagar este familiar?</string>
+    <string name="settings_relative_forget_yes">Sim, apagar</string>
     <string name="settings_relative_no_contacts">Não foi possível abrir os contactos neste telemóvel.</string>
     <string name="settings_voice">Voz</string>
     <string name="settings_voice_normal">Velocidade normal</string>
@@ -258,6 +260,9 @@
     <string name="guide_previous">Passo anterior</string>
     <string name="guide_finish">Terminar</string>
     <string name="guide_restart">Recomeçar do início</string>
+    <string name="guide_restart_question">Recomeçar? Perde o passo em que está.</string>
+    <string name="guide_restart_yes">Sim, recomeçar</string>
+    <string name="confirm_no">Não, voltar atrás</string>
     <string name="guide_resumed">Está a continuar onde parou. Se é uma burla nova, recomece do início.</string>
 
     <!-- Primeira pergunta do guia: só aparecem os passos que fazem falta -->

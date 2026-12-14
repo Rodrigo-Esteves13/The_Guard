@@ -153,6 +153,8 @@
     <string name="settings_relative_choose">Choose a relative</string>
     <string name="settings_relative_change">Choose another relative</string>
     <string name="settings_relative_forget">Delete this relative</string>
+    <string name="settings_relative_forget_question">Delete this family member?</string>
+    <string name="settings_relative_forget_yes">Yes, delete</string>
     <string name="settings_relative_no_contacts">The contacts could not be opened on this phone.</string>
     <string name="settings_voice">Voice</string>
     <string name="settings_voice_normal">Normal speed</string>
@@ -226,6 +228,9 @@
     <string name="guide_previous">Previous step</string>
     <string name="guide_finish">Finish</string>
     <string name="guide_restart">Start again from the beginning</string>
+    <string name="guide_restart_question">Start again? You will lose the step you are on.</string>
+    <string name="guide_restart_yes">Yes, start again</string>
+    <string name="confirm_no">No, go back</string>
     <string name="guide_resumed">You are continuing where you stopped. If this is a new scam, start again from the beginning.</string>
     <string name="guide_triage_title">What happened?</string>
     <string name="guide_triage_first">First of all: do not pay anything else. If you are on a call, hang up.</string>

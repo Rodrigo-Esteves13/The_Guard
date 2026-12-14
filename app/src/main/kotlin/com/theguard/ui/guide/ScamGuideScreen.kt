@@ -37,6 +37,7 @@ import com.theguard.ui.analysis.lineText
 import com.theguard.ui.common.Appear
 import com.theguard.ui.common.BigButton
 import com.theguard.ui.common.BigTonalButton
+import com.theguard.ui.common.ConfirmDialog
 import com.theguard.ui.common.ContentCard
 import com.theguard.ui.common.GuardScreen
 import com.theguard.ui.common.ItemSpacing
@@ -164,6 +165,16 @@ private fun StepScreen(
     val callsBank = step == ScamStep.CALL_BANK
     // O aviso das aplicações de controlo remoto é só do passo do aparelho.
     val apps = remoteApps.takeIf { step == ScamStep.CHECK_DEVICE }.orEmpty()
+    // "Recomeçar do início" pergunta primeiro: um toque sem querer perdia o passo guardado.
+    var asksRestart by rememberSaveable { mutableStateOf(false) }
+    if (asksRestart) {
+        ConfirmDialog(
+            question = R.string.guide_restart_question,
+            confirm = R.string.guide_restart_yes,
+            onConfirm = onRestart,
+            onDismiss = { asksRestart = false },
+        )
+    }
 
     GuardScreen(
         modifier = modifier,
@@ -184,7 +195,7 @@ private fun StepScreen(
                 text = stringResource(R.string.guide_resumed),
                 style = MaterialTheme.typography.titleMedium,
             )
-            BigTonalButton(R.string.guide_restart, onClick = onRestart)
+            BigTonalButton(R.string.guide_restart, onClick = { asksRestart = true })
         }
         GuideProgress(number, total)
         // Antes do texto, para quem tem dificuldade em ler ver logo o botão.
@@ -202,7 +213,7 @@ private fun StepScreen(
         BigTonalButton(R.string.guide_previous, onClick = onPrevious)
         // Ao retomar, o "recomeçar" já está em cima.
         if (!resumed) {
-            QuietButton(R.string.guide_restart, onClick = onRestart)
+            QuietButton(R.string.guide_restart, onClick = { asksRestart = true })
         }
     }
 }

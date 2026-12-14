@@ -22,6 +22,7 @@ import com.theguard.family.saveRelative
 import com.theguard.ui.analysis.BodyText
 import com.theguard.ui.analysis.SectionTitle
 import com.theguard.ui.common.BigTonalButton
+import com.theguard.ui.common.ConfirmDialog
 import com.theguard.ui.common.ContentCard
 import com.theguard.ui.common.announced
 
@@ -33,6 +34,7 @@ internal fun RelativeSettings() {
     var relative by remember { mutableStateOf(store.load()) }
     // O texto do erro a mostrar, ou nulo.
     var problem by rememberSaveable { mutableStateOf<Int?>(null) }
+    var asksForget by rememberSaveable { mutableStateOf(false) }
     val picker = rememberLauncherForActivityResult(PickPhoneNumber()) { contact ->
         // Nulo: voltou atrás sem escolher.
         if (contact != null) {
@@ -77,12 +79,20 @@ internal fun RelativeSettings() {
         if (saved != null) {
             BigTonalButton(
                 text = R.string.settings_relative_forget,
-                onClick = {
-                    store.forget()
-                    relative = null
-                    problem = null
-                },
+                onClick = { asksForget = true },
             )
         }
+    }
+    if (asksForget) {
+        ConfirmDialog(
+            question = R.string.settings_relative_forget_question,
+            confirm = R.string.settings_relative_forget_yes,
+            onConfirm = {
+                store.forget()
+                relative = null
+                problem = null
+            },
+            onDismiss = { asksForget = false },
+        )
     }
 }

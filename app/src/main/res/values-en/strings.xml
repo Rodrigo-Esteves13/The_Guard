@@ -117,7 +117,7 @@
     <string name="home_guide_hint">What to do now, step by step</string>
     <string name="home_guide_resume">You stopped at step %1$d of %2$d.</string>
     <string name="home_privacy">The app does not use the internet and does not keep your messages.</string>
-    <string name="home_privacy_local">The messages you check do not leave your phone.</string>
+    <string name="home_privacy_local">Messages only leave your phone if you send them to a family member.</string>
     <string name="home_privacy_sharing">The messages you check leave your phone and are stored by Google. Names and addresses may go with them.</string>
     <string name="remote_warning_title">Warning: remote control</string>
 

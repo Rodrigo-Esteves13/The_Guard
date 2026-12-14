@@ -128,7 +128,7 @@
     <string name="home_guide_resume">Parou no passo %1$d de %2$d.</string>
     <!-- A frase certa depende de haver base de dados e do que a pessoa escolheu. -->
     <string name="home_privacy">A app não usa a internet nem guarda as mensagens.</string>
-    <string name="home_privacy_local">As mensagens que verificar não saem do telemóvel.</string>
+    <string name="home_privacy_local">As mensagens só saem do telemóvel se as enviar a um familiar.</string>
     <string name="home_privacy_sharing">As mensagens que verificar saem do telemóvel e são guardadas na Google. Nomes e moradas podem ir junto.</string>
 
     <!-- Aviso no início e no resultado quando há uma app de controlo remoto instalada. O texto é o plural guide_remote_body. -->

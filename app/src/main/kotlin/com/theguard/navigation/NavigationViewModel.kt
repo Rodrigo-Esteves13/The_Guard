@@ -39,6 +39,11 @@ class NavigationViewModel : ViewModel() {
         openedFromResult = true
     }
 
+    /** Passa a outro ecrã sem esquecer que se veio de uma resposta: voltar ainda regressa a ela. */
+    fun openKeepingOrigin(destination: Screen) {
+        screen = destination
+    }
+
     /** Uma partilha vai sempre para a análise, esteja a pessoa onde estiver. */
     fun onShared(input: SharedInput) {
         if (input != SharedInput.None) {

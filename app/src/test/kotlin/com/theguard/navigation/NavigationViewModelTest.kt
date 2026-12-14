@@ -92,6 +92,20 @@ class NavigationViewModelTest {
     }
 
     @Test
+    fun `da familia para o guia continua a saber-se que se veio da resposta`() {
+        navigation.openFromResult(Screen.FAMILY_CHECK)
+        navigation.openKeepingOrigin(Screen.SCAM_GUIDE)
+
+        assertEquals(Screen.SCAM_GUIDE, navigation.screen)
+        assertTrue(navigation.openedFromResult)
+
+        navigation.open(Screen.FAMILY_CHECK)
+        navigation.openKeepingOrigin(Screen.SCAM_GUIDE)
+
+        assertFalse(navigation.openedFromResult)
+    }
+
+    @Test
     fun `nome desconhecido ou ausente leva ao inicio`() {
         navigation.open(Screen.ANALYSIS)
         navigation.restore("OUTRO")

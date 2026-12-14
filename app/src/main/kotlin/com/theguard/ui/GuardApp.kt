@@ -216,7 +216,8 @@ fun GuardApp(
                     onBack = ::goHome,
                     onOpenGuide = {
                         speaker.stop()
-                        navigation.open(Screen.SCAM_GUIDE)
+                        // Quem veio da resposta continua a poder voltar a ela.
+                        navigation.openKeepingOrigin(Screen.SCAM_GUIDE)
                     },
                     speech = speaker.state,
                     onListen = speaker::speak,

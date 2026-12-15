@@ -81,7 +81,7 @@ primeira análise a app pergunta se pode guardar as mensagens: escolher "Não gu
 
 | Passo | Fazer | Resultado |
 |---|---|---|
-| 1 | Partilhar de uma app de notas, ou colar: "Olá, quero ficar com o sofá. Para receber o dinheiro, tem de carregar em aceitar na aplicação MB WAY ainda hoje." | "Cuidado: pode ser burla", com três motivos |
+| 1 | Partilhar de uma app de notas, ou colar: "Olá, quero ficar com o sofá. Para receber o dinheiro, tem de carregar em aceitar na aplicação MB WAY ainda hoje." | "Cuidado: pode ser burla", com dois motivos |
 | 2 | "Ouvir em voz alta" | Lê o resultado, não a mensagem |
 | 3 | Analisar "Levas o pão para o jantar?" | "Sem sinais detetados" |
 | 4 | Analisar com o campo vazio | Pede para colar ou escrever |
@@ -115,7 +115,8 @@ de volta a ele.
   seguido do nome, com um só toque. Sem isso, escolhe-se um número na lista de contactos. Em
   qualquer dos casos abre o marcador e é a pessoa que faz a chamada. No alerta o botão fica preso
   no fundo do ecrã.
-- **Enviar a um familiar:** abre a partilha do Android com o resultado e a mensagem sem os links.
+- **Enviar a um familiar:** abre a partilha do Android com o resultado e a mensagem sem links,
+  emails, códigos nem palavras-passe.
   A pessoa escolhe a quem; a app não envia nada sozinha.
 - **É mesmo da família?:** uma pergunta de cada vez (ligou para o número antigo, atendeu, foi essa
   pessoa que pediu) e um resultado.
@@ -371,7 +372,7 @@ ou emulador com a app instalada. Os casos de análise começam em "Isto é burla
 | Resultado novo a meio | Com a voz a ler, limpar ou analisar outra mensagem | A leitura para |
 | Ligar | Carregar em "Ligar a um familiar" e escolher um contacto | Abre o marcador com o número |
 | Familiar guardado | Em "Definições e língua", "Escolher um familiar"; depois analisar uma burla | No fundo do alerta há "Ligar a" com o nome, que abre o marcador |
-| Enviar a um familiar | Com um resultado, carregar em "Enviar a um familiar" | Abre a partilha; o texto leva o resultado e a mensagem sem os links (`OutgoingShareTest`) |
+| Enviar a um familiar | Com um resultado, carregar em "Enviar a um familiar" | Abre a partilha; o texto leva o resultado e a mensagem sem links nem códigos (`OutgoingShareTest`) |
 | Como copiar | Em "Isto é burla?", carregar em "Como é que copio a mensagem?" | Mostra quatro passos |
 | Contacto sem número | Escolher um contacto sem número | Explica e deixa escolher outro |
 | Sem app de contactos | Telemóvel sem lista de contactos | Abre o marcador vazio |

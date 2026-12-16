@@ -2,7 +2,9 @@ package com.theguard.ui.analysis
 
 import com.theguard.core.detect.Analysis
 import com.theguard.core.detect.InputNote
+import com.theguard.core.detect.MessageAnalyzer
 import com.theguard.core.detect.UnreadableReason
+import com.theguard.core.rules.RuleDetector
 import com.theguard.share.SharedInput
 import com.theguard.ui.common.MAX_INPUT_CHARS
 import org.junit.Assert.assertEquals
@@ -16,7 +18,8 @@ private const val ORDINARY = "Levas o pao para o jantar?"
 private const val EMOJI = "😀"
 
 class AnalysisViewModelTest {
-    private val viewModel = AnalysisViewModel()
+    // Os testes deste ecrã usam as regras, seja qual for a abordagem escolhida.
+    private val viewModel = AnalysisViewModel(MessageAnalyzer(RuleDetector()))
     private val limit = MAX_INPUT_CHARS
 
     @Test
@@ -176,7 +179,9 @@ class AnalysisViewModelTest {
     @Test
     fun `cada analise e entregue a recolha, com a mensagem e o resultado`() {
         val received = mutableListOf<Pair<String, Analysis>>()
-        val viewModel = AnalysisViewModel(onAnalyzed = { message, result -> received += message to result })
+        val viewModel = AnalysisViewModel(MessageAnalyzer(RuleDetector())) { message, result ->
+            received += message to result
+        }
 
         viewModel.onMessageChange(SCAM)
         assertTrue(received.isEmpty())

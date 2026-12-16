@@ -3,6 +3,7 @@ package com.theguard.ui.analysis
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import com.theguard.R
+import com.theguard.core.bayes.NaiveBayesDetector
 import com.theguard.core.detect.Analysis
 import com.theguard.core.detect.InputNote
 import com.theguard.core.detect.Signal
@@ -43,12 +44,16 @@ internal fun noteText(note: InputNote): Int = when (note) {
  *
  * Uma mensagem que parece estar noutra língua, ou que foi cortada, não foi analisada (ou só em
  * parte): o título diz isso, e nunca "Sem sinais detetados". A língua vem primeiro porque, nesse
- * caso, nem o início foi avaliado a sério.
+ * caso, nem o início foi avaliado a sério. O mesmo quando o Naive Bayes não conhece nenhuma
+ * palavra da mensagem.
  */
 @StringRes
 internal fun noAlertTitle(result: Analysis.NoAlert): Int = when {
     InputNote.MAYBE_NOT_PORTUGUESE in result.notes -> R.string.result_not_portuguese_title
     InputNote.TRUNCATED in result.notes -> R.string.result_truncated_title
+    // Só acontece com o Naive Bayes, quando não conhece nenhuma palavra: não avaliou.
+    result.weakSignals.any { it.id == NaiveBayesDetector.noKnownWords.id } ->
+        R.string.result_not_portuguese_title
     result.weakSignals.isEmpty() && InputNote.HAS_LINK !in result.notes ->
         R.string.result_no_alert_title
     else -> R.string.result_unsure_title

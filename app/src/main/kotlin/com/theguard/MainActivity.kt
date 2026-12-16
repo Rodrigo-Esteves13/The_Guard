@@ -10,6 +10,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import com.theguard.arena.loadBundledArena
 import com.theguard.collect.collectorFor
+import com.theguard.detect.chosenDetector
 import com.theguard.guide.PreferencesProgressStore
 import com.theguard.guide.ScamGuide
 import com.theguard.language.LanguageSetting
@@ -30,8 +31,13 @@ private const val KEY_SCREEN = "screen"
 /** Ponto de entrada da app. Entrega o que foi partilhado e mostra os ecrãs. */
 class MainActivity : ComponentActivity() {
     private val viewModel: AnalysisViewModel by viewModels {
-        // A recolha é da app inteira, por isso o ViewModel não fica a segurar esta atividade.
-        AnalysisViewModel.factory(collectorFor(applicationContext)::onAnalyzed)
+        // A recolha é da app inteira e o detetor usa o contexto da app, por isso o ViewModel não
+        // fica a segurar esta atividade.
+        val app = applicationContext
+        AnalysisViewModel.factory(
+            loadDetector = { chosenDetector(app) },
+            onAnalyzed = collectorFor(app)::onAnalyzed,
+        )
     }
     private val arenaViewModel: ArenaViewModel by viewModels {
         // Guarda-se o contexto da app: o ViewModel dura mais do que esta atividade.

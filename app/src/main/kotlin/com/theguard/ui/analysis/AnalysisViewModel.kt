@@ -8,8 +8,8 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.theguard.core.detect.Analysis
+import com.theguard.core.detect.Detector
 import com.theguard.core.detect.MessageAnalyzer
-import com.theguard.core.rules.RuleDetector
 import com.theguard.share.SharedInput
 import com.theguard.ui.common.limitInput
 
@@ -17,11 +17,12 @@ import com.theguard.ui.common.limitInput
  * Guarda o estado do ecrã "Isto é burla?" e trata as ações da pessoa. Sobrevive à rotação do
  * ecrã. Aqui o texto da mensagem fica só em memória e não é registado.
  *
+ * @param analyzer faz a análise com o detetor escolhido em `detect/ChosenApproach.kt`.
  * @param onAnalyzed recebe cada análise feita. Na app é a recolha, que só guarda alguma coisa se
  * a pessoa tiver dito que sim.
  */
 class AnalysisViewModel(
-    private val analyzer: MessageAnalyzer = MessageAnalyzer(RuleDetector()),
+    private val analyzer: MessageAnalyzer,
     private val onAnalyzed: (String, Analysis) -> Unit = { _, _ -> },
 ) : ViewModel() {
 
@@ -84,10 +85,16 @@ class AnalysisViewModel(
     }
 
     companion object {
-        /** [onAnalyzed] não pode segurar uma atividade: o ViewModel vive mais do que ela. */
-        fun factory(onAnalyzed: (String, Analysis) -> Unit): ViewModelProvider.Factory =
+        /**
+         * [loadDetector] dá o detetor escolhido. Nem ele nem [onAnalyzed] podem segurar uma
+         * atividade: o ViewModel vive mais do que ela.
+         */
+        fun factory(
+            loadDetector: () -> Detector,
+            onAnalyzed: (String, Analysis) -> Unit,
+        ): ViewModelProvider.Factory =
             viewModelFactory {
-                initializer { AnalysisViewModel(onAnalyzed = onAnalyzed) }
+                initializer { AnalysisViewModel(MessageAnalyzer(loadDetector()), onAnalyzed) }
             }
     }
 }

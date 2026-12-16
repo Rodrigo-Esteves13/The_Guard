@@ -1,5 +1,6 @@
 package com.theguard.ui.arena
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -23,6 +24,8 @@ import com.theguard.R
 import com.theguard.core.detect.Analysis
 import com.theguard.core.detect.Signal
 import com.theguard.core.detect.SideBySide
+import com.theguard.detect.Approach
+import com.theguard.detect.CHOSEN_APPROACH
 import com.theguard.ui.common.Appear
 import com.theguard.ui.common.GuardScreen
 import com.theguard.ui.common.MessageActions
@@ -73,7 +76,7 @@ fun ArenaScreen(
     GuardScreen(modifier = modifier, onBack = onBack, scrollState = scrollState) {
         ScreenHeader(title = R.string.arena_title, intro = R.string.arena_intro)
         Text(
-            text = stringResource(R.string.arena_app_uses),
+            text = stringResource(appUsesText(CHOSEN_APPROACH)),
             style = MaterialTheme.typography.bodyLarge,
         )
         MessageField(
@@ -135,4 +138,11 @@ private fun ArenaPreview() {
             onBack = {},
         )
     }
+}
+
+/** O texto que diz que abordagem o ecrã "Isto é burla?" usa. */
+@StringRes
+internal fun appUsesText(approach: Approach): Int = when (approach) {
+    Approach.RULES -> R.string.arena_app_uses
+    Approach.NAIVE_BAYES -> R.string.arena_app_uses_bayes
 }

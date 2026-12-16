@@ -215,6 +215,7 @@
     <string name="arena_compare">Analisar</string>
     <string name="arena_message_label">Mensagem para comparar</string>
     <string name="arena_app_uses">A app usa as regras no ecrã «Isto é burla?».</string>
+    <string name="arena_app_uses_bayes">A app usa o Naive Bayes no ecrã «Isto é burla?».</string>
     <string name="arena_agreement_title">Resultado da comparação</string>
     <string name="arena_agreement_both_alert">As duas abordagens dão alerta.</string>
     <string name="arena_agreement_only_rules">Só as regras dão alerta. As abordagens nem sempre concordam: em caso de dúvida, confirme por outro canal.</string>

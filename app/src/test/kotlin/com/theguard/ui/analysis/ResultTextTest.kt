@@ -1,6 +1,7 @@
 package com.theguard.ui.analysis
 
 import com.theguard.R
+import com.theguard.core.bayes.NaiveBayesDetector
 import com.theguard.core.detect.Analysis
 import com.theguard.core.detect.InputNote
 import com.theguard.core.detect.Signal
@@ -63,6 +64,14 @@ class ResultTextTest {
             ),
             spokenLines(result),
         )
+    }
+
+    @Test
+    fun `sem palavras conhecidas do Naive Bayes o titulo diz que nao avaliou`() {
+        val result = Analysis.NoAlert(listOf(NaiveBayesDetector.noKnownWords), emptySet())
+
+        assertEquals(R.string.result_not_portuguese_title, noAlertTitle(result))
+        assertFalse(showsNoAlertNow(result))
     }
 
     @Test

@@ -16,6 +16,7 @@
     <string name="analysis_analyze">Analisar</string>
     <string name="analysis_clear">Limpar</string>
     <string name="analysis_another">Verificar outra mensagem</string>
+    <string name="analysis_show_all">Ver a mensagem toda</string>
 
     <!-- Ajuda para trazer a mensagem: copiar é o caminho que existe sempre. Partilhar só se a app de mensagens o oferecer. -->
     <string name="howto_open">Como é que copio a mensagem?</string>
@@ -38,11 +39,11 @@
     <string name="result_alert_advice">Ligue para um número que já conhece, como o do cartão ou da fatura. Não use o número da mensagem.</string>
     <string name="result_advice_family">Ligue para o número dessa pessoa que já tinha guardado. Não use o número novo nem o da mensagem.</string>
     <string name="result_advice_blackmail">Não pague. Fale já com um familiar ou com a polícia.</string>
-    <string name="result_advice_remote">Não instale nada. Se já instalou, desligue a internet e peça ajuda a alguém de confiança.</string>
+    <string name="result_advice_remote">Não instale nada. Se já instalou, desligue o Wi-Fi e os dados móveis e peça ajuda a alguém de confiança.</string>
     <string name="result_advice_code">Não diga o código a ninguém, nem a quem diga ser do banco.</string>
     <string name="result_reasons_title">Porquê</string>
     <string name="result_no_alert_title">Sem sinais detetados</string>
-    <string name="result_unsure_title">Não dá para ter certeza</string>
+    <string name="result_unsure_title">Não dá para ter a certeza</string>
     <!-- Quando a análise não foi feita (ou só em parte), o título não pode dizer que não há sinais. -->
     <string name="result_not_portuguese_title">Não consegui avaliar</string>
     <string name="result_truncated_title">Não consegui avaliar tudo</string>
@@ -58,7 +59,7 @@
     <string name="share_message">Mensagem (sem links nem códigos): %1$s</string>
     <string name="share_link_removed">[link retirado]</string>
     <string name="share_code_removed">[código retirado]</string>
-    <string name="share_problem">Não foi possível abrir a partilha neste telemóvel.</string>
+    <string name="share_problem">Não foi possível abrir a partilha neste telemóvel. Mostre este ecrã a um familiar ou ligue-lhe.</string>
 
     <!--
       Motivos das regras: o nome é "reason_" mais o identificador da regra. O texto português é
@@ -91,10 +92,10 @@
     <!-- Mensagens que não se conseguem analisar -->
     <string name="unreadable_empty_title">Não há mensagem para analisar</string>
     <string name="unreadable_empty_help">Cole ou escreva a mensagem no campo e carregue em «Analisar».</string>
-    <string name="unreadable_no_words_title">Não encontrámos palavras</string>
-    <string name="unreadable_no_words_help">O texto não tem letras. Copie a mensagem completa, cole-a no campo e carregue em «Analisar». Se tiver dúvidas, confirme por outro canal.</string>
+    <string name="unreadable_no_words_title">Não encontrei palavras</string>
+    <string name="unreadable_no_words_help">O texto não tem letras. Copie a mensagem completa, cole-a no campo e carregue em «Analisar». Se tiver dúvidas, confirme por outro canal: ligue para um número que já tem.</string>
     <string name="unreadable_too_long_title">A mensagem é demasiado longa</string>
-    <string name="unreadable_too_long_help">Não encontrámos palavras na parte que foi lida. Carregue em «Limpar», copie só a parte com palavras e tente outra vez.</string>
+    <string name="unreadable_too_long_help">Não encontrei palavras na parte que foi lida. Carregue em «Limpar», copie só a parte com palavras e tente outra vez.</string>
 
     <!-- Avisos sobre a leitura -->
     <string name="note_truncated">Atenção: a mensagem é muito longa. Só o início foi analisado.</string>
@@ -145,8 +146,9 @@
     <string name="consent_title">Ajude-nos a melhorar</string>
     <string name="consent_why">Servem para o autor estudar burlas novas e melhorar a app. A app não aprende sozinha.</string>
     <string name="consent_removed">Tentamos tirar telefones, contas, códigos, emails e links, mas pode escapar alguma coisa. Nomes e moradas podem ficar.</string>
-    <string name="consent_where">Vão para a Google. Só o autor do projeto as lê. Para as apagar, escolha «Não guardar» nas definições antes de desinstalar a app.</string>
+    <string name="consent_where">Só o autor do projeto as lê. Para as apagar, escolha «Não guardar» nas definições antes de desinstalar a app.</string>
     <string name="consent_question">Podemos guardar as suas mensagens?</string>
+    <string name="consent_short">Vão para a Google. Nomes e moradas podem ir junto.</string>
     <string name="consent_yes">Sim, podem guardar</string>
     <string name="consent_no">Não guardar</string>
 
@@ -181,7 +183,7 @@
     <string name="settings_relative_forget">Apagar este familiar</string>
     <string name="settings_relative_forget_question">Apagar este familiar?</string>
     <string name="settings_relative_forget_yes">Sim, apagar</string>
-    <string name="settings_relative_no_contacts">Não foi possível abrir os contactos neste telemóvel.</string>
+    <string name="settings_relative_no_contacts">Não foi possível abrir os contactos neste telemóvel. Peça a um familiar para o ajudar, ou ligue para um número que já conhece.</string>
     <string name="settings_voice">Voz</string>
     <string name="settings_voice_normal">Velocidade normal</string>
     <string name="settings_voice_slow">Mais devagar</string>
@@ -234,7 +236,7 @@
     <string name="family_check_wait">Não envie dinheiro nem códigos já, mesmo que digam que é urgente ou segredo.</string>
     <string name="family_check_known_number">Ligue para o número dessa pessoa que já tinha guardado. Não use o número novo nem o que vem na mensagem.</string>
     <string name="family_check_no_answer">Tente mais tarde ou ligue a outro familiar que possa confirmar. Até lá, não envie nada.</string>
-    <string name="family_check_voice">Não confie só na voz nem na fotografia: podem ser copiadas.</string>
+    <string name="family_check_voice">Não confie só na voz ou na foto.</string>
     <string name="family_check_already_sent">Já enviei dinheiro ou códigos</string>
 
     <!-- Uma pergunta de cada vez -->
@@ -242,8 +244,8 @@
     <string name="family_check_question_answered">A pessoa atendeu?</string>
     <string name="family_check_yes_answered">Sim, atendeu</string>
     <string name="family_check_no_answered">Não atendeu</string>
-    <string name="family_check_question_request">Foi mesmo essa pessoa que fez o pedido?</string>
-    <string name="family_check_yes_request">Sim, foi essa pessoa</string>
+    <string name="family_check_question_request">Foi essa pessoa que pediu?</string>
+    <string name="family_check_yes_request">Sim, foi</string>
     <string name="family_check_no_request">Não, não foi</string>
     <string name="family_check_result_no_answer_title">Não pague ainda</string>
     <string name="family_check_result_scam_title">É burla</string>
@@ -286,8 +288,8 @@
     <string name="guide_device_body">Não escreva palavras-passe nesse telemóvel ou computador.\n\nLeve-o a uma loja ou a um técnico que já conheça.\n\nNão aceite ajuda de quem lhe ligar a oferecer-se.</string>
     <string name="guide_remote_title">Controlo remoto neste telemóvel</string>
     <plurals name="guide_remote_body">
-        <item quantity="one">Encontrámos uma aplicação que deixa outra pessoa ver e usar o telemóvel: %1$s. Se foi alguém que lhe pediu para a instalar, não a abra e peça ajuda a alguém de confiança. Se tiver dúvidas, peça a alguém de confiança que verifique.</item>
-        <item quantity="other">Encontrámos aplicações que deixam outra pessoa ver e usar o telemóvel: %1$s. Se foi alguém que lhe pediu para as instalar, não as abra e peça ajuda a alguém de confiança. Se tiver dúvidas, peça a alguém de confiança que verifique.</item>
+        <item quantity="one">Encontrei uma aplicação que deixa outra pessoa ver e usar o telemóvel: %1$s. Se foi alguém que lhe pediu para a instalar, não a abra e peça ajuda a alguém de confiança.</item>
+        <item quantity="other">Encontrei aplicações que deixam outra pessoa ver e usar o telemóvel: %1$s. Se foi alguém que lhe pediu para as instalar, não as abra e peça ajuda a alguém de confiança.</item>
     </plurals>
     <string name="guide_passwords_title">Mude as palavras-passe</string>
     <string name="guide_passwords_body">Comece pelo banco e pelo email, depois as redes sociais.\n\nSe deu um código do WhatsApp, peça ajuda para recuperar a conta e avise os seus contactos.</string>
@@ -301,7 +303,7 @@
     <string name="guide_helpline_hint">800 219 090. A chamada é gratuita.</string>
     <string name="guide_report_online">Fazer queixa na internet</string>
     <string name="guide_report_online_hint">Abre a Queixa Eletrónica. Tem de se identificar, por exemplo com o Cartão de Cidadão ou a Chave Móvel Digital.</string>
-    <string name="guide_report_online_problem">Não foi possível abrir a página neste telemóvel.</string>
+    <string name="guide_report_online_problem">Não foi possível abrir a página neste telemóvel. Pode fazer queixa na PSP, na GNR ou na Polícia Judiciária.</string>
     <string name="guide_second_scam_title">Cuidado com uma segunda burla</string>
     <string name="guide_second_scam_body">Alguém pode ligar a prometer devolver o dinheiro, dizendo que é do banco ou da polícia.\n\nNão pague nem dê códigos. Desligue.</string>
 </resources>

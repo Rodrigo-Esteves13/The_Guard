@@ -30,15 +30,7 @@ private val LargeCorner = RoundedCornerShape(24.dp)
 @Composable
 fun GuardTheme(content: @Composable () -> Unit) {
     val colors = if (isSystemInDarkTheme()) DarkColors else LightColors
-    val base = Typography()
-    val typography = base.copy(
-        bodyMedium = base.bodyMedium.sized(Note),
-        bodyLarge = base.bodyLarge.sized(Body),
-        titleMedium = base.titleMedium.sized(ButtonLabel, FontWeight.SemiBold),
-        titleLarge = base.titleLarge.sized(Section, FontWeight.SemiBold),
-        headlineSmall = base.headlineSmall.sized(Title, FontWeight.Bold),
-        headlineMedium = base.headlineMedium.sized(ScreenTitle, FontWeight.Bold),
-    )
+    val typography = guardTypography()
     val shapes = Shapes(
         extraSmall = SmallCorner,
         small = SmallCorner,
@@ -46,6 +38,21 @@ fun GuardTheme(content: @Composable () -> Unit) {
         large = LargeCorner,
     )
     MaterialTheme(colorScheme = colors, typography = typography, shapes = shapes, content = content)
+}
+
+/** Os tamanhos de letra da app. */
+internal fun guardTypography(): Typography {
+    val base = Typography()
+    return base.copy(
+        // A etiqueta do campo da mensagem, quando há texto: sem isto ficava a 12 sp.
+        bodySmall = base.bodySmall.sized(Note),
+        bodyMedium = base.bodyMedium.sized(Note),
+        bodyLarge = base.bodyLarge.sized(Body),
+        titleMedium = base.titleMedium.sized(ButtonLabel, FontWeight.SemiBold),
+        titleLarge = base.titleLarge.sized(Section, FontWeight.SemiBold),
+        headlineSmall = base.headlineSmall.sized(Title, FontWeight.Bold),
+        headlineMedium = base.headlineMedium.sized(ScreenTitle, FontWeight.Bold),
+    )
 }
 
 /** As cores do cartão de alerta, do modo claro ou escuro, como o resto do tema. */

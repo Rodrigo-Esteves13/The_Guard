@@ -16,6 +16,7 @@
     <string name="analysis_analyze">Check</string>
     <string name="analysis_clear">Clear</string>
     <string name="analysis_another">Check another message</string>
+    <string name="analysis_show_all">Show the whole message</string>
     <string name="howto_open">How do I copy the message?</string>
     <string name="howto_close">Close help</string>
     <string name="howto_title">How to bring the message here</string>
@@ -35,11 +36,11 @@
     <string name="result_alert_advice">Call a number you already know, like the one on your card or on a bill. Do not use the number in the message.</string>
     <string name="result_advice_family">Call that person on the number you had already saved. Do not use the new number or the one in the message.</string>
     <string name="result_advice_blackmail">Do not pay. Talk to a relative or the police now.</string>
-    <string name="result_advice_remote">Do not install anything. If you already did, turn off the internet and ask someone you trust for help.</string>
+    <string name="result_advice_remote">Do not install anything. If you already did, turn off Wi-Fi and mobile data and ask someone you trust for help.</string>
     <string name="result_advice_code">Do not tell the code to anyone, not even to someone who says they are from the bank.</string>
     <string name="result_reasons_title">Why</string>
     <string name="result_no_alert_title">No warning signs found</string>
-    <string name="result_unsure_title">We cannot be sure</string>
+    <string name="result_unsure_title">I cannot be sure</string>
     <string name="result_not_portuguese_title">I could not check it</string>
     <string name="result_truncated_title">I could not check all of it</string>
     <string name="result_no_alert_explanation">This does not guarantee that the message is genuine.\n\nConfirm another way: call a number you already have.</string>
@@ -52,7 +53,7 @@
     <string name="share_message">Message (without links or codes): %1$s</string>
     <string name="share_link_removed">[link removed]</string>
     <string name="share_code_removed">[code removed]</string>
-    <string name="share_problem">Sharing could not be opened on this phone.</string>
+    <string name="share_problem">Sharing could not be opened on this phone. Show this screen to a relative or call them.</string>
 
     <!-- Motivos das regras -->
     <string name="reason_new_number">Says they have a new number. Many scams pretend to be a relative this way.</string>
@@ -82,10 +83,10 @@
     <!-- Mensagens que não se conseguem analisar -->
     <string name="unreadable_empty_title">There is no message to check</string>
     <string name="unreadable_empty_help">Paste or type the message in the box and tap “Check”.</string>
-    <string name="unreadable_no_words_title">We found no words</string>
-    <string name="unreadable_no_words_help">The text has no letters. Copy the whole message, paste it in the box and tap “Check”. If in doubt, confirm another way.</string>
+    <string name="unreadable_no_words_title">I found no words</string>
+    <string name="unreadable_no_words_help">The text has no letters. Copy the whole message, paste it in the box and tap “Check”. If in doubt, confirm another way: call a number you already have.</string>
     <string name="unreadable_too_long_title">The message is too long</string>
-    <string name="unreadable_too_long_help">We found no words in the part that was read. Tap “Clear”, copy only the part with words and try again.</string>
+    <string name="unreadable_too_long_help">I found no words in the part that was read. Tap “Clear”, copy only the part with words and try again.</string>
 
     <!-- Avisos sobre a leitura -->
     <string name="note_truncated">Note: the message is very long. Only the beginning was checked.</string>
@@ -127,8 +128,9 @@
     <string name="consent_title">Help us improve</string>
     <string name="consent_why">They help the author study new scams and improve the app. The app does not learn by itself.</string>
     <string name="consent_removed">We try to remove phone numbers, accounts, codes, emails and links, but something may slip through. Names and addresses may remain.</string>
-    <string name="consent_where">They go to Google. Only the author of the project reads them. To delete them, choose “Do not keep” in the settings before you uninstall the app.</string>
+    <string name="consent_where">Only the author of the project reads them. To delete them, choose “Do not keep” in the settings before you uninstall the app.</string>
     <string name="consent_question">May we keep your messages?</string>
+    <string name="consent_short">They go to Google. Names and addresses may go with them.</string>
     <string name="consent_yes">Yes, keep them</string>
     <string name="consent_no">Do not keep them</string>
     <string name="privacy_open">How we handle your data</string>
@@ -155,7 +157,7 @@
     <string name="settings_relative_forget">Delete this relative</string>
     <string name="settings_relative_forget_question">Delete this family member?</string>
     <string name="settings_relative_forget_yes">Yes, delete</string>
-    <string name="settings_relative_no_contacts">The contacts could not be opened on this phone.</string>
+    <string name="settings_relative_no_contacts">The contacts could not be opened on this phone. Ask a relative to help you, or call a number you already know.</string>
     <string name="settings_voice">Voice</string>
     <string name="settings_voice_normal">Normal speed</string>
     <string name="settings_voice_slow">Slower</string>
@@ -204,15 +206,15 @@
     <string name="family_check_wait">For now, do not send money or codes, even if they say it is urgent or a secret.</string>
     <string name="family_check_known_number">Call that person on the number you had already saved. Do not use the new number or the one in the message.</string>
     <string name="family_check_no_answer">Try again later or call another relative who can confirm. Until then, do not send anything.</string>
-    <string name="family_check_voice">Do not trust only the voice or the photo: they can be copied.</string>
+    <string name="family_check_voice">Do not trust only voice or photo.</string>
     <string name="family_check_already_sent">I already sent money or codes</string>
     <string name="family_check_called">I have called the old number</string>
     <string name="family_check_question_answered">Did they answer?</string>
     <string name="family_check_yes_answered">Yes, they answered</string>
     <string name="family_check_no_answered">They did not answer</string>
-    <string name="family_check_question_request">Did they really make the request?</string>
-    <string name="family_check_yes_request">Yes, it was them</string>
-    <string name="family_check_no_request">No, it was not them</string>
+    <string name="family_check_question_request">Was it them who asked?</string>
+    <string name="family_check_yes_request">Yes, it was</string>
+    <string name="family_check_no_request">No, it was not</string>
     <string name="family_check_result_no_answer_title">Do not pay yet</string>
     <string name="family_check_result_scam_title">It is a scam</string>
     <string name="family_check_result_scam">Do not send anything and do not reply. Tell your family that someone is pretending to be that person.</string>
@@ -251,8 +253,8 @@
     <string name="guide_device_body">Do not type passwords on that phone or computer.\n\nTake it to a shop or a technician you already know.\n\nDo not accept help from someone who calls you to offer it.</string>
     <string name="guide_remote_title">Remote control on this phone</string>
     <plurals name="guide_remote_body">
-        <item quantity="one">We found an application that lets another person see and use the phone: %1$s. If someone asked you to install it, do not open it and ask someone you trust for help. If in doubt, ask someone you trust to check.</item>
-        <item quantity="other">We found applications that let another person see and use the phone: %1$s. If someone asked you to install them, do not open them and ask someone you trust for help. If in doubt, ask someone you trust to check.</item>
+        <item quantity="one">I found an application that lets another person see and use the phone: %1$s. If someone asked you to install it, do not open it and ask someone you trust for help.</item>
+        <item quantity="other">I found applications that let another person see and use the phone: %1$s. If someone asked you to install them, do not open them and ask someone you trust for help.</item>
     </plurals>
     <string name="guide_passwords_title">Change your passwords</string>
     <string name="guide_passwords_body">Start with the bank and email, then social networks.\n\nIf you gave a WhatsApp code, ask for help to recover the account and warn your contacts.</string>
@@ -264,7 +266,7 @@
     <string name="guide_helpline_hint">800 219 090. The call is free. It is a Portuguese helpline.</string>
     <string name="guide_report_online">Report it online</string>
     <string name="guide_report_online_hint">Opens Queixa Eletrónica. You have to identify yourself, for example with a Portuguese ID card or Chave Móvel Digital.</string>
-    <string name="guide_report_online_problem">The page could not be opened on this phone.</string>
+    <string name="guide_report_online_problem">The page could not be opened on this phone. You can report it to the police (PSP or GNR) or to the Polícia Judiciária.</string>
     <string name="guide_second_scam_title">Watch out for a second scam</string>
     <string name="guide_second_scam_body">Someone may call promising to give the money back, saying they are from the bank or the police.\n\nDo not pay and do not give codes. Hang up.</string>
 </resources>

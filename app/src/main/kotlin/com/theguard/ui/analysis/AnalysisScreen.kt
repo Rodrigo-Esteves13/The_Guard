@@ -1,5 +1,7 @@
 package com.theguard.ui.analysis
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
@@ -9,6 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -21,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -28,20 +32,24 @@ import androidx.compose.ui.unit.dp
 import com.theguard.R
 import com.theguard.core.detect.Analysis
 import com.theguard.core.detect.Signal
+import com.theguard.family.CallProblem
 import com.theguard.speech.SpeechState
 import com.theguard.ui.common.Appear
 import com.theguard.ui.common.BigButton
 import com.theguard.ui.common.BigTonalButton
 import com.theguard.ui.common.ContentCard
 import com.theguard.ui.common.GuardScreen
+import com.theguard.ui.common.ItemSpacing
 import com.theguard.ui.common.ListenControls
 import com.theguard.ui.common.MessageActions
 import com.theguard.ui.common.MessageField
+import com.theguard.ui.common.RemoteAppsWarning
 import com.theguard.ui.common.ScreenHeader
 import com.theguard.ui.common.SubmitButton
 import com.theguard.ui.common.announced
 import com.theguard.ui.common.isKeyboardOpen
 import com.theguard.ui.common.readClipboardText
+import com.theguard.ui.family.CallProblemText
 import com.theguard.ui.theme.GuardTheme
 import kotlinx.coroutines.launch
 
@@ -67,10 +75,11 @@ private val HowToSteps = listOf(
  * não precisarem de uma atividade. Sem alerta fica por baixo do resultado.
  * @param onFamilyCheck abre "É mesmo da família?", oferecido no alerta de falso familiar.
  * @param quickCall a versão baixa do botão de ligar, presa no fundo do ecrã quando há alerta:
- * vê-se sem deslocar. Nesse caso [familyCall] não aparece, para não haver dois.
+ * vê-se sem deslocar. Nesse caso [familyCall] não aparece, para não haver dois. O erro da chamada
+ * fica no estado que recebe e mostra-se no topo, porque a zona presa não desloca.
  * @param onAlreadyActed abre "Já caí numa burla", pelo botão "Já paguei ou carreguei no link".
- * @param remoteWarning o aviso das aplicações de controlo à distância, mostrado no alerta só
- * quando a mensagem fala nelas.
+ * @param remoteApps as aplicações de controlo à distância instaladas. No alerta de uma mensagem
+ * que fala nisso aparecem num aviso, que também é lido em voz alta.
  */
 @Composable
 fun AnalysisScreen(
@@ -86,9 +95,9 @@ fun AnalysisScreen(
     onStopListening: () -> Unit = {},
     familyCall: @Composable () -> Unit = {},
     onFamilyCheck: () -> Unit = {},
-    quickCall: @Composable () -> Unit = {},
+    quickCall: @Composable (MutableState<CallProblem?>) -> Unit = {},
     onAlreadyActed: () -> Unit = {},
-    remoteWarning: @Composable () -> Unit = {},
+    remoteApps: List<String> = emptyList(),
 ) {
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
@@ -114,6 +123,12 @@ fun AnalysisScreen(
     // Um resultado novo (ou nenhum) cala a leitura do anterior.
     LaunchedEffect(state.answerId) { onStopListening() }
 
+    // O erro do botão preso no fundo mostra-se por cima do resultado, e o ecrã vai até lá.
+    val callProblem = rememberSaveable(state.answerId) { mutableStateOf<CallProblem?>(null) }
+    LaunchedEffect(callProblem.value) {
+        if (callProblem.value != null) scrollState.animateScrollTo(0)
+    }
+
     // Fecha o teclado, faz a ação e pede para mostrar o resultado.
     fun runAndShowResult(action: () -> Unit) {
         focusManager.clearFocus()
@@ -136,7 +151,9 @@ fun AnalysisScreen(
                 { SubmitButton(R.string.analysis_analyze, state.message.isNotBlank(), submit) }
             }
             // Num alerta, ligar a um familiar fica sempre à vista, mesmo com a letra grande.
-            hasAlert -> quickCall
+            hasAlert -> {
+                { quickCall(callProblem) }
+            }
             else -> null
         },
     ) {
@@ -184,29 +201,39 @@ fun AnalysisScreen(
                 showPaste = false,
             )
         }
-        Appear(
-            key = state.answerId to state.problem,
-            modifier = Modifier
-                .fillMaxWidth()
-                .bringIntoViewRequester(feedbackRequester),
-        ) {
-            val spoken = state.result?.let { result ->
-                joinForSpeech(spokenLines(result, state.problem).map { line -> lineText(line) })
+        // Numa só coluna, sem espaço entre os dois: o erro da chamada só ocupa lugar quando há.
+        Column {
+            if (hasAlert) {
+                CallProblemText(callProblem.value, PaddingValues(bottom = ItemSpacing))
             }
-            AnalysisFeedback(
-                problem = state.problem,
-                result = state.result,
-                modifier = Modifier.announced(),
-                // Dentro do cartão, logo a seguir ao veredito: vê-se sem deslocar o ecrã.
-                listen = {
-                    spoken?.let { ListenControls(it, speech, onListen, onStopListening) }
-                },
-                onFamilyCheck = onFamilyCheck,
-                onAlreadyActed = onAlreadyActed,
-                remoteWarning = {
-                    if (mentionsRemoteAccess(state.result)) remoteWarning()
-                },
-            )
+            Appear(
+                key = state.answerId to state.problem,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .bringIntoViewRequester(feedbackRequester),
+            ) {
+                val spoken = state.result?.let { result ->
+                    val lines = spokenLines(result, state.problem, remoteApps)
+                    joinForSpeech(lines.map { line -> lineText(line) })
+                }
+                AnalysisFeedback(
+                    problem = state.problem,
+                    result = state.result,
+                    modifier = Modifier.announced(),
+                    // Dentro do cartão, logo a seguir ao veredito: vê-se sem deslocar o ecrã.
+                    listen = {
+                        spoken?.let { ListenControls(it, speech, onListen, onStopListening) }
+                    },
+                    onFamilyCheck = onFamilyCheck,
+                    onAlreadyActed = onAlreadyActed,
+                    remoteWarning = {
+                        // Sem bloco à parte: entra no que o TalkBack anuncia com o resultado.
+                        if (mentionsRemoteAccess(state.result)) {
+                            RemoteAppsWarning(remoteApps, ownBlock = false)
+                        }
+                    },
+                )
+            }
         }
         // Com alerta, o botão de ligar está preso no fundo do ecrã (quickCall).
         if (!hasAlert) {
@@ -237,6 +264,7 @@ private fun HowToCard() {
         Text(
             text = stringResource(R.string.howto_title),
             style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.semantics { heading() },
         )
         HowToSteps.forEach { step ->
             Text(text = stringResource(step), style = MaterialTheme.typography.bodyLarge)
@@ -249,9 +277,14 @@ private fun HowToCard() {
     }
 }
 
-/** A mensagem que foi analisada. É texto simples: nenhuma ligação fica clicável. */
+/**
+ * A mensagem que foi analisada. É texto simples: nenhuma ligação fica clicável. Uma mensagem
+ * comprida aparece cortada, com um botão para a ver toda.
+ */
 @Composable
 private fun AnalyzedMessage(message: String) {
+    var showAll by rememberSaveable(message) { mutableStateOf(false) }
+    var cut by remember(message) { mutableStateOf(false) }
     ContentCard(modifier = Modifier.semantics(mergeDescendants = true) {}) {
         Text(
             text = stringResource(R.string.analysis_message_label),
@@ -261,9 +294,13 @@ private fun AnalyzedMessage(message: String) {
         Text(
             text = message,
             style = MaterialTheme.typography.bodyLarge,
-            maxLines = ANALYZED_MAX_LINES,
+            maxLines = if (showAll) Int.MAX_VALUE else ANALYZED_MAX_LINES,
             overflow = TextOverflow.Ellipsis,
+            onTextLayout = { if (!showAll) cut = it.hasVisualOverflow },
         )
+        if (cut && !showAll) {
+            BigTonalButton(R.string.analysis_show_all, onClick = { showAll = true })
+        }
     }
 }
 

@@ -21,6 +21,10 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+// Quantos carateres cabem por cima das duas respostas, e em cada resposta.
+private const val MAX_ABOVE_ANSWERS = 60
+private const val MAX_ANSWER = 20
+
 /** A leitura em voz alta dos dois guias. */
 class SpokenGuidesTest {
     // O número de cada texto e o nome que tem no ficheiro de textos.
@@ -195,6 +199,26 @@ class SpokenGuidesTest {
             ),
             familySpeech(FamilyCheck.WAS_THEM),
         )
+    }
+
+    @Test
+    fun `nas perguntas de duas respostas o texto por cima delas e curto`() {
+        val questions = FamilyCheck.entries.filter { familyTextOf(it).isQuestion }
+        assertEquals(listOf(FamilyCheck.DID_ANSWER, FamilyCheck.WAS_THEM), questions)
+
+        // Com mais texto, a 320 dp e letra no dobro, as respostas saem do ecrã.
+        for (path in listOf(PORTUGUESE_STRINGS, ENGLISH_STRINGS)) {
+            for (check in questions) {
+                val text = familyTextOf(check)
+                val above = listOfNotNull(text.title) + text.body
+                val length = above.sumOf { filled(Line.Resource(it), path).length }
+                assertTrue("$path, $check: $length", length <= MAX_ABOVE_ANSWERS)
+                for (answer in listOfNotNull(text.yes, text.no)) {
+                    val label = filled(Line.Resource(answer), path)
+                    assertTrue("$path, $check: $label", label.length <= MAX_ANSWER)
+                }
+            }
+        }
     }
 
     @Test

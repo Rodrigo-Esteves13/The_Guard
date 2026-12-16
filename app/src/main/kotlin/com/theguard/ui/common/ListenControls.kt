@@ -8,6 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import com.theguard.R
 import com.theguard.speech.SpeechState
 
@@ -32,9 +33,13 @@ fun ListenControls(
             onClick = { if (speaking) onStopListening() else onListen(text) },
             icon = if (speaking) R.drawable.ic_stop else R.drawable.ic_speaker,
         )
-        // O conselho do volume não é anunciado: o TalkBack falaria por cima da leitura.
+        // O conselho do volume não é anunciado: o TalkBack falaria por cima da leitura. Tem um
+        // bloco próprio porque, no resultado, estes controlos estão dentro de uma zona anunciada:
+        // sem ele o texto juntava-se ao do resultado, que era anunciado outra vez.
         if (speaking) {
-            Hint(R.string.speech_volume_hint)
+            Column(modifier = Modifier.semantics(mergeDescendants = true) {}) {
+                Hint(R.string.speech_volume_hint)
+            }
         }
         Column(modifier = Modifier.announced()) {
             if (speech == SpeechState.UNAVAILABLE) {

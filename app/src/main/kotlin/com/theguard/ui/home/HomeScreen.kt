@@ -2,6 +2,7 @@ package com.theguard.ui.home
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -35,6 +36,7 @@ import com.theguard.ui.theme.GuardTheme
 // Os três percursos têm de caber sem deslocar num telemóvel estreito.
 private val BadgeSize = 56.dp
 private val LineSpacing = 4.dp
+private val PathBorder = 2.dp
 private val ProgressSpacing = 8.dp
 private val ProgressHeight = 12.dp
 private val PrivacySpacing = 8.dp
@@ -107,7 +109,8 @@ fun HomeScreen(
 }
 
 /**
- * Botão grande com o desenho e o nome do percurso e para que serve.
+ * Botão grande com o desenho e o nome do percurso e para que serve. Os secundários têm contorno,
+ * como os outros botões da app: sem ele o tom claro parecia um cartão de texto.
  *
  * @param main o percurso principal, a cheio.
  */
@@ -130,6 +133,7 @@ private fun PathButton(
         } else {
             ButtonDefaults.filledTonalButtonColors()
         },
+        border = if (main) null else BorderStroke(PathBorder, colors.outline),
         contentPadding = PaddingValues(CardInnerPadding),
         interactionSource = press.source,
         modifier = Modifier

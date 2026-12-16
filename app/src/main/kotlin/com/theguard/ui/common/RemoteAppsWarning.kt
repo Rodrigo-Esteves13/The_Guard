@@ -23,9 +23,11 @@ import com.theguard.R
  *
  * @param apps os nomes das aplicações encontradas. Vazia: não desenha nada, porque não encontrar
  * nenhuma não quer dizer que esteja tudo bem.
+ * @param ownBlock o TalkBack lê o aviso de uma vez, como um bloco à parte. Falso dentro do
+ * resultado: aí faz parte do que é anunciado quando o resultado aparece.
  */
 @Composable
-fun RemoteAppsWarning(apps: List<String>) {
+fun RemoteAppsWarning(apps: List<String>, ownBlock: Boolean = true) {
     if (apps.isEmpty()) return
     Card(
         colors = CardDefaults.cardColors(
@@ -35,8 +37,7 @@ fun RemoteAppsWarning(apps: List<String>) {
         shape = MaterialTheme.shapes.large,
         modifier = Modifier
             .fillMaxWidth()
-            // O TalkBack lê o aviso de uma vez.
-            .semantics(mergeDescendants = true) {},
+            .then(if (ownBlock) Modifier.semantics(mergeDescendants = true) {} else Modifier),
     ) {
         Column(
             modifier = Modifier.padding(CardInnerPadding),

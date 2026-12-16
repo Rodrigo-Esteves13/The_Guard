@@ -6,12 +6,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -29,11 +32,24 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.theguard.R
 import com.theguard.ui.common.ButtonMinHeight
+import com.theguard.ui.common.ItemSpacing
 
 private val OptionPadding = 16.dp
 private val OptionBorder = 2.dp
 private val ChosenBorder = 4.dp
 private val MarkSize = 32.dp
+
+/** As opções de uma mesma escolha: o TalkBack diz quantas são e qual é esta ("1 de 2"). */
+@Composable
+internal fun Choices(content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .selectableGroup(),
+        verticalArrangement = Arrangement.spacedBy(ItemSpacing),
+        content = content,
+    )
+}
 
 /**
  * Uma opção de uma lista: parece escolhida, não um botão de ação. A escolhida tem um visto, fundo

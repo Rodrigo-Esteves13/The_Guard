@@ -11,11 +11,13 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,6 +40,7 @@ import com.theguard.family.openContacts
 import com.theguard.family.openDialer
 import com.theguard.family.readPhoneNumber
 import com.theguard.family.startFamilyCall
+import com.theguard.ui.common.BigButton
 import com.theguard.ui.common.BigTonalButton
 import com.theguard.ui.common.ButtonMinHeight
 import com.theguard.ui.common.announced
@@ -53,6 +56,21 @@ private val RelativeIconSpacing = 12.dp
 // Preso no fundo do ecrã, um nome muito comprido não pode tapar o resultado.
 private const val COMPACT_NAME_LINES = 2
 
+/** Que parte de [CallFamilyButton] se mostra. */
+enum class CallParts {
+    /** O botão principal, o de ligar a outra pessoa e as explicações. */
+    ALL,
+
+    /**
+     * Só o botão principal, para ficar preso no fundo do ecrã. O erro não vai aqui, que não
+     * desloca: quem chama mostra-o no conteúdo, com [CallProblemText].
+     */
+    MAIN,
+
+    /** Tudo menos o botão principal, quando esse está preso no fundo do ecrã. */
+    REST,
+}
+
 /**
  * Botão para ligar a um familiar.
  *
@@ -60,16 +78,23 @@ private const val COMPACT_NAME_LINES = 2
  * Sem ele, a pessoa escolhe na lista de contactos do telemóvel. O contacto escolhido aqui nunca
  * fica guardado.
  *
- * @param compact só o botão principal e, se houver, o erro: para ficar preso no fundo do ecrã.
+ * @param parts que parte se mostra.
+ * @param primary o botão principal a cheio, quando ligar é o passo que se espera.
+ * @param problemState o que correu mal ao ligar; vem de fora quando é mostrado noutro sítio.
  */
 @Composable
-fun CallFamilyButton(modifier: Modifier = Modifier, compact: Boolean = false) {
+fun CallFamilyButton(
+    modifier: Modifier = Modifier,
+    parts: CallParts = CallParts.ALL,
+    primary: Boolean = false,
+    problemState: MutableState<CallProblem?> = rememberSaveable { mutableStateOf(null) },
+) {
     val context = LocalContext.current
     val store = remember { PreferencesRelativeStore(context) }
     var relative by remember { mutableStateOf(store.load()) }
     // O familiar pode ter sido trocado ou apagado noutra janela da app.
     LifecycleEventEffect(Lifecycle.Event.ON_START) { relative = store.load() }
-    var problem by rememberSaveable { mutableStateOf<CallProblem?>(null) }
+    var problem by problemState
     val picker = rememberLauncherForActivityResult(PickPhoneNumber()) { contact ->
         // Nulo: voltou atrás sem escolher.
         if (contact != null) {
@@ -83,41 +108,39 @@ fun CallFamilyButton(modifier: Modifier = Modifier, compact: Boolean = false) {
 
     val saved = relative
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing)) {
-        Column {
-            if (saved == null) {
-                BigTonalButton(
-                    text = R.string.call_family,
-                    onClick = ::chooseSomeone,
-                    icon = R.drawable.ic_phone,
-                )
-            } else {
-                RelativeButton(
-                    name = saved.name,
-                    maxLines = if (compact) COMPACT_NAME_LINES else Int.MAX_VALUE,
-                    onClick = {
-                        problem = dialContact(saved.number) { openDialer(context, it) }
-                    },
-                )
-            }
-            // Junto ao botão: por baixo do aviso podia ficar fora do ecrã.
-            Column(modifier = Modifier.announced()) {
-                problem?.let { current ->
-                    val text = when (current) {
-                        CallProblem.NO_NUMBER -> R.string.call_problem_no_number
-                        CallProblem.NO_PHONE_APP -> R.string.call_problem_no_phone
-                    }
-                    Text(
-                        text = stringResource(text),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.padding(top = Spacing),
+        if (parts != CallParts.REST) {
+            Column {
+                if (saved == null) {
+                    BigButton(
+                        text = R.string.call_family,
+                        onClick = ::chooseSomeone,
+                        icon = R.drawable.ic_phone,
+                        primary = primary,
                     )
+                } else {
+                    val lines = if (parts == CallParts.MAIN) COMPACT_NAME_LINES else Int.MAX_VALUE
+                    RelativeButton(
+                        name = saved.name,
+                        maxLines = lines,
+                        primary = primary,
+                        onClick = {
+                            problem = dialContact(saved.number) { openDialer(context, it) }
+                        },
+                    )
+                }
+                // Junto ao botão: por baixo do aviso podia ficar fora do ecrã.
+                if (parts == CallParts.ALL) {
+                    CallProblemText(problem, PaddingValues(top = Spacing))
                 }
             }
         }
-        if (!compact) {
+        if (parts != CallParts.MAIN) {
             if (saved != null) {
                 BigTonalButton(text = R.string.call_other, onClick = ::chooseSomeone)
+            }
+            // Sem o botão principal aqui, o que pode ter falhado é o "Ligar a outra pessoa".
+            if (parts == CallParts.REST) {
+                CallProblemText(problem)
             }
             Text(
                 text = stringResource(R.string.call_family_hint),
@@ -134,15 +157,45 @@ fun CallFamilyButton(modifier: Modifier = Modifier, compact: Boolean = false) {
 }
 
 /**
- * "Ligar a {nome}". Tem o aspeto de um [BigTonalButton], que não serve aqui porque só aceita um
- * texto fixo e este leva o nome.
+ * O que correu mal ao ligar, se correu. A zona está sempre no ecrã, para o TalkBack anunciar o
+ * erro quando aparece.
+ *
+ * @param padding o espaço à volta do texto, que só conta quando há erro.
  */
 @Composable
-private fun RelativeButton(name: String, maxLines: Int, onClick: () -> Unit) {
+internal fun CallProblemText(problem: CallProblem?, padding: PaddingValues = PaddingValues()) {
+    Column(modifier = Modifier.announced()) {
+        problem?.let { current ->
+            val text = when (current) {
+                CallProblem.NO_NUMBER -> R.string.call_problem_no_number
+                CallProblem.NO_PHONE_APP -> R.string.call_problem_no_phone
+            }
+            Text(
+                text = stringResource(text),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(padding),
+            )
+        }
+    }
+}
+
+/**
+ * "Ligar a {nome}". Tem o aspeto de um [BigButton], que não serve aqui porque só aceita um texto
+ * fixo e este leva o nome.
+ */
+@Composable
+private fun RelativeButton(name: String, maxLines: Int, primary: Boolean, onClick: () -> Unit) {
     val press = rememberPressFeedback()
-    FilledTonalButton(
+    val outline = BorderStroke(RelativeButtonBorder, MaterialTheme.colorScheme.outline)
+    Button(
         onClick = onClick,
-        border = BorderStroke(RelativeButtonBorder, MaterialTheme.colorScheme.outline),
+        colors = if (primary) {
+            ButtonDefaults.buttonColors()
+        } else {
+            ButtonDefaults.filledTonalButtonColors()
+        },
+        border = if (primary) null else outline,
         interactionSource = press.source,
         contentPadding = RelativeButtonPadding,
         modifier = Modifier

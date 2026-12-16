@@ -41,6 +41,7 @@ class GuardColorsTest {
         "número do passo no cartão" to (colors.primary to colors.surfaceContainer),
         "aviso de link" to (colors.error to colors.surface),
         "explicação na caixa do link" to (colors.onSurface to colors.surface),
+        "pergunta na caixa de confirmação" to (colors.onSurface to colors.surfaceContainerHigh),
     )
 
     /** O que se tem de ver e não é texto. */
@@ -54,6 +55,10 @@ class GuardColorsTest {
         "contorno de um botão secundário no cartão neutro" to (colors.outline to colors.surfaceVariant),
         "contorno de um botão secundário no seu fundo" to (colors.outline to colors.secondaryContainer),
         "opção escolhida nas definições" to (colors.primary to colors.surfaceContainer),
+        // "É mesmo da família?" e "Já caí numa burla": em tom claro, só o contorno os separa.
+        "contorno de um percurso no início" to (colors.outline to colors.background),
+        "contorno de um botão na caixa de confirmação" to
+            (colors.outline to colors.surfaceContainerHigh),
     )
 
     /** O cartão de alerta, com as suas cores próprias. */

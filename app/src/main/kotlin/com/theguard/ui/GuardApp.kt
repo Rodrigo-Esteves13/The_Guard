@@ -40,6 +40,7 @@ import com.theguard.ui.common.Appear
 import com.theguard.ui.common.RemoteAppsWarning
 import com.theguard.ui.consent.ConsentScreen
 import com.theguard.ui.family.CallFamilyButton
+import com.theguard.ui.family.CallParts
 import com.theguard.ui.family.FamilyCheckScreen
 import com.theguard.ui.guide.ScamGuideScreen
 import com.theguard.ui.home.FeedbackCard
@@ -202,12 +203,14 @@ fun GuardApp(
                             speaker.stop()
                             navigation.openFromResult(Screen.FAMILY_CHECK)
                         },
-                        quickCall = { CallFamilyButton(compact = true) },
+                        quickCall = { problem ->
+                            CallFamilyButton(parts = CallParts.MAIN, problemState = problem)
+                        },
                         onAlreadyActed = {
                             speaker.stop()
                             navigation.openFromResult(Screen.SCAM_GUIDE)
                         },
-                        remoteWarning = { RemoteAppsWarning(apps) },
+                        remoteApps = apps,
                     )
                 }
 
@@ -223,6 +226,14 @@ fun GuardApp(
                     onListen = speaker::speak,
                     onStopListening = speaker::stop,
                     familyCall = { CallFamilyButton() },
+                    quickCall = { problem ->
+                        CallFamilyButton(
+                            parts = CallParts.MAIN,
+                            primary = true,
+                            problemState = problem,
+                        )
+                    },
+                    otherCall = { CallFamilyButton(parts = CallParts.REST) },
                 )
 
                 Screen.SCAM_GUIDE -> ScamGuideScreen(

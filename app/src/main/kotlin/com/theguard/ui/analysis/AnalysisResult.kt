@@ -54,13 +54,13 @@ private const val DIVIDER_ALPHA = 0.25f
 /**
  * Zona por baixo dos botões: o problema ao obter o texto e o resultado da análise.
  * Nenhum texto aqui é clicável, para ninguém abrir um link que venha numa mensagem. Os únicos
- * botões são os da app: ouvir, "Já paguei ou carreguei no link" e, num alerta de falso familiar,
- * "É mesmo da família?".
+ * botões são os da app: ouvir, "Já paguei ou carreguei no link" (com alerta ou sem ele) e, num
+ * alerta de falso familiar, "É mesmo da família?".
  *
  * @param listen o botão de ouvir, posto logo a seguir ao veredito (e às três ordens do alerta),
  * para se ver sem deslocar o ecrã.
  * @param onFamilyCheck abre "É mesmo da família?" quando o conselho o oferece.
- * @param onAlreadyActed abre o guia "Já caí numa burla" a partir do alerta.
+ * @param onAlreadyActed abre o guia "Já caí numa burla" a partir da resposta.
  * @param remoteWarning o aviso das aplicações de controlo à distância, posto no alerta logo a
  * seguir ao botão de ouvir.
  */
@@ -80,7 +80,7 @@ internal fun AnalysisFeedback(
         }
         when (result) {
             is Analysis.Alert -> AlertCard(result, listen, onFamilyCheck, onAlreadyActed, remoteWarning)
-            is Analysis.NoAlert -> NoAlertCard(result, listen)
+            is Analysis.NoAlert -> NoAlertCard(result, listen, onAlreadyActed)
             is Analysis.Unreadable -> UnreadableCard(result.reason, listen)
             null -> Unit
         }
@@ -144,13 +144,7 @@ private fun AlertCard(
                     icon = R.drawable.ic_family,
                 )
             }
-            // Para quem já pagou ou já carregou no link: vai direto ao guia "Já caí numa burla",
-            // sem ter de voltar ao início e descobrir o terceiro botão.
-            BigTonalButton(
-                text = R.string.result_already_acted,
-                onClick = onAlreadyActed,
-                icon = R.drawable.ic_lifebuoy,
-            )
+            AlreadyActedButton(onAlreadyActed)
             if (reasons.isNotEmpty()) {
                 HorizontalDivider(color = LocalContentColor.current.copy(alpha = DIVIDER_ALPHA))
                 SectionTitle(R.string.result_reasons_title)
@@ -166,7 +160,11 @@ private fun AlertCard(
  * leitura (outra língua, texto cortado) vêm logo a seguir ao título, que é o que eles explicam.
  */
 @Composable
-private fun NoAlertCard(result: Analysis.NoAlert, listen: @Composable () -> Unit) {
+private fun NoAlertCard(
+    result: Analysis.NoAlert,
+    listen: @Composable () -> Unit,
+    onAlreadyActed: () -> Unit,
+) {
     val weak = shownSignals(result.weakSignals, result.notes)
     NeutralCard {
         CardTitle(noAlertTitle(result), icon = R.drawable.ic_question)
@@ -182,11 +180,26 @@ private fun NoAlertCard(result: Analysis.NoAlert, listen: @Composable () -> Unit
         listen()
         LinkWarning(result.notes)
         BodyText(R.string.result_no_alert_explanation)
+        // Uma burla pode escapar à app: quem já pagou tem de ter o atalho também aqui.
+        AlreadyActedButton(onAlreadyActed)
         if (weak.isNotEmpty()) {
             SectionTitle(R.string.result_weak_signals_title)
             SignalList(weak)
         }
     }
+}
+
+/**
+ * Para quem já pagou ou já carregou no link: vai direto ao guia "Já caí numa burla", sem ter de
+ * voltar ao início e descobrir o terceiro botão.
+ */
+@Composable
+private fun AlreadyActedButton(onClick: () -> Unit) {
+    BigTonalButton(
+        text = R.string.result_already_acted,
+        onClick = onClick,
+        icon = R.drawable.ic_lifebuoy,
+    )
 }
 
 @Composable
@@ -263,9 +276,14 @@ internal fun CardTitle(@StringRes text: Int, @DrawableRes icon: Int? = null) {
     }
 }
 
+/** O título de uma secção. É um cabeçalho: com o TalkBack salta-se de secção em secção. */
 @Composable
 internal fun SectionTitle(@StringRes text: Int) {
-    Text(text = stringResource(text), style = MaterialTheme.typography.titleLarge)
+    Text(
+        text = stringResource(text),
+        style = MaterialTheme.typography.titleLarge,
+        modifier = Modifier.semantics { heading() },
+    )
 }
 
 @Composable

@@ -52,11 +52,13 @@ fun SettingsScreen(
         RelativeSettings()
         ContentCard {
             SectionTitle(R.string.settings_language)
-            Choice(R.string.language_portuguese, language == AppLanguage.PORTUGUESE) {
-                onLanguage(AppLanguage.PORTUGUESE)
-            }
-            Choice(R.string.language_english, language == AppLanguage.ENGLISH) {
-                onLanguage(AppLanguage.ENGLISH)
+            Choices {
+                Choice(R.string.language_portuguese, language == AppLanguage.PORTUGUESE) {
+                    onLanguage(AppLanguage.PORTUGUESE)
+                }
+                Choice(R.string.language_english, language == AppLanguage.ENGLISH) {
+                    onLanguage(AppLanguage.ENGLISH)
+                }
             }
         }
         VoiceSettings(voiceSlow, onVoiceSlow, onTryVoice, speech)
@@ -64,11 +66,13 @@ fun SettingsScreen(
             ContentCard {
                 SectionTitle(R.string.settings_messages)
                 BodyText(R.string.settings_messages_help)
-                Choice(R.string.settings_messages_yes, consent == Consent.YES) {
-                    onConsent(Consent.YES)
-                }
-                Choice(R.string.settings_messages_no, consent != Consent.YES) {
-                    onConsent(Consent.NO)
+                Choices {
+                    Choice(R.string.settings_messages_yes, consent == Consent.YES) {
+                        onConsent(Consent.YES)
+                    }
+                    Choice(R.string.settings_messages_no, consent != Consent.YES) {
+                        onConsent(Consent.NO)
+                    }
                 }
                 PrivacyNotice()
             }

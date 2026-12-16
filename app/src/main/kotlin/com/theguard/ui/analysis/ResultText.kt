@@ -9,6 +9,7 @@ import com.theguard.core.detect.Signal
 import com.theguard.core.detect.UnreadableReason
 import com.theguard.core.rules.RuleBook
 import com.theguard.core.rules.Weight
+import com.theguard.ui.guide.remoteAppsLine
 
 // Que textos correspondem a cada resultado. O ecrã e a leitura em voz alta usam os mesmos;
 // a ordem está escrita duas vezes (nos cartões e em spokenLines): mudar nos dois sítios.
@@ -143,8 +144,14 @@ internal fun problemText(problem: InputProblem): Int = when (problem) {
  * nunca é lida.
  *
  * @param problem o aviso que está por cima do resultado, por exemplo quando colar falhou.
+ * @param remoteApps as aplicações de controlo à distância instaladas: o aviso delas é lido no
+ * alerta que fala nisso, no sítio onde está no ecrã.
  */
-internal fun spokenLines(result: Analysis, problem: InputProblem? = null): List<Line> = buildList {
+internal fun spokenLines(
+    result: Analysis,
+    problem: InputProblem? = null,
+    remoteApps: List<String> = emptyList(),
+): List<Line> = buildList {
     fun text(@StringRes id: Int) = add(Line.Resource(id))
     fun linkWarning(notes: Set<InputNote>) {
         if (InputNote.HAS_LINK in notes) {
@@ -157,6 +164,10 @@ internal fun spokenLines(result: Analysis, problem: InputProblem? = null): List<
         is Analysis.Alert -> {
             text(R.string.result_alert_title)
             text(R.string.result_alert_now)
+            if (remoteApps.isNotEmpty() && mentionsRemoteAccess(result)) {
+                text(R.string.remote_warning_title)
+                add(remoteAppsLine(remoteApps))
+            }
             linkWarning(result.notes)
             text(alertAdvice(result.signals).textRes)
             val reasons = shownSignals(result.signals, result.notes)

@@ -1,5 +1,6 @@
 package com.theguard.ui.home
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -7,8 +8,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import com.theguard.R
 import com.theguard.collect.Feedback
 import com.theguard.ui.analysis.BodyText
@@ -16,8 +17,7 @@ import com.theguard.ui.analysis.SectionTitle
 import com.theguard.ui.common.BigTonalButton
 import com.theguard.ui.common.ContentCard
 import com.theguard.ui.common.QuietButton
-
-private const val SNIPPET_MAX_LINES = 4
+import com.theguard.ui.common.announced
 
 /**
  * "Ajude-nos a melhorar": pergunta se uma mensagem verificada antes era mesmo uma burla. Não diz
@@ -36,15 +36,18 @@ fun FeedbackCard(snippet: String?, thanked: Boolean, onAnswer: (Feedback) -> Uni
         ContentCard {
             SectionTitle(R.string.feedback_title)
             BodyText(R.string.feedback_intro)
-            if (showSnippet) {
-                Text(
-                    text = stringResource(R.string.feedback_quote, snippet),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = SNIPPET_MAX_LINES,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            } else {
+            // A zona já existe antes de o excerto aparecer, para o TalkBack o anunciar. O excerto
+            // é curto (SNIPPET_CHARS): vai inteiro, mesmo com a letra grande.
+            Column(modifier = Modifier.announced()) {
+                if (showSnippet) {
+                    Text(
+                        text = stringResource(R.string.feedback_quote, snippet),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            if (!showSnippet) {
                 QuietButton(R.string.feedback_show, onClick = { showSnippet = true })
             }
             SectionTitle(R.string.feedback_question)
@@ -52,9 +55,13 @@ fun FeedbackCard(snippet: String?, thanked: Boolean, onAnswer: (Feedback) -> Uni
             BigTonalButton(R.string.feedback_not_scam, onClick = { onAnswer(Feedback.NOT_SCAM) })
             BigTonalButton(R.string.feedback_unsure, onClick = { onAnswer(Feedback.UNSURE) })
         }
-    } else if (thanked) {
-        ContentCard {
-            BodyText(R.string.feedback_thanks)
+    }
+    // Também está sempre no ecrã: o "Obrigado" substitui o botão carregado e tem de ser anunciado.
+    Column(modifier = Modifier.announced()) {
+        if (snippet == null && thanked) {
+            ContentCard {
+                BodyText(R.string.feedback_thanks)
+            }
         }
     }
 }

@@ -62,6 +62,19 @@ class StringsTest {
     }
 
     @Test
+    fun `os erros de abrir outra app dizem o que fazer a seguir`() {
+        val nextStep = mapOf(
+            "share_problem" to ("familiar" to "relative"),
+            "settings_relative_no_contacts" to ("familiar" to "relative"),
+            "guide_report_online_problem" to ("Polícia Judiciária" to "Polícia Judiciária"),
+        )
+        for ((name, words) in nextStep) {
+            assertTrue(name, words.first in ptText(name))
+            assertTrue(name, words.second in enText(name))
+        }
+    }
+
+    @Test
     fun `um link chama-se sempre link, porque ligar e telefonar`() {
         val withLigacao = portuguese.filter { Regex("""liga[cç](ão|ões)""", RegexOption.IGNORE_CASE).containsMatchIn(it) }
 

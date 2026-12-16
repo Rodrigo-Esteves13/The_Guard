@@ -19,7 +19,13 @@ internal data class FamilyCheckText(
     val body: List<Int>,
     @StringRes val yes: Int?,
     @StringRes val no: Int?,
-)
+) {
+    /**
+     * Uma pergunta com duas respostas. As duas têm de se ver sem deslocar, mesmo com a letra
+     * grande, por isso o texto por cima delas é curto (há um teste).
+     */
+    val isQuestion: Boolean get() = no != null
+}
 
 /** Textos de cada ponto. O `when` obriga a dar texto a um ponto novo. */
 internal fun familyTextOf(check: FamilyCheck): FamilyCheckText = when (check) {

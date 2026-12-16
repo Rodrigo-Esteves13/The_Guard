@@ -5,6 +5,7 @@ import com.theguard.core.detect.Analysis
 import com.theguard.core.detect.InputNote
 import com.theguard.core.detect.Signal
 import com.theguard.core.detect.UnreadableReason
+import com.theguard.ui.guide.remoteAppsLine
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -249,6 +250,36 @@ class ResultTextTest {
         assertFalse(mentionsRemoteAccess(Analysis.Alert(listOf(Signal("money", "D.")), emptySet())))
         assertFalse(mentionsRemoteAccess(Analysis.Unreadable(UnreadableReason.EMPTY)))
         assertFalse(mentionsRemoteAccess(null))
+    }
+
+    @Test
+    fun `o aviso das apps de controlo remoto e lido logo a seguir as ordens`() {
+        val result = Analysis.Alert(listOf(Signal("remote-access", "Motivo.")), emptySet())
+        val apps = listOf("AnyDesk", "RustDesk")
+
+        assertEquals(
+            listOf(
+                resource(R.string.result_alert_title),
+                resource(R.string.result_alert_now),
+                resource(R.string.remote_warning_title),
+                remoteAppsLine(apps),
+                resource(R.string.result_advice_remote),
+            ),
+            spokenLines(result, remoteApps = apps).take(5),
+        )
+    }
+
+    @Test
+    fun `sem apps instaladas ou sem falar nelas o aviso nao e lido`() {
+        val remote = Analysis.Alert(listOf(Signal("remote-access", "Motivo.")), emptySet())
+        val other = Analysis.Alert(listOf(Signal("money", "Dinheiro.")), emptySet())
+        val warning = resource(R.string.remote_warning_title)
+
+        assertFalse(warning in spokenLines(remote))
+        assertFalse(warning in spokenLines(other, remoteApps = listOf("AnyDesk")))
+        // Sem alerta o cartão não mostra o aviso, por isso também não se lê.
+        val quiet = Analysis.NoAlert(listOf(Signal("remote-access", "Motivo.")), emptySet())
+        assertFalse(warning in spokenLines(quiet, remoteApps = listOf("AnyDesk")))
     }
 
     @Test

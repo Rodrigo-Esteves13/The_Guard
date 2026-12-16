@@ -5,6 +5,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import com.theguard.R
 import com.theguard.collect.Consent
@@ -15,19 +17,32 @@ import com.theguard.ui.common.BigTonalButton
 import com.theguard.ui.common.ContentCard
 import com.theguard.ui.common.GuardScreen
 import com.theguard.ui.common.ListenControls
-import com.theguard.ui.common.ScreenHeader
 import com.theguard.ui.theme.GuardTheme
 
-/** O que se explica antes de perguntar, pela ordem em que se lê. */
-internal val ConsentLines = listOf(
+/** O que se explica por baixo dos botões, para quem quiser saber mais antes de responder. */
+private val ConsentDetails = listOf(
     R.string.consent_why,
     R.string.consent_removed,
     R.string.consent_where,
 )
 
 /**
+ * O que se lê em voz alta, pela ordem do ecrã: a pergunta, o essencial, as duas respostas que se
+ * podem dar e o resto da explicação.
+ */
+internal val ConsentSpeech = listOf(
+    R.string.consent_question,
+    R.string.consent_short,
+    R.string.consent_yes,
+    R.string.consent_no,
+) + ConsentDetails
+
+/**
  * A pergunta que se faz uma vez, antes de guardar seja o que for. Os dois botões são iguais, para
  * "não" ser tão fácil como "sim".
+ *
+ * Este ecrã substitui o início, por isso a pergunta, o essencial e os dois botões vêm no topo:
+ * com os parágrafos por cima, os botões ficavam fora do ecrã e não havia como sair daqui.
  */
 @Composable
 fun ConsentScreen(
@@ -42,19 +57,19 @@ fun ConsentScreen(
         onChoose(choice)
     }
     GuardScreen(modifier = modifier) {
-        ScreenHeader(title = R.string.consent_title, icon = R.drawable.ic_shield)
-        val spoken = (ConsentLines + R.string.consent_question).map { stringResource(it) }
-        ListenControls(joinForSpeech(spoken), speech, onListen, onStopListening)
-        ContentCard {
-            ConsentLines.forEach { BodyText(it) }
-        }
         Text(
             text = stringResource(R.string.consent_question),
             style = MaterialTheme.typography.headlineSmall,
+            modifier = Modifier.semantics { heading() },
         )
+        BodyText(R.string.consent_short)
         BigTonalButton(R.string.consent_yes, onClick = { choose(Consent.YES) })
         BigTonalButton(R.string.consent_no, onClick = { choose(Consent.NO) })
-        // Depois dos botões, para não empurrar a pergunta para fora do ecrã.
+        val spoken = ConsentSpeech.map { stringResource(it) }
+        ListenControls(joinForSpeech(spoken), speech, onListen, onStopListening)
+        ContentCard {
+            ConsentDetails.forEach { BodyText(it) }
+        }
         PrivacyNotice()
     }
 }

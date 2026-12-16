@@ -1,9 +1,11 @@
 package com.theguard.ui.guide
 
+import android.os.SystemClock
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -17,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -44,6 +47,7 @@ import com.theguard.ui.common.ItemSpacing
 import com.theguard.ui.common.ListenControls
 import com.theguard.ui.common.QuietButton
 import com.theguard.ui.common.ScreenHeader
+import com.theguard.ui.common.TapGuard
 import com.theguard.ui.theme.GuardTheme
 
 private val NoticePadding = 16.dp
@@ -88,6 +92,10 @@ fun ScamGuideScreen(
     // Mudar de passo cala a leitura do anterior.
     LaunchedEffect(step) { onStopListening() }
 
+    // Um segundo toque logo a seguir, frequente em quem tem as mãos a tremer, saltava um passo.
+    val tapGuard = remember { TapGuard(SystemClock::uptimeMillis) }
+    LaunchedEffect(step) { tapGuard.changed() }
+
     val scrollState = rememberScrollState()
     // O passo novo começa a ver-se de cima. Rodar o telemóvel não mexe: o passo é o mesmo.
     var shownStep by rememberSaveable { mutableStateOf(step) }
@@ -124,10 +132,10 @@ fun ScamGuideScreen(
             total = total,
             remoteApps = remoteApps,
             resumed = resumed,
-            onNext = onNext,
+            onNext = { if (tapGuard.accepts()) onNext() },
             onPrevious = onPrevious,
             onRestart = onRestart,
-            onFinish = onFinish,
+            onFinish = { if (tapGuard.accepts()) onFinish() },
             modifier = modifier,
             onBack = onBack,
             scrollState = scrollState,
@@ -139,7 +147,7 @@ fun ScamGuideScreen(
     }
 }
 
-/** Um passo do guia, com o "Passo seguinte" preso no fundo do ecrã. */
+/** Um passo do guia, com o "Passo seguinte" preso no fundo. No do banco, "Ligar" vem no topo. */
 @Composable
 private fun StepScreen(
     step: ScamStep,
@@ -190,14 +198,18 @@ private fun StepScreen(
         },
     ) {
         ScreenHeader(title = R.string.guide_title, icon = R.drawable.ic_lifebuoy)
-        if (resumed) {
-            Text(
-                text = stringResource(R.string.guide_resumed),
-                style = MaterialTheme.typography.titleMedium,
-            )
-            BigTonalButton(R.string.guide_restart, onClick = { asksRestart = true })
+        if (resumed && !callsBank) {
+            ResumedNotice(onRestart = { asksRestart = true })
         }
         GuideProgress(number, total)
+        // Ligar ao banco é o mais urgente: o botão vem logo aqui, antes do texto, do "Ouvir" e do
+        // convite a recomeçar. Por baixo deles ficava fora do ecrã, com o "Passo seguinte" à vista.
+        if (callsBank) {
+            CallBankButton()
+            if (resumed) {
+                ResumedNotice(onRestart = { asksRestart = true })
+            }
+        }
         // Antes do texto, para quem tem dificuldade em ler ver logo o botão.
         val lines = guideSpeech(step, number, total, apps, resumed)
         val spoken = joinForSpeech(lines.map { lineText(it) })
@@ -205,7 +217,6 @@ private fun StepScreen(
         StepContent(step, number, total, apps)
         when (step) {
             ScamStep.ASK_FOR_HELP -> familyCall()
-            ScamStep.CALL_BANK -> CallBankButton()
             ScamStep.REPORT -> ReportButtons()
             else -> Unit
         }
@@ -216,6 +227,16 @@ private fun StepScreen(
             QuietButton(R.string.guide_restart, onClick = { asksRestart = true })
         }
     }
+}
+
+/** Ao retomar o guia a meio: o que ficou para trás pode ser de uma burla antiga. */
+@Composable
+private fun ColumnScope.ResumedNotice(onRestart: () -> Unit) {
+    Text(
+        text = stringResource(R.string.guide_resumed),
+        style = MaterialTheme.typography.titleMedium,
+    )
+    BigTonalButton(R.string.guide_restart, onClick = onRestart)
 }
 
 /**
@@ -337,6 +358,7 @@ private fun RemoteAppsNotice(remoteApps: List<String>) {
             Text(
                 text = stringResource(R.string.guide_remote_title),
                 style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.semantics { heading() },
             )
             Text(
                 text = lineText(remoteAppsLine(remoteApps)),

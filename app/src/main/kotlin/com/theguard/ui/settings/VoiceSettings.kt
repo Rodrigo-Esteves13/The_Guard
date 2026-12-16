@@ -22,8 +22,10 @@ internal fun VoiceSettings(
 ) {
     ContentCard {
         SectionTitle(R.string.settings_voice)
-        Choice(R.string.settings_voice_normal, !slow) { onSlow(false) }
-        Choice(R.string.settings_voice_slow, slow) { onSlow(true) }
+        Choices {
+            Choice(R.string.settings_voice_normal, !slow) { onSlow(false) }
+            Choice(R.string.settings_voice_slow, slow) { onSlow(true) }
+        }
         val sample = stringResource(R.string.settings_voice_sample)
         BigTonalButton(
             text = R.string.settings_voice_try,

@@ -40,6 +40,7 @@ import com.theguard.ui.common.BigButton
 import com.theguard.ui.common.BigTonalButton
 import com.theguard.ui.common.CardInnerPadding
 import com.theguard.ui.common.hasRoomForDecoration
+import com.theguard.ui.guide.ReportButtons
 import com.theguard.ui.theme.AlertColors
 import com.theguard.ui.theme.alertColors
 
@@ -151,6 +152,11 @@ private fun AlertCard(
                 SignalList(reasons)
             }
             NoteList(result.notes)
+            // Fazer queixa vem no fim: primeiro proteger-se, depois avisar quem pode travar a burla.
+            HorizontalDivider(color = LocalContentColor.current.copy(alpha = DIVIDER_ALPHA))
+            SectionTitle(R.string.result_report_title)
+            BodyText(R.string.result_report_body)
+            ReportButtons()
         }
     }
 }

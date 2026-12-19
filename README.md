@@ -121,7 +121,8 @@ de volta a ele.
   botão para experimentar a voz. Sem voz, a app avisa e o texto continua no ecrã.
 - **O resultado:** o veredito aparece primeiro. Com alerta, diz o que não fazer, dá um conselho
   conforme o tipo de burla (número novo, ameaça, apoio à distância ou código) e tem o botão
-  "Já paguei ou carreguei no link", que abre o guia. Sem alerta numa mensagem que foi avaliada,
+  "Já paguei ou carreguei no link", que abre o guia.
+  No fim do alerta, "Quer fazer queixa?" tem os mesmos botões de queixa do guia. Sem alerta numa mensagem que foi avaliada,
   diz em grande "Pode ser burla na mesma"; com um link ou um sinal fraco, o título é "Não dá para
   ter a certeza". Uma mensagem noutra língua (inglês, espanhol ou francês), ou cortada por ser muito
   longa, sem alerta, diz "Não consegui avaliar" em vez de "Sem sinais detetados".
@@ -401,7 +402,7 @@ ou emulador com a app instalada. Os casos de análise começam em "Isto é burla
 | App fechada a meio do guia | No guia ("Paguei ou enviei dinheiro"), avançar até ao passo 3, fechar a app nos recentes e abrir outra vez | O início diz "Parou no passo 3 de 6"; o guia abre no passo 3 e oferece recomeçar |
 | Terminar o guia | Carregar em "Terminar" no último passo | Volta ao início; o guia recomeça na pergunta |
 | Do alerta para o guia | Num alerta, carregar em "Já paguei ou carreguei no link" | Abre o guia; o voltar do telemóvel regressa ao resultado |
-| Apoio e queixa | No passo "Faça queixa", carregar em cada botão | Abre o marcador com 800 219 090; abre a página da Queixa Eletrónica |
+| Apoio e queixa | No passo "Faça queixa", e no fim de um alerta em «Quer fazer queixa?», carregar em cada botão | Abre o marcador com 800 219 090; abre a página da Queixa Eletrónica |
 | É mesmo da família? | Responder "Já liguei", "Sim, atendeu" e "Não, não foi" | "É burla", sem pagar; o voltar do telemóvel recua uma pergunta |
 | Voltar à análise | Analisar uma mensagem, voltar ao início e abrir "Isto é burla?" | Ecrã limpo |
 | Partilha a meio de um guia | Com um guia aberto, partilhar uma mensagem | Abre a análise; o guia mantém o passo |

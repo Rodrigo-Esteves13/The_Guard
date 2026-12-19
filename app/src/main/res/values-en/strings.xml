@@ -47,6 +47,8 @@
     <string name="result_weak_signals_title">Things to keep in mind</string>
     <string name="result_no_alert_now">It may still be a scam.\nConfirm before you reply or pay.</string>
     <string name="result_already_acted">I already paid or tapped the link</string>
+    <string name="result_report_title">Do you want to report it?</string>
+    <string name="result_report_body">You do not need to have paid to report it. It helps the police stop this scam. Do not delete the message: it is the evidence.</string>
     <string name="result_share">Send to a relative</string>
     <string name="share_intro">I got this message and I am not sure if it is a scam. Can you help me check?</string>
     <string name="share_verdict">The Guard app says: %1$s</string>

@@ -73,6 +73,7 @@ internal fun AnalysisFeedback(
     listen: @Composable () -> Unit = {},
     onFamilyCheck: () -> Unit = {},
     onAlreadyActed: () -> Unit = {},
+    realStep: RealStep = RealStep(),
     remoteWarning: @Composable () -> Unit = {},
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(CardSpacing)) {
@@ -80,7 +81,8 @@ internal fun AnalysisFeedback(
             ProblemCard(problem)
         }
         when (result) {
-            is Analysis.Alert -> AlertCard(result, listen, onFamilyCheck, onAlreadyActed, remoteWarning)
+            is Analysis.Alert ->
+                AlertCard(result, listen, onFamilyCheck, onAlreadyActed, realStep, remoteWarning)
             is Analysis.NoAlert -> NoAlertCard(result, listen, onAlreadyActed)
             is Analysis.Unreadable -> UnreadableCard(result.reason, listen)
             null -> Unit
@@ -105,6 +107,7 @@ private fun AlertCard(
     listen: @Composable () -> Unit,
     onFamilyCheck: () -> Unit,
     onAlreadyActed: () -> Unit,
+    realStep: RealStep,
     remoteWarning: @Composable () -> Unit,
 ) {
     val colors = alertColors()
@@ -146,6 +149,7 @@ private fun AlertCard(
                 )
             }
             AlreadyActedButton(onAlreadyActed)
+            RealMessageStep(realStep)
             if (reasons.isNotEmpty()) {
                 HorizontalDivider(color = LocalContentColor.current.copy(alpha = DIVIDER_ALPHA))
                 SectionTitle(R.string.result_reasons_title)
@@ -206,6 +210,38 @@ private fun AlreadyActedButton(onClick: () -> Unit) {
         onClick = onClick,
         icon = R.drawable.ic_lifebuoy,
     )
+}
+
+/**
+ * O estado e as ações do passo "Acho que esta mensagem é verdadeira".
+ *
+ * @param howShown já se mostra como confirmar (e o botão "Já confirmei").
+ * @param thanked a pessoa já disse que confirmou: mostra-se o agradecimento.
+ */
+internal data class RealStep(
+    val howShown: Boolean = false,
+    val thanked: Boolean = false,
+    val onThinks: () -> Unit = {},
+    val onConfirmed: () -> Unit = {},
+)
+
+/**
+ * Para quem acha que o alerta é um falso alarme. A app não dá razão a ninguém: manda confirmar
+ * por outro canal, e só depois de a pessoa confirmar é que a resposta segue para a recolha.
+ * O agradecimento não diz que a mensagem é segura.
+ */
+@Composable
+private fun RealMessageStep(step: RealStep) {
+    if (!step.howShown) {
+        BigTonalButton(text = R.string.result_real_think, onClick = step.onThinks)
+        return
+    }
+    BodyText(R.string.result_real_how)
+    if (step.thanked) {
+        BodyText(R.string.result_real_thanks)
+    } else {
+        BigTonalButton(text = R.string.result_real_confirmed, onClick = step.onConfirmed)
+    }
 }
 
 @Composable

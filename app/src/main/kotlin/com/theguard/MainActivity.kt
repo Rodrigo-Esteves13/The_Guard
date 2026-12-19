@@ -37,6 +37,7 @@ class MainActivity : ComponentActivity() {
         AnalysisViewModel.factory(
             loadDetector = { chosenDetector(app) },
             onAnalyzed = collectorFor(app)::onAnalyzed,
+            onAnswered = collectorFor(app)::answerNow,
         )
     }
     private val arenaViewModel: ArenaViewModel by viewModels {

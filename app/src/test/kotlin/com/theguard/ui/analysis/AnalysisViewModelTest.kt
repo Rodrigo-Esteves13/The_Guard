@@ -1,5 +1,6 @@
 package com.theguard.ui.analysis
 
+import com.theguard.collect.Feedback
 import com.theguard.core.detect.Analysis
 import com.theguard.core.detect.InputNote
 import com.theguard.core.detect.MessageAnalyzer
@@ -8,6 +9,7 @@ import com.theguard.core.rules.RuleDetector
 import com.theguard.share.SharedInput
 import com.theguard.ui.common.MAX_INPUT_CHARS
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -179,9 +181,10 @@ class AnalysisViewModelTest {
     @Test
     fun `cada analise e entregue a recolha, com a mensagem e o resultado`() {
         val received = mutableListOf<Pair<String, Analysis>>()
-        val viewModel = AnalysisViewModel(MessageAnalyzer(RuleDetector())) { message, result ->
-            received += message to result
-        }
+        val viewModel = AnalysisViewModel(
+            MessageAnalyzer(RuleDetector()),
+            onAnalyzed = { message, result -> received += message to result },
+        )
 
         viewModel.onMessageChange(SCAM)
         assertTrue(received.isEmpty())
@@ -221,6 +224,75 @@ class AnalysisViewModelTest {
         viewModel.edit()
 
         assertEquals(AnalysisUiState(message = SCAM), viewModel.state)
+    }
+
+    @Test
+    fun `acho que e verdadeira mostra o passo de confirmar, so num alerta`() {
+        viewModel.paste(ORDINARY)
+        viewModel.thinksReal()
+        assertFalse(viewModel.state.realHowShown)
+
+        viewModel.paste(SCAM)
+        assertFalse(viewModel.state.realHowShown)
+        viewModel.thinksReal()
+
+        assertTrue(viewModel.state.realHowShown)
+        assertFalse(viewModel.state.realThanked)
+    }
+
+    @Test
+    fun `o passo volta ao inicio com mensagem nova, nova analise, editar ou limpar`() {
+        fun shown() = viewModel.apply {
+            paste(SCAM)
+            thinksReal()
+        }.state.realHowShown
+
+        assertTrue(shown())
+        viewModel.onMessageChange(SCAM)
+        assertFalse(viewModel.state.realHowShown)
+
+        assertTrue(shown())
+        viewModel.analyze()
+        assertFalse(viewModel.state.realHowShown)
+
+        assertTrue(shown())
+        viewModel.edit()
+        assertFalse(viewModel.state.realHowShown)
+
+        assertTrue(shown())
+        viewModel.clear()
+        assertFalse(viewModel.state.realHowShown)
+
+        assertTrue(shown())
+        viewModel.onShared(SharedInput.Text(SCAM))
+        assertFalse(viewModel.state.realHowShown)
+    }
+
+    @Test
+    fun `a confirmacao e entregue como nao e burla, uma so vez e so depois do passo`() {
+        val answers = mutableListOf<Feedback>()
+        val viewModel = AnalysisViewModel(
+            MessageAnalyzer(RuleDetector()),
+            onAnswered = { answers += it },
+        )
+        viewModel.paste(SCAM)
+
+        viewModel.confirmedReal()
+        assertTrue(answers.isEmpty())
+
+        viewModel.thinksReal()
+        viewModel.confirmedReal()
+        viewModel.confirmedReal()
+
+        assertEquals(listOf(Feedback.NOT_SCAM), answers)
+        assertTrue(viewModel.state.realThanked)
+
+        // Uma análise nova volta a deixar responder.
+        viewModel.paste(SCAM)
+        assertFalse(viewModel.state.realThanked)
+        viewModel.thinksReal()
+        viewModel.confirmedReal()
+        assertEquals(listOf(Feedback.NOT_SCAM, Feedback.NOT_SCAM), answers)
     }
 
     @Test

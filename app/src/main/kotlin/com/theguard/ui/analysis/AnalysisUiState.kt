@@ -19,10 +19,15 @@ enum class InputProblem {
  * @property problem não foi possível obter texto ao colar ou ao partilhar.
  * @property answerId número da análise, diferente de cada vez, mesmo que a resposta saia igual:
  * é assim que o ecrã sabe que há uma resposta nova. Zero quando não há resposta.
+ * @property realHowShown a pessoa carregou em "Acho que esta mensagem é verdadeira": mostra-se como
+ * confirmar e o botão "Já confirmei". Volta a falso com qualquer mensagem ou análise nova.
+ * @property realThanked a pessoa disse que já confirmou: mostra-se o agradecimento.
  */
 data class AnalysisUiState(
     val message: String = "",
     val result: Analysis? = null,
     val problem: InputProblem? = null,
     val answerId: Int = 0,
+    val realHowShown: Boolean = false,
+    val realThanked: Boolean = false,
 )

@@ -78,6 +78,8 @@ private val HowToSteps = listOf(
  * vê-se sem deslocar. Nesse caso [familyCall] não aparece, para não haver dois. O erro da chamada
  * fica no estado que recebe e mostra-se no topo, porque a zona presa não desloca.
  * @param onAlreadyActed abre "Já caí numa burla", pelo botão "Já paguei ou carreguei no link".
+ * @param onThinksReal "Acho que esta mensagem é verdadeira", no alerta: mostra como confirmar.
+ * @param onConfirmedReal "Já confirmei: é verdadeira": a resposta segue para a recolha.
  * @param remoteApps as aplicações de controlo à distância instaladas. No alerta de uma mensagem
  * que fala nisso aparecem num aviso, que também é lido em voz alta.
  */
@@ -97,6 +99,8 @@ fun AnalysisScreen(
     onFamilyCheck: () -> Unit = {},
     quickCall: @Composable (MutableState<CallProblem?>) -> Unit = {},
     onAlreadyActed: () -> Unit = {},
+    onThinksReal: () -> Unit = {},
+    onConfirmedReal: () -> Unit = {},
     remoteApps: List<String> = emptyList(),
 ) {
     val context = LocalContext.current
@@ -226,6 +230,12 @@ fun AnalysisScreen(
                     },
                     onFamilyCheck = onFamilyCheck,
                     onAlreadyActed = onAlreadyActed,
+                    realStep = RealStep(
+                        howShown = state.realHowShown,
+                        thanked = state.realThanked,
+                        onThinks = onThinksReal,
+                        onConfirmed = onConfirmedReal,
+                    ),
                     remoteWarning = {
                         // Sem bloco à parte: entra no que o TalkBack anuncia com o resultado.
                         if (mentionsRemoteAccess(state.result)) {

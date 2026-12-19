@@ -47,6 +47,10 @@
     <string name="result_weak_signals_title">Things to keep in mind</string>
     <string name="result_no_alert_now">It may still be a scam.\nConfirm before you reply or pay.</string>
     <string name="result_already_acted">I already paid or tapped the link</string>
+    <string name="result_real_think">I think this message is genuine</string>
+    <string name="result_real_how">Confirm before you reply: call the person or the company on the number you already had, never the one in the message.</string>
+    <string name="result_real_confirmed">I have checked: it is genuine</string>
+    <string name="result_real_thanks">Thank you. If it turns out to be a scam, it is never too late to stop.</string>
     <string name="result_report_title">Do you want to report it?</string>
     <string name="result_report_body">You do not need to have paid to report it. It helps the police stop this scam. Do not delete the message: it is the evidence.</string>
     <string name="result_share">Send to a relative</string>

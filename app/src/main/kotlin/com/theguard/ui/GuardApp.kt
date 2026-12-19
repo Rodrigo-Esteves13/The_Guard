@@ -210,6 +210,8 @@ fun GuardApp(
                             speaker.stop()
                             navigation.openFromResult(Screen.SCAM_GUIDE)
                         },
+                        onThinksReal = analysis::thinksReal,
+                        onConfirmedReal = analysis::confirmedReal,
                         remoteApps = apps,
                     )
                 }

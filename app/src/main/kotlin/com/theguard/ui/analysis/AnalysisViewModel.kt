@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.theguard.collect.Feedback
 import com.theguard.core.detect.Analysis
 import com.theguard.core.detect.Detector
 import com.theguard.core.detect.MessageAnalyzer
@@ -20,10 +21,13 @@ import com.theguard.ui.common.limitInput
  * @param analyzer faz a análise com o detetor escolhido em `detect/ChosenApproach.kt`.
  * @param onAnalyzed recebe cada análise feita. Na app é a recolha, que só guarda alguma coisa se
  * a pessoa tiver dito que sim.
+ * @param onAnswered recebe a resposta da pessoa sobre a análise atual (hoje só "não é burla", depois
+ * de ela confirmar por outro canal). Na app é a recolha, que só regista com autorização.
  */
 class AnalysisViewModel(
     private val analyzer: MessageAnalyzer,
     private val onAnalyzed: (String, Analysis) -> Unit = { _, _ -> },
+    private val onAnswered: (Feedback) -> Unit = {},
 ) : ViewModel() {
 
     var state: AnalysisUiState by mutableStateOf(AnalysisUiState())
@@ -38,8 +42,29 @@ class AnalysisViewModel(
 
     fun analyze() {
         val result = analyzer.analyze(state.message)
-        state = state.copy(result = result, problem = null, answerId = ++analyses)
+        state = state.copy(
+            result = result,
+            problem = null,
+            answerId = ++analyses,
+            realHowShown = false,
+            realThanked = false,
+        )
         onAnalyzed(state.message, result)
+    }
+
+    /** "Acho que esta mensagem é verdadeira": mostra como confirmar. Só num alerta. */
+    fun thinksReal() {
+        if (state.result is Analysis.Alert) state = state.copy(realHowShown = true)
+    }
+
+    /**
+     * "Já confirmei: é verdadeira". Só depois de a pessoa ver como confirmar, e só uma vez por
+     * análise. Se ela não autorizou guardar mensagens, a recolha não faz nada.
+     */
+    fun confirmedReal() {
+        if (!state.realHowShown || state.realThanked) return
+        state = state.copy(realThanked = true)
+        onAnswered(Feedback.NOT_SCAM)
     }
 
     /**
@@ -92,9 +117,12 @@ class AnalysisViewModel(
         fun factory(
             loadDetector: () -> Detector,
             onAnalyzed: (String, Analysis) -> Unit,
+            onAnswered: (Feedback) -> Unit,
         ): ViewModelProvider.Factory =
             viewModelFactory {
-                initializer { AnalysisViewModel(MessageAnalyzer(loadDetector()), onAnalyzed) }
+                initializer {
+                    AnalysisViewModel(MessageAnalyzer(loadDetector()), onAnalyzed, onAnswered)
+                }
             }
     }
 }

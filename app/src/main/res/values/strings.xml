@@ -53,6 +53,10 @@
     <!-- Ações no resultado -->
     <string name="result_no_alert_now">Pode ser burla na mesma.\nConfirme antes de responder ou pagar.</string>
     <string name="result_already_acted">Já paguei ou carreguei no link</string>
+    <string name="result_real_think">Acho que esta mensagem é verdadeira</string>
+    <string name="result_real_how">Confirme antes de responder: ligue à pessoa ou à empresa para o número que já tinha, nunca para o da mensagem.</string>
+    <string name="result_real_confirmed">Já confirmei: é verdadeira</string>
+    <string name="result_real_thanks">Obrigado. Se for burla, nunca é tarde para parar.</string>
     <string name="result_report_title">Quer fazer queixa?</string>
     <string name="result_report_body">Não precisa de ter pago para fazer queixa. Ajuda a polícia a travar esta burla. Não apague a mensagem: é a prova.</string>
     <string name="result_share">Enviar a um familiar</string>

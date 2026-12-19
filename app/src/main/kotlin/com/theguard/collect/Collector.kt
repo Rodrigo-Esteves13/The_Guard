@@ -74,12 +74,20 @@ class Collector(
             store.samples().forEach { sink.delete(it.id) }
             store.saveSamples(emptyList())
             question = null
+            current = null
             thanked = false
         }
     }
 
+    /**
+     * A mensagem da análise atual, se foi enviada. Só em memória: é por ela que [answerNow]
+     * responde. Cada análise nova começa sem ela.
+     */
+    private var current: SentSample? = null
+
     /** Chamado a cada análise em "Isto é burla?". */
     fun onAnalyzed(message: String, result: Analysis) {
+        current = null
         val (alert, signals, notes) = when (result) {
             is Analysis.Alert -> Triple(true, result.signals, result.notes)
             is Analysis.NoAlert -> Triple(false, result.weakSignals, result.notes)
@@ -96,7 +104,11 @@ class Collector(
         if (text.isEmpty()) return
         val samples = store.samples()
         val fingerprint = text.hashCode()
-        if (samples.any { it.fingerprint == fingerprint }) return
+        val known = samples.firstOrNull { it.fingerprint == fingerprint }
+        if (known != null) {
+            current = known
+            return
+        }
 
         // Só identificadores de regras: os sinais de outro detetor podem ser palavras da mensagem,
         // que não passaram pela limpeza, e a base de dados recusava-os.
@@ -106,7 +118,24 @@ class Collector(
         store.markDatabaseUsed()
         val sent = SentSample(id, fingerprint, clock(), snippetOf(text))
         store.saveSamples(samples + sent)
+        current = sent
         thanked = false
+    }
+
+    /**
+     * A pessoa confirmou por outro canal e responde já, sobre a mensagem que acabou de verificar,
+     * sem esperar pela pergunta do dia seguinte. Não faz nada sem autorização, sem base de dados
+     * ou se a mensagem atual não foi enviada. Depois de responder, não se pergunta mais por ela.
+     */
+    fun answerNow(feedback: Feedback) {
+        if (!sink.available || consent != Consent.YES) return
+        val sample = current ?: return
+        sink.answer(sample.id, feedback)
+        store.saveSamples(
+            store.samples().map { if (it.id == sample.id) it.copy(snippet = null) else it },
+        )
+        current = sample.copy(snippet = null)
+        if (question?.id == sample.id) question = null
     }
 
     /** Chamado quando o ecrã de início aparece: há alguma mensagem por que perguntar? */
@@ -146,6 +175,7 @@ class Collector(
     private fun forget(id: String) {
         store.saveSamples(store.samples().filterNot { it.id == id })
         if (question?.id == id) question = null
+        if (current?.id == id) current = null
     }
 
     private fun snippetOf(text: String): String =

@@ -167,6 +167,75 @@ class CollectorTest {
     }
 
     @Test
+    fun `responder ja sem autorizacao nao envia nada`() {
+        val collector = collector()
+        collector.check("Bom dia")
+        collector.answerNow(Feedback.NOT_SCAM)
+
+        assertTrue(sink.answers.isEmpty())
+
+        collector.choose(Consent.NO)
+        collector.check("Boa tarde")
+        collector.answerNow(Feedback.NOT_SCAM)
+
+        assertTrue(sink.answers.isEmpty())
+    }
+
+    @Test
+    fun `responder ja envia nao e burla para a mensagem atual e nao volta a perguntar por ela`() {
+        val collector = collector()
+        collector.choose(Consent.YES)
+        collector.check("Bom dia")
+        collector.check("Boa tarde")
+
+        collector.answerNow(Feedback.NOT_SCAM)
+
+        assertEquals(listOf("doc2" to Feedback.NOT_SCAM), sink.answers)
+        assertNull(store.saved.first { it.id == "doc2" }.snippet)
+        assertNotNull(store.saved.first { it.id == "doc1" }.snippet)
+
+        now += DELAY
+        collector.lookForQuestion()
+        assertEquals("doc1", collector.question?.id)
+    }
+
+    @Test
+    fun `responder ja sobre a mesma mensagem outra vez usa a que ja foi enviada`() {
+        val collector = collector()
+        collector.choose(Consent.YES)
+        collector.check("Bom dia")
+        collector.check("Boa tarde")
+        collector.check("Bom dia")
+
+        collector.answerNow(Feedback.NOT_SCAM)
+
+        assertEquals(listOf("doc1" to Feedback.NOT_SCAM), sink.answers)
+    }
+
+    @Test
+    fun `responder ja sem mensagem enviada nao faz nada`() {
+        val collector = collector()
+        collector.choose(Consent.YES)
+
+        // Nunca houve análise.
+        collector.answerNow(Feedback.NOT_SCAM)
+        assertTrue(sink.answers.isEmpty())
+
+        // A análise atual é vazia: a anterior já não conta.
+        collector.check("Bom dia")
+        collector.check("😀")
+        collector.answerNow(Feedback.NOT_SCAM)
+        assertTrue(sink.answers.isEmpty())
+
+        // Sem base de dados também não.
+        val none = FakeSink(available = false)
+        val offline = collector(none)
+        offline.check("Boa tarde")
+        offline.answerNow(Feedback.NOT_SCAM)
+        assertTrue(none.answers.isEmpty())
+    }
+
+    @Test
     fun `depois de uma resposta nao faz logo outra pergunta`() {
         val collector = collector()
         collector.choose(Consent.YES)

@@ -121,7 +121,9 @@ de volta a ele.
   botão para experimentar a voz. Sem voz, a app avisa e o texto continua no ecrã.
 - **O resultado:** o veredito aparece primeiro. Com alerta, diz o que não fazer, dá um conselho
   conforme o tipo de burla (número novo, ameaça, apoio à distância ou código) e tem o botão
-  "Já paguei ou carreguei no link", que abre o guia.
+  "Já paguei ou carreguei no link", que abre o guia. A seguir, "Acho que esta mensagem é
+  verdadeira" diz como confirmar (ligar para o número que já tinha) e, se a pessoa carregar em
+  "Já confirmei: é verdadeira" e tiver autorizado guardar mensagens, regista essa resposta.
   No fim do alerta, "Quer fazer queixa?" tem os mesmos botões de queixa do guia. Sem alerta numa mensagem que foi avaliada,
   diz em grande "Pode ser burla na mesma"; com um link ou um sinal fraco, o título é "Não dá para
   ter a certeza". Uma mensagem noutra língua (inglês, espanhol ou francês), ou cortada por ser muito
@@ -402,6 +404,7 @@ ou emulador com a app instalada. Os casos de análise começam em "Isto é burla
 | App fechada a meio do guia | No guia ("Paguei ou enviei dinheiro"), avançar até ao passo 3, fechar a app nos recentes e abrir outra vez | O início diz "Parou no passo 3 de 6"; o guia abre no passo 3 e oferece recomeçar |
 | Terminar o guia | Carregar em "Terminar" no último passo | Volta ao início; o guia recomeça na pergunta |
 | Do alerta para o guia | Num alerta, carregar em "Já paguei ou carreguei no link" | Abre o guia; o voltar do telemóvel regressa ao resultado |
+| Acho que é verdadeira | Num alerta, carregar em "Acho que esta mensagem é verdadeira" e depois em "Já confirmei: é verdadeira" | Mostra como confirmar e depois o agradecimento (nunca "seguro"); com autorização, o documento recebe "não é burla" e o início não volta a perguntar por essa mensagem. Uma mensagem nova volta ao primeiro botão |
 | Apoio e queixa | No passo "Faça queixa", e no fim de um alerta em «Quer fazer queixa?», carregar em cada botão | Abre o marcador com 800 219 090; abre a página da Queixa Eletrónica |
 | É mesmo da família? | Responder "Já liguei", "Sim, atendeu" e "Não, não foi" | "É burla", sem pagar; o voltar do telemóvel recua uma pergunta |
 | Voltar à análise | Analisar uma mensagem, voltar ao início e abrir "Isto é burla?" | Ecrã limpo |
@@ -493,6 +496,9 @@ abordagens, que usa só os ficheiros de `data/`.
   "Já confirmou se era burla?" sobre uma das mensagens. A resposta junta-se ao documento. Para isso o
   telemóvel guarda os primeiros 90 caracteres já limpos, e apaga-os depois da resposta ou ao fim
   de 30 dias.
+- **Resposta já, no alerta:** "Já confirmei: é verdadeira" junta "não é burla" ao documento da
+  mensagem que acabou de ser verificada, sem esperar pelo dia seguinte, e essa mensagem deixa de
+  ser perguntada. Sem autorização, sem base de dados ou se a mensagem não foi enviada, não faz nada.
 - **Mensagens reais** nunca vão para o repositório nem para `data/`, que só tem fictícias.
 - **Regras de acesso** (`firestore.rules`): a app só cria, acrescenta a resposta e apaga; ler
   está fechado. Não há contas: o nome de cada documento é ao acaso e só o telemóvel que o criou

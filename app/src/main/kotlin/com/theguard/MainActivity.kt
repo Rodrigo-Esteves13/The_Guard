@@ -11,6 +11,8 @@ import androidx.activity.viewModels
 import com.theguard.arena.loadBundledArena
 import com.theguard.collect.collectorFor
 import com.theguard.detect.chosenDetector
+import com.theguard.family.PreferencesHelperPromptStore
+import com.theguard.family.PreferencesRelativeStore
 import com.theguard.guide.PreferencesProgressStore
 import com.theguard.guide.ScamGuide
 import com.theguard.language.LanguageSetting
@@ -24,6 +26,7 @@ import com.theguard.speech.StoredVoicePreferences
 import com.theguard.ui.GuardApp
 import com.theguard.ui.analysis.AnalysisViewModel
 import com.theguard.ui.arena.ArenaViewModel
+import com.theguard.ui.helper.HelperViewModel
 import com.theguard.ui.theme.GuardTheme
 
 private const val KEY_SCREEN = "screen"
@@ -46,6 +49,10 @@ class MainActivity : ComponentActivity() {
         ArenaViewModel.factory { loadBundledArena(app) }
     }
     private val navigation: NavigationViewModel by viewModels()
+    private val helperViewModel: HelperViewModel by viewModels {
+        val app = applicationContext
+        HelperViewModel.factory(PreferencesRelativeStore(app), PreferencesHelperPromptStore(app))
+    }
     private lateinit var speaker: Speaker
     private lateinit var scamGuide: ScamGuide
 
@@ -77,6 +84,7 @@ class MainActivity : ComponentActivity() {
                     guide = scamGuide,
                     speaker = speaker,
                     collector = collector,
+                    helper = helperViewModel,
                     onLanguage = { LanguageSetting.choose(this, it) },
                 )
             }
@@ -125,7 +133,12 @@ class MainActivity : ComponentActivity() {
         val input = sharedInputFrom(intent)
         viewModel.onShared(input)
         // Uma partilha vai para a análise: o que estava na arena não fica em memória.
-        if (input != SharedInput.None) arenaViewModel.clear()
+        if (input != SharedInput.None) {
+            arenaViewModel.clear()
+            // Quem partilha uma mensagem está a meio de um susto: "Quem o ajuda?" nunca o interrompe
+            // (decisão 0019). Fica como "Mais tarde" e continua nas Definições.
+            helperViewModel.later()
+        }
         navigation.onShared(input)
     }
 

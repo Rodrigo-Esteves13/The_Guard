@@ -64,6 +64,28 @@ class SavedRelativeTest {
     }
 
     @Test
+    fun `trocar o familiar guardado pergunta primeiro e nao abre os contactos`() {
+        var asked = 0
+        var picked = 0
+
+        startChange(SavedRelative("Ana", "900000000"), confirm = { asked++ }, pick = { picked++ })
+
+        assertEquals(1, asked)
+        assertEquals(0, picked)
+    }
+
+    @Test
+    fun `sem familiar guardado escolher vai direto aos contactos`() {
+        var asked = 0
+        var picked = 0
+
+        startChange(null, confirm = { asked++ }, pick = { picked++ })
+
+        assertEquals(0, asked)
+        assertEquals(1, picked)
+    }
+
+    @Test
     fun `escolher outro troca o familiar`() {
         saveRelative(PickedContact("Ana", "900000000"), store)
 

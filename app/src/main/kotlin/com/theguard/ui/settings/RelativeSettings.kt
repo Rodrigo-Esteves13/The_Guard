@@ -19,6 +19,7 @@ import com.theguard.family.PreferencesRelativeStore
 import com.theguard.family.openContacts
 import com.theguard.family.readPickedContact
 import com.theguard.family.saveRelative
+import com.theguard.family.startChange
 import com.theguard.ui.analysis.BodyText
 import com.theguard.ui.analysis.SectionTitle
 import com.theguard.ui.common.BigTonalButton
@@ -35,6 +36,7 @@ internal fun RelativeSettings() {
     // O texto do erro a mostrar, ou nulo.
     var problem by rememberSaveable { mutableStateOf<Int?>(null) }
     var asksForget by rememberSaveable { mutableStateOf(false) }
+    var asksChange by rememberSaveable { mutableStateOf(false) }
     val picker = rememberLauncherForActivityResult(PickPhoneNumber()) { contact ->
         // Nulo: voltou atrás sem escolher.
         if (contact != null) {
@@ -42,6 +44,10 @@ internal fun RelativeSettings() {
             problem = if (failed == null) null else R.string.call_problem_no_number
             relative = store.load()
         }
+    }
+
+    fun openPicker() {
+        problem = if (picker.openContacts()) null else R.string.settings_relative_no_contacts
     }
 
     ContentCard {
@@ -62,9 +68,8 @@ internal fun RelativeSettings() {
             } else {
                 R.string.settings_relative_change
             },
-            onClick = {
-                problem = if (picker.openContacts()) null else R.string.settings_relative_no_contacts
-            },
+            // Trocar pergunta primeiro: um toque sem querer não apaga o familiar que lá estava.
+            onClick = { startChange(saved, confirm = { asksChange = true }, pick = ::openPicker) },
             icon = R.drawable.ic_family,
         )
         Column(modifier = Modifier.announced()) {
@@ -82,6 +87,14 @@ internal fun RelativeSettings() {
                 onClick = { asksForget = true },
             )
         }
+    }
+    if (asksChange) {
+        ConfirmDialog(
+            question = R.string.settings_relative_change_question,
+            confirm = R.string.settings_relative_change_yes,
+            onConfirm = ::openPicker,
+            onDismiss = { asksChange = false },
+        )
     }
     if (asksForget) {
         ConfirmDialog(

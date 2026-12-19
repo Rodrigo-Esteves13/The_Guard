@@ -60,6 +60,16 @@
     <string name="share_link_removed">[link removed]</string>
     <string name="share_code_removed">[code removed]</string>
     <string name="share_problem">Sharing could not be opened on this phone. Show this screen to a relative or call them.</string>
+    <string name="sms_send">Send SMS to %1$s</string>
+    <string name="sms_problem">This phone has no text message app. Use "Send to a relative" or call your relative.</string>
+
+    <!-- First start: "Who can help you?" -->
+    <string name="helper_title">Who can help you?</string>
+    <string name="helper_body">Choose someone you trust, preferably with them next to you.</string>
+    <string name="helper_note">It stays only on this phone. You can change it whenever you like, in Settings.</string>
+    <string name="helper_choose">Choose now</string>
+    <string name="helper_later">Later</string>
+    <string name="helper_problem_no_contacts">The contacts could not be opened on this phone. Tap "Later" and ask a relative to help you in Settings.</string>
 
     <!-- Motivos das regras -->
     <string name="reason_new_number">Says they have a new number. Many scams pretend to be a relative this way.</string>
@@ -160,6 +170,8 @@
     <string name="settings_relative_saved">Saved: %1$s, %2$s</string>
     <string name="settings_relative_choose">Choose a relative</string>
     <string name="settings_relative_change">Choose another relative</string>
+    <string name="settings_relative_change_question">Replace this family member with someone else?</string>
+    <string name="settings_relative_change_yes">Yes, replace</string>
     <string name="settings_relative_forget">Delete this relative</string>
     <string name="settings_relative_forget_question">Delete this family member?</string>
     <string name="settings_relative_forget_yes">Yes, delete</string>

@@ -66,6 +66,8 @@ class StringsTest {
         val nextStep = mapOf(
             "share_problem" to ("familiar" to "relative"),
             "settings_relative_no_contacts" to ("familiar" to "relative"),
+            "helper_problem_no_contacts" to ("familiar" to "relative"),
+            "sms_problem" to ("familiar" to "relative"),
             "guide_report_online_problem" to ("Polícia Judiciária" to "Polícia Judiciária"),
         )
         for ((name, words) in nextStep) {

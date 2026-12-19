@@ -1,0 +1,98 @@
+package com.theguard.ui.helper
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import com.theguard.R
+import com.theguard.family.PickPhoneNumber
+import com.theguard.family.openContacts
+import com.theguard.family.readPickedContact
+import com.theguard.speech.SpeechState
+import com.theguard.ui.analysis.BodyText
+import com.theguard.ui.analysis.joinForSpeech
+import com.theguard.ui.common.BigButton
+import com.theguard.ui.common.BigTonalButton
+import com.theguard.ui.common.GuardScreen
+import com.theguard.ui.common.ListenControls
+import com.theguard.ui.common.announced
+
+/** O que se lê em voz alta, pela ordem do ecrã. */
+internal val HelperSpeech = listOf(
+    R.string.helper_title,
+    R.string.helper_body,
+    R.string.helper_note,
+)
+
+/**
+ * "Quem o ajuda?": o passo do primeiro arranque, antes do início. Explica numa frase para que
+ * serve e deixa escolher agora (o mesmo seletor de contactos das Definições) ou mais tarde.
+ *
+ * Os dois botões vêm logo a seguir ao texto principal: com a letra grande, ficavam fora do ecrã
+ * e não havia como sair daqui.
+ */
+@Composable
+fun HelperScreen(
+    helper: HelperViewModel,
+    modifier: Modifier = Modifier,
+    speech: SpeechState = SpeechState.IDLE,
+    onListen: (String) -> Unit = {},
+    onStopListening: () -> Unit = {},
+) {
+    val context = LocalContext.current
+    val picker = rememberLauncherForActivityResult(PickPhoneNumber()) { contact ->
+        // Nulo: voltou atrás sem escolher.
+        if (contact != null) helper.chosen(readPickedContact(context, contact))
+    }
+    GuardScreen(modifier = modifier) {
+        Text(
+            text = stringResource(R.string.helper_title),
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.semantics { heading() },
+        )
+        BodyText(R.string.helper_body)
+        BigButton(
+            text = R.string.helper_choose,
+            onClick = {
+                onStopListening()
+                if (!picker.openContacts()) helper.contactsUnavailable()
+            },
+            icon = R.drawable.ic_family,
+        )
+        BigTonalButton(
+            text = R.string.helper_later,
+            onClick = {
+                onStopListening()
+                helper.later()
+            },
+        )
+        // Anunciado: carregar e nada acontecer deixava a pessoa sem saber porquê.
+        Column(modifier = Modifier.announced()) {
+            helper.problem?.let {
+                Text(
+                    text = stringResource(problemText(it)),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+        }
+        BodyText(R.string.helper_note)
+        ListenControls(
+            joinForSpeech(HelperSpeech.map { stringResource(it) }),
+            speech,
+            onListen,
+            onStopListening,
+        )
+    }
+}
+
+private fun problemText(problem: HelperProblem): Int = when (problem) {
+    HelperProblem.NO_NUMBER -> R.string.call_problem_no_number
+    HelperProblem.NO_CONTACTS -> R.string.helper_problem_no_contacts
+}

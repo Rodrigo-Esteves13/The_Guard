@@ -43,6 +43,8 @@ import com.theguard.ui.family.CallFamilyButton
 import com.theguard.ui.family.CallParts
 import com.theguard.ui.family.FamilyCheckScreen
 import com.theguard.ui.guide.ScamGuideScreen
+import com.theguard.ui.helper.HelperScreen
+import com.theguard.ui.helper.HelperViewModel
 import com.theguard.ui.home.FeedbackCard
 import com.theguard.ui.home.HomeScreen
 import com.theguard.ui.settings.SettingsScreen
@@ -88,6 +90,7 @@ fun GuardApp(
     guide: ScamGuide,
     speaker: Speaker,
     collector: Collector,
+    helper: HelperViewModel,
     onLanguage: (AppLanguage) -> Unit,
 ) {
     fun goHome() {
@@ -123,11 +126,19 @@ fun GuardApp(
 
     // A pergunta sobre guardar mensagens aparece no início, só depois da primeira mensagem
     // verificada: primeiro a pessoa vê para que serve a app. Até lá nada é guardado.
-    val asksConsent = navigation.screen == Screen.HOME && collector.asksConsent
+    // "Quem o ajuda?" vem antes de tudo, uma só vez, e só a quem ainda não tem familiar guardado.
+    val asksHelper = navigation.screen == Screen.HOME && helper.asks
+    val asksConsent = navigation.screen == Screen.HOME && !asksHelper && collector.asksConsent
 
     // A app muda de ecrã sem abrir janelas novas: sem este nome o TalkBack não o anunciava. Vai
     // em cada ecrã, e não no que os envolve, para o Android o tratar como um painel novo.
-    val title = stringResource(if (asksConsent) R.string.consent_title else titleOf(navigation.screen))
+    val title = stringResource(
+        when {
+            asksHelper -> R.string.helper_title
+            asksConsent -> R.string.consent_title
+            else -> titleOf(navigation.screen)
+        },
+    )
     val pane = Modifier.semantics { paneTitle = title }
 
     // O fundo fica por trás enquanto o ecrã novo aparece.
@@ -136,9 +147,17 @@ fun GuardApp(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
     ) {
-        Appear(key = navigation.screen to asksConsent, modifier = Modifier.fillMaxSize()) {
+        Appear(key = Triple(navigation.screen, asksHelper, asksConsent), modifier = Modifier.fillMaxSize()) {
             when (navigation.screen) {
-                Screen.HOME -> if (asksConsent) {
+                Screen.HOME -> if (asksHelper) {
+                    HelperScreen(
+                        helper = helper,
+                        modifier = pane,
+                        speech = speaker.state,
+                        onListen = speaker::speak,
+                        onStopListening = speaker::stop,
+                    )
+                } else if (asksConsent) {
                     ConsentScreen(
                         onChoose = collector::choose,
                         modifier = pane,

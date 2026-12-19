@@ -134,7 +134,14 @@ de volta a ele.
   no fundo do ecrã.
 - **Enviar a um familiar:** abre a partilha do Android com o resultado e a mensagem sem links,
   emails, códigos nem palavras-passe.
-  A pessoa escolhe a quem; a app não envia nada sozinha.
+  A pessoa escolhe a quem; a app não envia nada sozinha. Com um familiar guardado, há também
+  "Enviar SMS a" seguido do nome: abre a app de mensagens para esse número, com o mesmo texto,
+  sem permissões (a pessoa carrega em enviar). Sem app de mensagens, diz o que fazer.
+- **Quem o ajuda?:** no primeiro arranque, antes do início, uma só vez: pede para escolher uma
+  pessoa de confiança, de preferência com ela ao lado ("Escolher agora", o mesmo seletor das
+  definições) ou "Mais tarde". Depois de uma das duas não volta a aparecer, e não aparece a quem já
+  tem familiar guardado. Quem chega por uma mensagem partilhada não o vê (está a meio de um susto).
+  Trocar o familiar nas definições pergunta primeiro.
 - **É mesmo da família?:** uma pergunta de cada vez (ligou para o número antigo, atendeu, foi essa
   pessoa que pediu) e um resultado.
 - **Já caí numa burla:** começa por "O que aconteceu?" e mostra só os passos que fazem falta (de 5
@@ -397,6 +404,13 @@ ou emulador com a app instalada. Os casos de análise começam em "Isto é burla
 | Ligar | Carregar em "Ligar a um familiar" e escolher um contacto | Abre o marcador com o número |
 | Familiar guardado | Em "Definições e língua", "Escolher um familiar"; depois analisar uma burla | No fundo do alerta há "Ligar a" com o nome, que abre o marcador |
 | Enviar a um familiar | Com um resultado, carregar em "Enviar a um familiar" | Abre a partilha; o texto leva o resultado e a mensagem sem links nem códigos (`OutgoingShareTest`) |
+| Quem o ajuda? | Instalar de novo (ou limpar os dados da app) e abrir | Aparece "Quem o ajuda?" com "Escolher agora" e "Mais tarde", antes do início |
+| Mais tarde | Em "Quem o ajuda?", carregar em "Mais tarde"; fechar e abrir a app | Mostra o início e o passo não volta; o familiar continua nas definições (`HelperViewModelTest`) |
+| Escolher agora | Em "Quem o ajuda?", "Escolher agora" e escolher um contacto com número | Guarda-o, mostra o início e o passo não volta; "Ligar a" já leva o nome |
+| Já tem familiar | Com um familiar guardado, abrir a app pela primeira vez | Não aparece "Quem o ajuda?" |
+| Enviar SMS | Com familiar guardado, num resultado, carregar em "Enviar SMS a" e o nome | Abre a app de mensagens para o número guardado, com o texto da partilha escrito e por enviar (`OutgoingSmsTest`) |
+| Sem app de SMS | Telemóvel sem app de mensagens, "Enviar SMS a" | Diz para usar "Enviar a um familiar" ou ligar; a app não fecha (não visto no emulador) |
+| Trocar o familiar | Nas definições, "Escolher outro familiar" | Pergunta "Trocar este familiar por outra pessoa?"; "Não, voltar atrás" deixa tudo igual (`SavedRelativeTest`) |
 | Como copiar | Em "Isto é burla?", carregar em "Como é que copio a mensagem?" | Mostra quatro passos |
 | Contacto sem número | Escolher um contacto sem número | Explica e deixa escolher outro |
 | Sem app de contactos | Telemóvel sem lista de contactos | Abre o marcador vazio |
@@ -571,6 +585,7 @@ conjuntos (o texto é comparado sem contar maiúsculas nem espaços). Com um err
 | `app/src/main/res/values/`, `values-en/` | Textos em português e a tradução inglesa |
 | `app/.../speech/` | Leitura em voz alta: decisão (`Speaker`) e voz do Android |
 | `app/.../family/` | Ligar a um familiar (contactos, marcador, familiar guardado), as perguntas de "É mesmo da família?" e os contactos de apoio |
+| `app/.../ui/helper/` | Passo "Quem o ajuda?" do primeiro arranque: estado (`HelperViewModel`) e ecrã |
 | `app/.../guide/` | Guia "Já caí numa burla": situações, passos e progresso guardado |
 | `app/.../navigation/` | Que ecrã está aberto |
 | `app/.../remote/` | Aplicações de controlo remoto conhecidas e como saber se estão instaladas |

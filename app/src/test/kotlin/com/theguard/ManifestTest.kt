@@ -2,6 +2,7 @@ package com.theguard
 
 import com.theguard.remote.RemoteControlApps
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -29,6 +30,15 @@ class ManifestTest {
             setOf("android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE"),
             asked,
         )
+    }
+
+    @Test
+    fun `o SMS ao familiar nao pede permissao de enviar mensagens`() {
+        // "Enviar SMS" abre a app de mensagens com o texto escrito: quem envia é a pessoa.
+        assertFalse("SEND_SMS" in manifest)
+        assertFalse("android.permission.READ_SMS" in manifest)
+        // Sem queries para o smsto: startActivity apanha a falta de app em vez de a procurar antes.
+        assertFalse("smsto" in manifest)
     }
 
     @Test

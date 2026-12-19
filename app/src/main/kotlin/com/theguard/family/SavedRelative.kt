@@ -43,6 +43,14 @@ fun saveRelative(contact: PickedContact?, store: RelativeStore): CallProblem? {
 }
 
 /**
+ * Começa a troca do familiar nas Definições. Com um familiar já guardado, primeiro pergunta
+ * ([confirm]), como se faz antes de o apagar; sem ele, vai direto à lista de contactos ([pick]).
+ */
+fun startChange(saved: SavedRelative?, confirm: () -> Unit, pick: () -> Unit) {
+    if (saved != null) confirm() else pick()
+}
+
+/**
  * Guarda nas preferências da app. Fica só no telemóvel: as cópias de segurança estão desligadas
  * no manifesto e em data_extraction_rules.xml.
  */

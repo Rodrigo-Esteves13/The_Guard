@@ -44,6 +44,31 @@ fun BigButton(
     @DrawableRes icon: Int? = null,
     primary: Boolean = true,
 ) {
+    LabelButton(stringResource(text), onClick, modifier, icon, primary)
+}
+
+/**
+ * Como [BigTonalButton], para um texto que leva um nome (por exemplo "Enviar SMS a Ana"), que um
+ * texto fixo do `strings.xml` não permite.
+ */
+@Composable
+fun BigTonalButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    @DrawableRes icon: Int? = null,
+) {
+    LabelButton(label, onClick, modifier, icon, primary = false)
+}
+
+@Composable
+private fun LabelButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    @DrawableRes icon: Int?,
+    primary: Boolean,
+) {
     val press = rememberPressFeedback()
     Button(
         onClick = onClick,
@@ -60,7 +85,7 @@ fun BigButton(
             .heightIn(min = ButtonMinHeight)
             .then(press.modifier),
     ) {
-        ButtonContent(text, icon)
+        ButtonContent(label, icon)
     }
 }
 
@@ -81,6 +106,12 @@ fun BigTonalButton(
 /** O ícone, só decorativo (o nome do botão diz tudo), e o nome de um botão. */
 @Composable
 fun ButtonContent(@StringRes text: Int, @DrawableRes icon: Int? = null) {
+    ButtonContent(stringResource(text), icon)
+}
+
+/** O mesmo, com o texto já escrito (leva um nome). */
+@Composable
+fun ButtonContent(label: String, @DrawableRes icon: Int? = null) {
     if (icon != null) {
         Icon(
             painter = painterResource(icon),
@@ -90,7 +121,7 @@ fun ButtonContent(@StringRes text: Int, @DrawableRes icon: Int? = null) {
         Spacer(Modifier.width(ButtonIconSpacing))
     }
     Text(
-        text = stringResource(text),
+        text = label,
         style = MaterialTheme.typography.titleMedium,
         // Em duas linhas (letra grande), o texto fica encostado ao desenho.
         textAlign = if (icon == null) TextAlign.Center else TextAlign.Start,

@@ -66,6 +66,16 @@
     <string name="share_link_removed">[link retirado]</string>
     <string name="share_code_removed">[código retirado]</string>
     <string name="share_problem">Não foi possível abrir a partilha neste telemóvel. Mostre este ecrã a um familiar ou ligue-lhe.</string>
+    <string name="sms_send">Enviar SMS a %1$s</string>
+    <string name="sms_problem">Este telemóvel não tem uma aplicação de mensagens. Use «Enviar a um familiar» ou ligue ao seu familiar.</string>
+
+    <!-- Primeiro arranque: "Quem o ajuda?" -->
+    <string name="helper_title">Quem o ajuda?</string>
+    <string name="helper_body">Escolha uma pessoa de confiança, de preferência com ela ao seu lado.</string>
+    <string name="helper_note">Fica só neste telemóvel. Pode mudar quando quiser, em Definições.</string>
+    <string name="helper_choose">Escolher agora</string>
+    <string name="helper_later">Mais tarde</string>
+    <string name="helper_problem_no_contacts">Não foi possível abrir os contactos neste telemóvel. Carregue em «Mais tarde» e peça a um familiar para o ajudar nas Definições.</string>
 
     <!--
       Motivos das regras: o nome é "reason_" mais o identificador da regra. O texto português é
@@ -186,6 +196,8 @@
     <string name="settings_relative_saved">Guardado: %1$s, %2$s</string>
     <string name="settings_relative_choose">Escolher um familiar</string>
     <string name="settings_relative_change">Escolher outro familiar</string>
+    <string name="settings_relative_change_question">Trocar este familiar por outra pessoa?</string>
+    <string name="settings_relative_change_yes">Sim, trocar</string>
     <string name="settings_relative_forget">Apagar este familiar</string>
     <string name="settings_relative_forget_question">Apagar este familiar?</string>
     <string name="settings_relative_forget_yes">Sim, apagar</string>

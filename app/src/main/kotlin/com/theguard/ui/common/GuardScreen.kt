@@ -25,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -42,6 +43,13 @@ private val HeaderBadgeSize = 56.dp
 private val HeaderSpacing = 8.dp
 private val PinnedPadding = 8.dp
 private val BackButtonBorder = 2.dp
+
+/**
+ * O que faz o botão "Voltar" (recuar um ecrã). Nulo quando não há ecrã a que recuar além do
+ * início: então só aparece "Voltar ao início". É a app que o define, num só sítio, para os ecrãs
+ * não precisarem de saber por onde se chegou até eles.
+ */
+val LocalStepBack = staticCompositionLocalOf<(() -> Unit)?> { null }
 
 /** Espaço entre os elementos de um ecrã. */
 val ItemSpacing = 16.dp
@@ -99,11 +107,11 @@ fun GuardScreen(
                     verticalArrangement = Arrangement.spacedBy(ItemSpacing),
                 ) {
                     if (onBack != null && !backAtBottom) {
-                        BackHomeButton(onBack)
+                        BackButtons(onBack)
                     }
                     content()
                     if (onBack != null && backAtBottom) {
-                        BackHomeButton(onBack)
+                        BackButtons(onBack)
                     }
                 }
             }
@@ -168,12 +176,21 @@ fun ScreenHeader(
  * botões secundários, para não se confundir com um cartão.
  */
 @Composable
-private fun BackHomeButton(onClick: () -> Unit) {
+private fun BackButtons(onHome: () -> Unit) {
+    val stepBack = LocalStepBack.current
+    if (stepBack != null) {
+        BackButton(R.string.back_step, stepBack)
+    }
+    BackButton(R.string.back_home, onHome)
+}
+
+@Composable
+private fun BackButton(@StringRes label: Int, onClick: () -> Unit) {
     FilledTonalButton(
         onClick = onClick,
         border = BorderStroke(BackButtonBorder, MaterialTheme.colorScheme.outline),
         modifier = Modifier.heightIn(min = ButtonMinHeight),
     ) {
-        ButtonContent(R.string.back_home, R.drawable.ic_back)
+        ButtonContent(label, R.drawable.ic_back)
     }
 }

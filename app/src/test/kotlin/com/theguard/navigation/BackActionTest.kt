@@ -8,8 +8,7 @@ class BackActionTest {
         screen: Screen,
         hasAnswer: Boolean = false,
         guideAtFirstStep: Boolean = true,
-        openedFromResult: Boolean = false,
-    ) = backAction(screen, hasAnswer, guideAtFirstStep, openedFromResult)
+    ) = backAction(screen, hasAnswer, guideAtFirstStep)
 
     @Test
     fun `com uma resposta volta a mensagem, sem a apagar`() {
@@ -17,39 +16,29 @@ class BackActionTest {
     }
 
     @Test
-    fun `na analise sem resposta vai ao inicio`() {
-        assertEquals(BackAction.HOME, back(Screen.ANALYSIS, hasAnswer = false))
+    fun `na analise sem resposta recua um ecra`() {
+        assertEquals(BackAction.PREVIOUS_SCREEN, back(Screen.ANALYSIS, hasAnswer = false))
     }
 
     @Test
-    fun `no guia volta ao passo anterior, e no primeiro vai ao inicio`() {
+    fun `no guia volta ao passo anterior, e na pergunta inicial recua um ecra`() {
         assertEquals(BackAction.PREVIOUS_STEP, back(Screen.SCAM_GUIDE, guideAtFirstStep = false))
-        assertEquals(BackAction.HOME, back(Screen.SCAM_GUIDE, guideAtFirstStep = true))
+        assertEquals(BackAction.PREVIOUS_SCREEN, back(Screen.SCAM_GUIDE, guideAtFirstStep = true))
     }
 
     @Test
-    fun `a familia aberta a partir da resposta volta a resposta`() {
-        assertEquals(BackAction.BACK_TO_RESULT, back(Screen.FAMILY_CHECK, openedFromResult = true))
-        assertEquals(BackAction.HOME, back(Screen.FAMILY_CHECK, openedFromResult = false))
+    fun `a familia recua um ecra`() {
+        assertEquals(BackAction.PREVIOUS_SCREEN, back(Screen.FAMILY_CHECK))
     }
 
     @Test
-    fun `o guia aberto a partir da resposta volta a ela so a partir da pergunta inicial`() {
-        assertEquals(
-            BackAction.BACK_TO_RESULT,
-            back(Screen.SCAM_GUIDE, guideAtFirstStep = true, openedFromResult = true),
-        )
-        // A meio do guia, o voltar continua a recuar um passo.
-        assertEquals(
-            BackAction.PREVIOUS_STEP,
-            back(Screen.SCAM_GUIDE, guideAtFirstStep = false, openedFromResult = true),
-        )
-    }
-
-    @Test
-    fun `nos outros ecras vai ao inicio`() {
+    fun `nos outros ecras recua um ecra`() {
         for (screen in listOf(Screen.ARENA, Screen.SETTINGS)) {
-            assertEquals(screen.name, BackAction.HOME, back(screen, hasAnswer = true, guideAtFirstStep = false))
+            assertEquals(
+                screen.name,
+                BackAction.PREVIOUS_SCREEN,
+                back(screen, hasAnswer = true, guideAtFirstStep = false),
+            )
         }
     }
 }

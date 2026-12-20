@@ -47,22 +47,6 @@ class NavigationViewModelTest {
     }
 
     @Test
-    fun `repoe o ecra pelo nome guardado`() {
-        navigation.restore("FAMILY_CHECK")
-
-        assertEquals(Screen.FAMILY_CHECK, navigation.screen)
-    }
-
-    @Test
-    fun `a arena abre e repoe-se pelo nome`() {
-        navigation.open(Screen.ARENA)
-        assertEquals(Screen.ARENA, navigation.screen)
-
-        navigation.restore(Screen.ARENA.name)
-        assertEquals(Screen.ARENA, navigation.screen)
-    }
-
-    @Test
     fun `partilha com texto sai da arena para a analise`() {
         navigation.open(Screen.ARENA)
 
@@ -72,47 +56,132 @@ class NavigationViewModelTest {
     }
 
     @Test
-    fun `lembra-se de que a familia foi aberta a partir da resposta, ate abrir outro ecra`() {
+    fun `o caminho da resposta ao guia recua um ecra de cada vez`() {
         navigation.open(Screen.ANALYSIS)
-        navigation.openFromResult(Screen.FAMILY_CHECK)
-        assertEquals(Screen.FAMILY_CHECK, navigation.screen)
-        assertTrue(navigation.openedFromResult)
-
+        navigation.open(Screen.FAMILY_CHECK)
         navigation.open(Screen.SCAM_GUIDE)
-        assertFalse(navigation.openedFromResult)
+
+        navigation.back()
+        assertEquals(Screen.FAMILY_CHECK, navigation.screen)
+        navigation.back()
+        assertEquals(Screen.ANALYSIS, navigation.screen)
+        navigation.back()
+        assertEquals(Screen.HOME, navigation.screen)
     }
 
     @Test
-    fun `o guia tambem se pode abrir a partir da resposta`() {
+    fun `so se pode recuar um ecra quando o anterior nao e o inicio`() {
+        assertFalse(navigation.canStepBack)
+
         navigation.open(Screen.ANALYSIS)
-        navigation.openFromResult(Screen.SCAM_GUIDE)
-
-        assertEquals(Screen.SCAM_GUIDE, navigation.screen)
-        assertTrue(navigation.openedFromResult)
-    }
-
-    @Test
-    fun `da familia para o guia continua a saber-se que se veio da resposta`() {
-        navigation.openFromResult(Screen.FAMILY_CHECK)
-        navigation.openKeepingOrigin(Screen.SCAM_GUIDE)
-
-        assertEquals(Screen.SCAM_GUIDE, navigation.screen)
-        assertTrue(navigation.openedFromResult)
+        assertFalse(navigation.canStepBack)
 
         navigation.open(Screen.FAMILY_CHECK)
-        navigation.openKeepingOrigin(Screen.SCAM_GUIDE)
+        assertTrue(navigation.canStepBack)
 
-        assertFalse(navigation.openedFromResult)
+        navigation.back()
+        assertFalse(navigation.canStepBack)
     }
 
     @Test
-    fun `nome desconhecido ou ausente leva ao inicio`() {
+    fun `recuar no inicio nao faz nada`() {
+        navigation.back()
+
+        assertEquals(Screen.HOME, navigation.screen)
+        assertTrue(navigation.savedPath().isEmpty())
+    }
+
+    @Test
+    fun `abrir o inicio esquece o caminho todo`() {
         navigation.open(Screen.ANALYSIS)
-        navigation.restore("OUTRO")
+        navigation.open(Screen.FAMILY_CHECK)
+
+        navigation.open(Screen.HOME)
+
+        assertEquals(Screen.HOME, navigation.screen)
+        assertFalse(navigation.canStepBack)
+        assertTrue(navigation.savedPath().isEmpty())
+    }
+
+    @Test
+    fun `abrir um ecra que ja esta no caminho volta a ele em vez de o repetir`() {
+        navigation.open(Screen.ANALYSIS)
+        navigation.open(Screen.FAMILY_CHECK)
+        navigation.open(Screen.SCAM_GUIDE)
+
+        navigation.open(Screen.ANALYSIS)
+
+        assertEquals(Screen.ANALYSIS, navigation.screen)
+        assertEquals(listOf("ANALYSIS"), navigation.savedPath())
+    }
+
+    @Test
+    fun `uma partilha esquece o caminho e fica so a analise`() {
+        navigation.open(Screen.SETTINGS)
+        navigation.open(Screen.ARENA)
+
+        navigation.onShared(SharedInput.Text("mensagem inventada"))
+
+        assertEquals(listOf("ANALYSIS"), navigation.savedPath())
+        navigation.back()
+        assertEquals(Screen.HOME, navigation.screen)
+    }
+
+    @Test
+    fun `repoe o caminho guardado pela mesma ordem`() {
+        navigation.restore(listOf("ANALYSIS", "FAMILY_CHECK", "SCAM_GUIDE"))
+
+        assertEquals(Screen.SCAM_GUIDE, navigation.screen)
+        navigation.back()
+        assertEquals(Screen.FAMILY_CHECK, navigation.screen)
+        navigation.back()
+        assertEquals(Screen.ANALYSIS, navigation.screen)
+    }
+
+    @Test
+    fun `o caminho guardado e o reposto sao o mesmo`() {
+        navigation.open(Screen.SETTINGS)
+        navigation.open(Screen.ARENA)
+        val saved = navigation.savedPath()
+
+        val other = NavigationViewModel()
+        other.restore(saved)
+
+        assertEquals(saved, other.savedPath())
+        assertEquals(Screen.ARENA, other.screen)
+    }
+
+    @Test
+    fun `repor substitui o caminho que la estava`() {
+        navigation.open(Screen.SETTINGS)
+
+        navigation.restore(listOf("ARENA"))
+
+        assertEquals(listOf("ARENA"), navigation.savedPath())
+    }
+
+    @Test
+    fun `sem caminho guardado fica-se no inicio`() {
+        navigation.open(Screen.ANALYSIS)
+        navigation.restore(null)
         assertEquals(Screen.HOME, navigation.screen)
 
         navigation.open(Screen.ANALYSIS)
-        navigation.restore(null)
+        navigation.restore(emptyList())
+        assertEquals(Screen.HOME, navigation.screen)
+    }
+
+    @Test
+    fun `nomes desconhecidos, repetidos ou do inicio nao entram no caminho`() {
+        navigation.restore(listOf("OUTRO", "HOME", "ANALYSIS", "ANALYSIS", "", "FAMILY_CHECK"))
+
+        assertEquals(listOf("ANALYSIS", "FAMILY_CHECK"), navigation.savedPath())
+    }
+
+    @Test
+    fun `so nomes desconhecidos levam ao inicio`() {
+        navigation.restore(listOf("OUTRO", "x"))
+
         assertEquals(Screen.HOME, navigation.screen)
     }
 }

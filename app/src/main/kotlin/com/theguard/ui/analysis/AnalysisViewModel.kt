@@ -91,6 +91,20 @@ class AnalysisViewModel(
         state = AnalysisUiState(message = state.message)
     }
 
+    /** O resultado em texto curto para o Android guardar, sem a mensagem. Ver [saveResult]. */
+    fun savedResult(): String? = saveResult(state.result)
+
+    /**
+     * Repõe o resultado depois de o Android ter fechado a app. A mensagem não volta (nunca foi
+     * guardada): o ecrã fica com o resultado e sem texto. Só repõe num ecrã ainda vazio, para a
+     * rotação não apagar a mensagem que está em memória.
+     */
+    fun restoreResult(saved: String?) {
+        if (state != AnalysisUiState()) return
+        val result = loadResult(saved) ?: return
+        state = AnalysisUiState(result = result, answerId = ++analyses)
+    }
+
     /**
      * Trata o que veio de "Partilhar": cada partilha nova substitui o que estava no ecrã.
      * Quem chama garante que não entrega duas vezes a mesma.

@@ -103,11 +103,14 @@ primeira análise a app pergunta se pode guardar as mensagens: escolher "Não gu
 
 ## Usar
 
-O início tem três botões, um por percurso, e por baixo as definições. "Voltar ao início" vai
-sempre para o início. O voltar do telemóvel anda um passo para trás: do resultado para a mensagem,
-de um passo do guia para o anterior (e do primeiro para a pergunta "O que aconteceu?"), de uma
-pergunta de "É mesmo da família?" para a anterior, e de um guia aberto a partir de um resultado
-de volta a ele.
+O início tem três botões, um por percurso, e por baixo as definições. A app lembra os ecrãs que
+abriu, por ordem. O voltar do telemóvel e o botão "Voltar" recuam um ecrã (do guia para "É mesmo
+da família?" e daí para o resultado, se foi por aí que se chegou); "Voltar ao início" esquece o
+caminho e vai ao início. O voltar do telemóvel anda ainda um passo para trás dentro do ecrã: do
+resultado para a mensagem, de um passo do guia para o anterior (e do primeiro para a pergunta
+"O que aconteceu?") e de uma pergunta de "É mesmo da família?" para a anterior. Se o Android fechar
+a app (por exemplo no marcador), o caminho e o resultado voltam; a mensagem não, porque nunca fica
+guardada, e o ecrã diz-o.
 
 - **Colar:** copiar o texto da mensagem, abrir a app, carregar em "Isto é burla?" e depois em
   "Colar mensagem". O botão "Como é que copio a mensagem?" mostra os passos.
@@ -397,7 +400,8 @@ ou emulador com a app instalada. Os casos de análise começam em "Isto é burla
 | Nada copiado | Carregar em "Colar mensagem" sem texto copiado | Explica como copiar |
 | Partilha repetida | Partilhar duas mensagens seguidas | Mostra sempre a última |
 | Rotação | Rodar o ecrã com um resultado visível | O resultado mantém-se |
-| App fechada pelo sistema | Voltar à app depois de o sistema a fechar | Ecrã vazio, sem a mensagem antiga |
+| App fechada pelo sistema | Num alerta, abrir o marcador, fechar a app com `adb shell am kill com.theguard` (ou o sistema) e voltar | O mesmo ecrã, com o resultado e o aviso de que a mensagem não fica guardada (`AnalysisViewModelTest`, `SavedResultTest`); sem resultado, o ecrã vazio |
+| Voltar por ecrãs | Resultado, "É mesmo da família?", "Já paguei ou carreguei no link" (guia); voltar três vezes | Família, resultado, mensagem; "Voltar ao início" vai ao início de qualquer ecrã (`NavigationViewModelTest`) |
 | Ouvir | Com um resultado, carregar em "Ouvir em voz alta" | Lê o resultado; "Parar de ouvir" cala |
 | Voz indisponível | Desativar o serviço de voz nas definições e carregar em "Ouvir em voz alta" | Avisa que não conseguiu ler; o texto fica no ecrã |
 | Resultado novo a meio | Com a voz a ler, limpar ou analisar outra mensagem | A leitura para |

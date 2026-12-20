@@ -17,6 +17,7 @@
     <string name="analysis_clear">Clear</string>
     <string name="analysis_another">Check another message</string>
     <string name="analysis_show_all">Show the whole message</string>
+    <string name="analysis_message_lost">Android closed the app while you were away. The result is still here, but the message is not: for your privacy it is never saved. To check it again, tap \"Check another message\" and paste or share it again.</string>
     <string name="howto_open">How do I copy the message?</string>
     <string name="howto_close">Close help</string>
     <string name="howto_title">How to bring the message here</string>
@@ -126,6 +127,7 @@
 
     <!-- Comuns aos ecrãs -->
     <string name="back_home">Back to start</string>
+    <string name="back_step">Back</string>
 
     <!-- Início -->
     <string name="home_intro">Choose what you need.</string>

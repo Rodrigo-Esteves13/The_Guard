@@ -250,7 +250,12 @@ fun AnalysisScreen(
             familyCall()
         }
         if (answered) {
-            state.result?.let { ShareResultButton(it, state.message) }
+            // Uma resposta sem mensagem só existe depois de o Android fechar a app: a mensagem não
+            // se guarda, por isso não há o que enviar nem mostrar.
+            val messageLost = state.message.isBlank()
+            if (!messageLost) {
+                state.result?.let { ShareResultButton(it, state.message) }
+            }
             BigTonalButton(
                 text = R.string.analysis_another,
                 onClick = {
@@ -259,7 +264,16 @@ fun AnalysisScreen(
                 },
                 icon = R.drawable.ic_search,
             )
-            AnalyzedMessage(state.message)
+            if (messageLost) {
+                ContentCard(modifier = Modifier.semantics(mergeDescendants = true) {}) {
+                    Text(
+                        text = stringResource(R.string.analysis_message_lost),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                }
+            } else {
+                AnalyzedMessage(state.message)
+            }
         }
     }
 }

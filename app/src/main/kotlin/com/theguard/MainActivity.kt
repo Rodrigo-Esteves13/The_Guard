@@ -29,7 +29,8 @@ import com.theguard.ui.arena.ArenaViewModel
 import com.theguard.ui.helper.HelperViewModel
 import com.theguard.ui.theme.GuardTheme
 
-private const val KEY_SCREEN = "screen"
+private const val KEY_PATH = "path"
+private const val KEY_RESULT = "result"
 
 /** Ponto de entrada da app. Entrega o que foi partilhado e mostra os ecrãs. */
 class MainActivity : ComponentActivity() {
@@ -70,7 +71,8 @@ class MainActivity : ComponentActivity() {
         val collector = collectorFor(applicationContext)
         collector.resume()
         if (savedInstanceState != null) {
-            navigation.restore(savedInstanceState.getString(KEY_SCREEN))
+            navigation.restore(savedInstanceState.getStringArrayList(KEY_PATH))
+            viewModel.restoreResult(savedInstanceState.getString(KEY_RESULT))
         }
         if (isNewShare(recreated = savedInstanceState != null, intentFlags = intent.flags)) {
             handleShare(intent)
@@ -97,10 +99,14 @@ class MainActivity : ComponentActivity() {
         scamGuide.reload()
     }
 
-    /** O ecrã aberto volta depois de o Android fechar a app. A mensagem não é guardada. */
+    /**
+     * Os ecrãs abertos e o resultado voltam depois de o Android fechar a app. A mensagem nunca é
+     * guardada, nem aqui nem em disco: sem ela, o resultado volta sozinho (ver `saveResult`).
+     */
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putString(KEY_SCREEN, navigation.screen.name)
+        outState.putStringArrayList(KEY_PATH, navigation.savedPath())
+        viewModel.savedResult()?.let { outState.putString(KEY_RESULT, it) }
     }
 
     /** Fora do ecrã a app cala-se. */

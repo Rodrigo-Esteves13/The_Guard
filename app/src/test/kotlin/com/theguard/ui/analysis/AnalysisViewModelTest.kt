@@ -303,4 +303,62 @@ class AnalysisViewModelTest {
 
         assertEquals(AnalysisUiState(), viewModel.state)
     }
+
+    @Test
+    fun `o sistema fecha a app e o resultado volta sem a mensagem`() {
+        viewModel.paste(SCAM)
+        val saved = viewModel.savedResult()
+        val before = viewModel.state.result
+
+        // Outro ViewModel, como depois de o Android criar a app de novo.
+        val afterKill = AnalysisViewModel(MessageAnalyzer(RuleDetector()))
+        afterKill.restoreResult(saved)
+
+        assertEquals(before, afterKill.state.result)
+        assertEquals("", afterKill.state.message)
+        assertTrue(afterKill.state.answerId > 0)
+    }
+
+    @Test
+    fun `o que se guarda para o sistema nunca tem a mensagem`() {
+        viewModel.paste(SCAM)
+
+        val saved = viewModel.savedResult().orEmpty()
+
+        assertTrue(saved.isNotEmpty())
+        for (word in SCAM.split(" ", ".", ",").filter { it.length > 3 }) {
+            assertFalse(word, saved.contains(word, ignoreCase = true))
+        }
+    }
+
+    @Test
+    fun `sem resposta nao ha nada para guardar`() {
+        assertNull(viewModel.savedResult())
+
+        viewModel.onMessageChange(SCAM)
+        assertNull(viewModel.savedResult())
+
+        viewModel.analyze()
+        viewModel.clear()
+        assertNull(viewModel.savedResult())
+    }
+
+    @Test
+    fun `repor numa rotacao nao apaga a mensagem que esta em memoria`() {
+        viewModel.paste(SCAM)
+        val saved = viewModel.savedResult()
+
+        viewModel.restoreResult(saved)
+
+        assertEquals(SCAM, viewModel.state.message)
+    }
+
+    @Test
+    fun `um valor guardado estragado deixa o ecra vazio`() {
+        viewModel.restoreResult("lixo")
+        assertEquals(AnalysisUiState(), viewModel.state)
+
+        viewModel.restoreResult(null)
+        assertEquals(AnalysisUiState(), viewModel.state)
+    }
 }

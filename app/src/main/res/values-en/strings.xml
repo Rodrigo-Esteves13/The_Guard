@@ -290,4 +290,67 @@
     <string name="guide_report_online_problem">The page could not be opened on this phone. You can report it to the police (PSP or GNR) or to the Polícia Judiciária.</string>
     <string name="guide_second_scam_title">Watch out for a second scam</string>
     <string name="guide_second_scam_body">Someone may call promising to give the money back, saying they are from the bank or the police.\n\nDo not pay and do not give codes. Hang up.</string>
+
+    <string name="scams_title">Scams going around</string>
+    <string name="scams_intro">Knowing the common ones helps you spot them. Tap a title to read it.</string>
+    <string name="scams_state_open">Open</string>
+    <string name="scams_state_closed">Closed</string>
+    <string name="scams_label_open">Open</string>
+    <string name="scams_label_close">Close</string>
+    <string name="scams_hint_open">Tap to open</string>
+    <string name="scams_hint_close">Tap to close</string>
+    <string name="scams_appears">How it usually looks</string>
+    <string name="scams_example">Made-up example</string>
+    <string name="scams_sign">Warning sign</string>
+    <string name="scams_action">What to do</string>
+    <string name="scams_note">A new scam may look different from these. If a message worries you, check it before you reply.</string>
+    <string name="scams_footer">Did you already do what the message asked?</string>
+
+    <string name="scam_family_name">Hello dad, hello mum</string>
+    <string name="scam_family_appears">A message arrives from a number you do not know, saying it is your son or daughter and that they changed phone. Soon after, it asks for money in a hurry.</string>
+    <string name="scam_family_example">“Hi mum, this is my new number. Can you pay a bill for me today? I will pay you back.”</string>
+    <string name="scam_family_sign">A new number saying it is family, and a request for money in a hurry.</string>
+    <string name="scam_family_action">Do not reply or pay. Call the old number you already had saved and ask. If nobody answers, call another family member.</string>
+
+    <string name="scam_mbway_name">MB WAY: asking for a code</string>
+    <string name="scam_mbway_appears">Someone who says they want to buy what you advertised, or a fake seller, asks for a code or tells you to approve a request in MB WAY. In fact the money leaves your account.</string>
+    <string name="scam_mbway_example">“I want to buy your sofa. To pay you, tell me the code that reached your phone.”</string>
+    <string name="scam_mbway_sign">To receive money you never need to give a code or approve anything.</string>
+    <string name="scam_mbway_action">Do not give codes or approve requests you did not start. Close the conversation. If you already approved, call the bank on the number printed on your card.</string>
+
+    <string name="scam_parcel_name">Parcel held, fee to pay</string>
+    <string name="scam_parcel_appears">A message says a parcel is stuck and that you must pay a small fee or confirm your address. It almost always has a link.</string>
+    <string name="scam_parcel_example">“Your parcel is on hold. Pay the delivery fee today to receive it.”</string>
+    <string name="scam_parcel_sign">A small fee, a short deadline and a link to pay or to give your card details.</string>
+    <string name="scam_parcel_action">Do not tap the link or pay. If you expect a parcel, check its status in the company\'s app or website, opened by yourself.</string>
+
+    <string name="scam_bank_name">Bank account blocked</string>
+    <string name="scam_bank_appears">A message in the name of your bank says the account was blocked or that there was a strange transaction. It tells you to confirm your details through a link or by phone.</string>
+    <string name="scam_bank_example">“Your account has been blocked. Confirm your details today to unblock it.”</string>
+    <string name="scam_bank_sign">The bank asking for codes, a password or card details by message, and in a hurry.</string>
+    <string name="scam_bank_action">Do not reply or give codes. Call the bank on the number printed on your card and ask.</string>
+
+    <string name="scam_refund_name">Refund from the tax office or social security</string>
+    <string name="scam_refund_appears">It says you have money to receive, for example a refund, and asks for your card or account details to pay it.</string>
+    <string name="scam_refund_example">“You have a refund waiting. Confirm your card details to receive it.”</string>
+    <string name="scam_refund_sign">Receiving money does not require giving card details, codes or passwords by message.</string>
+    <string name="scam_refund_action">Do not reply. Check your accounts by going to the official website yourself, or ask a family member for help.</string>
+
+    <string name="scam_bill_name">Overdue bill</string>
+    <string name="scam_bill_appears">A message says you have an unpaid electricity, water or phone bill, and threatens to cut the service if you do not pay today.</string>
+    <string name="scam_bill_example">“Your electricity bill is overdue. Pay today so you are not left without service.”</string>
+    <string name="scam_bill_sign">A debt you do not recognise, a threat to cut the service and a request to pay using a new reference.</string>
+    <string name="scam_bill_action">Do not pay through that message. Check the bill you received on paper, or call the company on the number printed on your bills.</string>
+
+    <string name="scam_remote_name">Fake tech support</string>
+    <string name="scam_remote_appears">Someone says they are from the bank, the phone company or computer support, warns you about a problem and asks you to install an app so they can help from a distance.</string>
+    <string name="scam_remote_example">“We found a problem with your account. Install this app so we can help you now.”</string>
+    <string name="scam_remote_sign">Being asked to install an app or to read out what is on the screen. Whoever controls the phone sees everything and can touch your account.</string>
+    <string name="scam_remote_action">Do not install anything. Hang up. If you already did, uninstall the app and call the bank on the number printed on your card.</string>
+
+    <string name="scam_invest_name">Investment or cryptocurrency</string>
+    <string name="scam_invest_appears">A message, or someone you met online a short while ago, promises high, fast profits with cryptocurrency or another investment.</string>
+    <string name="scam_invest_example">“Make lots of money in a few days. Start with just a small amount.”</string>
+    <string name="scam_invest_sign">Big, fast profit, a hurry to join and requests for more money after the first payment.</string>
+    <string name="scam_invest_action">Do not send money. Talk first to a family member and to your bank. A real investment does not ask for secrecy or speed.</string>
 </resources>

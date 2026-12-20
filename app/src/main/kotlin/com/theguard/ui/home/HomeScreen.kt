@@ -89,6 +89,12 @@ fun HomeScreen(
             resume = resumeStep?.let { Resume(it, totalSteps) },
         )
         question()
+        // Por baixo dos três percursos e sem ser um deles: prevenir, antes de a mensagem chegar.
+        BigTonalButton(
+            text = R.string.scams_title,
+            onClick = { onOpen(Screen.KNOWN_SCAMS) },
+            icon = R.drawable.ic_warning,
+        )
         BigTonalButton(
             text = R.string.settings_open,
             onClick = { onOpen(Screen.SETTINGS) },

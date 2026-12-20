@@ -22,6 +22,26 @@ class NavigationViewModelTest {
     }
 
     @Test
+    fun `abre as burlas que andam por ai e volta ao inicio`() {
+        navigation.open(Screen.KNOWN_SCAMS)
+
+        assertEquals(Screen.KNOWN_SCAMS, navigation.screen)
+        navigation.back()
+        assertEquals(Screen.HOME, navigation.screen)
+    }
+
+    @Test
+    fun `do guia aberto a partir das burlas que andam por ai volta-se a elas`() {
+        navigation.open(Screen.KNOWN_SCAMS)
+        navigation.open(Screen.SCAM_GUIDE)
+
+        navigation.back()
+
+        assertEquals(Screen.KNOWN_SCAMS, navigation.screen)
+        assertEquals(listOf("KNOWN_SCAMS"), navigation.savedPath())
+    }
+
+    @Test
     fun `partilha com texto vai para a analise mesmo a meio de um guia`() {
         navigation.open(Screen.SCAM_GUIDE)
 

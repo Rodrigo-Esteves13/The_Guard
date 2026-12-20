@@ -145,6 +145,12 @@ guardada, e o ecrã diz-o.
   definições) ou "Mais tarde". Depois de uma das duas não volta a aparecer, e não aparece a quem já
   tem familiar guardado. Quem chega por uma mensagem partilhada não o vê (está a meio de um susto).
   Trocar o familiar nas definições pergunta primeiro.
+- **Burlas que andam por aí:** ecrã fixo, sem internet, com oito tipos de burla por mensagem
+  comuns em Portugal (olá pai, MB WAY, encomenda retida, banco, reembolso, fatura em atraso, falso
+  apoio técnico, investimento). Cada cartão abre e fecha (um de cada vez) e diz como aparece, um
+  exemplo inventado, o sinal para desconfiar e o que fazer. Fica por baixo dos três percursos do
+  início e acaba com o botão para "Já caí numa burla". Lista em `scams/KnownScams.kt`, textos em
+  `strings.xml` (português e inglês), testada em `KnownScamsTest`.
 - **É mesmo da família?:** uma pergunta de cada vez (ligou para o número antigo, atendeu, foi essa
   pessoa que pediu) e um resultado.
 - **Já caí numa burla:** começa por "O que aconteceu?" e mostra só os passos que fazem falta (de 5
@@ -415,6 +421,7 @@ ou emulador com a app instalada. Os casos de análise começam em "Isto é burla
 | Enviar SMS | Com familiar guardado, num resultado, carregar em "Enviar SMS a" e o nome | Abre a app de mensagens para o número guardado, com o texto da partilha escrito e por enviar (`OutgoingSmsTest`) |
 | Sem app de SMS | Telemóvel sem app de mensagens, "Enviar SMS a" | Diz para usar "Enviar a um familiar" ou ligar; a app não fecha (não visto no emulador) |
 | Trocar o familiar | Nas definições, "Escolher outro familiar" | Pergunta "Trocar este familiar por outra pessoa?"; "Não, voltar atrás" deixa tudo igual (verificação manual: `SavedRelativeTest` só cobre o começo da troca, `startChange`) |
+| Burlas que andam por aí | No início, "Burlas que andam por aí", abrir um cartão, abrir outro, ir a "Já caí numa burla" e voltar | Só um cartão aberto de cada vez; o TalkBack diz "Aberto" ou "Fechado"; voltar do guia regressa à lista (`NavigationViewModelTest`, `KnownScamsTest`; o resto é verificação manual) |
 | Como copiar | Em "Isto é burla?", carregar em "Como é que copio a mensagem?" | Mostra quatro passos |
 | Contacto sem número | Escolher um contacto sem número | Explica e deixa escolher outro |
 | Sem app de contactos | Telemóvel sem lista de contactos | Abre o marcador vazio |

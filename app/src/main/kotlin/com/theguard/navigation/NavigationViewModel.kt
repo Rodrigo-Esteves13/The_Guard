@@ -11,6 +11,7 @@ enum class Screen {
     FAMILY_CHECK,
     SCAM_GUIDE,
     ARENA,
+    KNOWN_SCAMS,
     SETTINGS,
 }
 

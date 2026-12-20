@@ -327,4 +327,68 @@
     <string name="guide_report_online_problem">Não foi possível abrir a página neste telemóvel. Pode fazer queixa na PSP, na GNR ou na Polícia Judiciária.</string>
     <string name="guide_second_scam_title">Cuidado com uma segunda burla</string>
     <string name="guide_second_scam_body">Alguém pode ligar a prometer devolver o dinheiro, dizendo que é do banco ou da polícia.\n\nNão pague nem dê códigos. Desligue.</string>
+
+    <!-- Burlas que andam por aí: lista fixa, sem internet. Os exemplos são inventados. A lista está em KnownScams.kt. -->
+    <string name="scams_title">Burlas que andam por aí</string>
+    <string name="scams_intro">Conhecer as mais comuns ajuda a desconfiar. Toque num título para ler.</string>
+    <string name="scams_state_open">Aberto</string>
+    <string name="scams_state_closed">Fechado</string>
+    <string name="scams_label_open">Abrir</string>
+    <string name="scams_label_close">Fechar</string>
+    <string name="scams_hint_open">Toque para abrir</string>
+    <string name="scams_hint_close">Toque para fechar</string>
+    <string name="scams_appears">Como costuma aparecer</string>
+    <string name="scams_example">Exemplo inventado</string>
+    <string name="scams_sign">Sinal para desconfiar</string>
+    <string name="scams_action">O que fazer</string>
+    <string name="scams_note">Uma burla nova pode ser diferente destas. Se desconfiar de uma mensagem, verifique-a antes de responder.</string>
+    <string name="scams_footer">Já fez o que a mensagem pedia?</string>
+
+    <string name="scam_family_name">Olá pai, olá mãe</string>
+    <string name="scam_family_appears">Chega uma mensagem de um número que não conhece, a dizer que é o seu filho ou a sua filha e que mudou de telemóvel. Pouco depois pede dinheiro com pressa.</string>
+    <string name="scam_family_example">«Olá mãe, este é o meu número novo. Pode pagar uma fatura por mim hoje? Depois devolvo.»</string>
+    <string name="scam_family_sign">Um número novo a dizer que é da família e um pedido de dinheiro com pressa.</string>
+    <string name="scam_family_action">Não responda nem pague. Ligue para o número antigo que já tinha guardado e pergunte. Se não atender, ligue a outro familiar.</string>
+
+    <string name="scam_mbway_name">MB WAY: pedido de código</string>
+    <string name="scam_mbway_appears">Alguém que diz querer comprar o que anunciou, ou um falso vendedor, pede-lhe um código ou manda aprovar um pedido no MB WAY. Na verdade, o dinheiro sai da sua conta.</string>
+    <string name="scam_mbway_example">«Quero comprar o seu sofá. Para lhe pagar, diga-me o código que lhe chegou ao telemóvel.»</string>
+    <string name="scam_mbway_sign">Para receber dinheiro nunca é preciso dar um código nem aprovar nada.</string>
+    <string name="scam_mbway_action">Não diga códigos nem aprove pedidos que não começou. Feche a conversa. Se já aprovou, ligue ao banco pelo número que está no seu cartão.</string>
+
+    <string name="scam_parcel_name">Encomenda retida com taxa</string>
+    <string name="scam_parcel_appears">Uma mensagem diz que uma encomenda está parada e que tem de pagar uma taxa pequena ou confirmar a morada. Quase sempre traz um link.</string>
+    <string name="scam_parcel_example">«A sua encomenda está retida. Pague hoje a taxa de entrega para a receber.»</string>
+    <string name="scam_parcel_sign">Uma taxa pequena, um prazo curto e um link para pagar ou dar os dados do cartão.</string>
+    <string name="scam_parcel_action">Não carregue no link nem pague. Se espera uma encomenda, veja o estado dela na app ou no site da empresa, abertos por si.</string>
+
+    <string name="scam_bank_name">Banco com a conta bloqueada</string>
+    <string name="scam_bank_appears">Uma mensagem em nome do banco diz que a conta foi bloqueada ou que houve um movimento estranho. Manda confirmar os dados por um link ou por telefone.</string>
+    <string name="scam_bank_example">«A sua conta foi bloqueada. Confirme os seus dados hoje para a desbloquear.»</string>
+    <string name="scam_bank_sign">O banco a pedir códigos, palavra-passe ou dados do cartão por mensagem, e com pressa.</string>
+    <string name="scam_bank_action">Não responda nem dê códigos. Ligue ao banco pelo número que está no seu cartão e pergunte.</string>
+
+    <string name="scam_refund_name">Reembolso das Finanças ou da Segurança Social</string>
+    <string name="scam_refund_appears">Diz que tem dinheiro a receber, por exemplo de um reembolso, e pede os dados do cartão ou da conta para lho pagar.</string>
+    <string name="scam_refund_example">«Tem um reembolso por receber. Confirme os dados do seu cartão para o receber.»</string>
+    <string name="scam_refund_sign">Receber dinheiro não obriga a dar dados do cartão, códigos ou palavras-passe por mensagem.</string>
+    <string name="scam_refund_action">Não responda. Veja as suas contas entrando por si no site oficial, ou peça ajuda a um familiar.</string>
+
+    <string name="scam_bill_name">Fatura em atraso</string>
+    <string name="scam_bill_appears">Chega uma mensagem a dizer que tem uma fatura da luz, da água ou do telemóvel por pagar, com a ameaça de cortar o serviço se não pagar hoje.</string>
+    <string name="scam_bill_example">«A sua fatura da luz está em atraso. Pague hoje para não ficar sem serviço.»</string>
+    <string name="scam_bill_sign">Uma dívida que não reconhece, uma ameaça de corte e um pedido para pagar por uma referência nova.</string>
+    <string name="scam_bill_action">Não pague por essa mensagem. Veja a fatura que recebeu em papel, ou ligue à empresa pelo número que vem nas suas faturas.</string>
+
+    <string name="scam_remote_name">Falso apoio técnico</string>
+    <string name="scam_remote_appears">Alguém diz ser do banco, da operadora ou da assistência do computador, avisa de um problema e pede-lhe que instale uma app para o ajudar à distância.</string>
+    <string name="scam_remote_example">«Detetámos um problema na sua conta. Instale esta app para o ajudarmos agora.»</string>
+    <string name="scam_remote_sign">Pedirem-lhe que instale uma app ou que leia o que aparece no ecrã. Quem controla o telemóvel vê tudo e pode mexer na sua conta.</string>
+    <string name="scam_remote_action">Não instale nada. Desligue. Se já instalou, desinstale a app e ligue ao banco pelo número que está no seu cartão.</string>
+
+    <string name="scam_invest_name">Investimento ou criptomoedas</string>
+    <string name="scam_invest_appears">Uma mensagem, ou uma pessoa que conheceu há pouco na internet, promete lucros altos e rápidos com criptomoedas ou outro investimento.</string>
+    <string name="scam_invest_example">«Ganhe muito dinheiro em poucos dias. Comece só com um valor pequeno.»</string>
+    <string name="scam_invest_sign">Lucro grande e rápido, pressa para entrar e pedidos de mais dinheiro depois do primeiro.</string>
+    <string name="scam_invest_action">Não envie dinheiro. Fale primeiro com um familiar e com o seu banco. Um investimento a sério não pede segredo nem pressa.</string>
 </resources>

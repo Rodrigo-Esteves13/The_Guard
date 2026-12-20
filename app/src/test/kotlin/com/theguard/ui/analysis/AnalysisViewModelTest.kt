@@ -183,7 +183,10 @@ class AnalysisViewModelTest {
         val received = mutableListOf<Pair<String, Analysis>>()
         val viewModel = AnalysisViewModel(
             MessageAnalyzer(RuleDetector()),
-            onAnalyzed = { message, result -> received += message to result },
+            onAnalyzed = { message, result ->
+                received += message to result
+                null
+            },
         )
 
         viewModel.onMessageChange(SCAM)
@@ -273,7 +276,7 @@ class AnalysisViewModelTest {
         val answers = mutableListOf<Feedback>()
         val viewModel = AnalysisViewModel(
             MessageAnalyzer(RuleDetector()),
-            onAnswered = { answers += it },
+            onAnswered = { _, feedback -> answers += feedback },
         )
         viewModel.paste(SCAM)
 
@@ -360,5 +363,57 @@ class AnalysisViewModelTest {
 
         viewModel.restoreResult(null)
         assertEquals(AnalysisUiState(), viewModel.state)
+    }
+
+    @Test
+    fun `a analise guarda o identificador que a recolha deu, e limpa-o com a mensagem`() {
+        val viewModel = AnalysisViewModel(
+            MessageAnalyzer(RuleDetector()),
+            onAnalyzed = { message, _ -> "id-" + message.length },
+        )
+
+        viewModel.paste(SCAM)
+        assertEquals("id-" + SCAM.length, viewModel.state.sampleId)
+
+        viewModel.onMessageChange(ORDINARY)
+        assertNull(viewModel.state.sampleId)
+    }
+
+    @Test
+    fun `duas janelas respondem cada uma pela sua mensagem`() {
+        // A recolha e a mesma para as duas janelas; cada uma tem o seu ViewModel.
+        val answers = mutableListOf<Pair<String?, Feedback>>()
+        val onAnalyzed: (String, Analysis) -> String? = { message, _ -> "id:" + message.take(5) }
+        val onAnswered: (String?, Feedback) -> Unit = { id, feedback -> answers += id to feedback }
+        val windowA = AnalysisViewModel(MessageAnalyzer(RuleDetector()), onAnalyzed, onAnswered)
+        val windowB = AnalysisViewModel(MessageAnalyzer(RuleDetector()), onAnalyzed, onAnswered)
+
+        windowA.paste(SCAM)
+        windowB.paste("Parabens, ganhou um premio de 500 euros. Clique para receber.")
+        windowA.thinksReal()
+        windowA.confirmedReal()
+
+        assertEquals(listOf("id:" + SCAM.take(5) to Feedback.NOT_SCAM), answers)
+    }
+
+    @Test
+    fun `um resultado reposto nao tem identificador e a resposta nao chega a ninguem`() {
+        val answers = mutableListOf<Pair<String?, Feedback>>()
+        val viewModel = AnalysisViewModel(
+            MessageAnalyzer(RuleDetector()),
+            onAnswered = { id, feedback -> answers += id to feedback },
+        )
+        viewModel.paste(SCAM)
+        val saved = viewModel.savedResult()
+
+        val afterKill = AnalysisViewModel(
+            MessageAnalyzer(RuleDetector()),
+            onAnswered = { id, feedback -> answers += id to feedback },
+        )
+        afterKill.restoreResult(saved)
+        afterKill.thinksReal()
+        afterKill.confirmedReal()
+
+        assertEquals(listOf<Pair<String?, Feedback>>(null to Feedback.NOT_SCAM), answers)
     }
 }

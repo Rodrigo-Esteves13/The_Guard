@@ -74,41 +74,35 @@ class Collector(
             store.samples().forEach { sink.delete(it.id) }
             store.saveSamples(emptyList())
             question = null
-            current = null
             thanked = false
         }
     }
 
     /**
-     * A mensagem da análise atual, se foi enviada. Só em memória: é por ela que [answerNow]
-     * responde. Cada análise nova começa sem ela.
+     * Chamado a cada análise em "Isto é burla?". Devolve o identificador da mensagem na base de
+     * dados, ou nulo se nada foi enviado (sem autorização, sem base de dados, vazia ou só emoji).
+     * Quem analisou guarda-o e entrega-o a [answerNow]: o `Collector` é da app inteira e cada janela
+     * tem a sua análise, por isso não há "mensagem atual" aqui.
      */
-    private var current: SentSample? = null
-
-    /** Chamado a cada análise em "Isto é burla?". */
-    fun onAnalyzed(message: String, result: Analysis) {
-        current = null
+    fun onAnalyzed(message: String, result: Analysis): String? {
         val (alert, signals, notes) = when (result) {
             is Analysis.Alert -> Triple(true, result.signals, result.notes)
             is Analysis.NoAlert -> Triple(false, result.weakSignals, result.notes)
             // Vazia ou só emoji: não há nada para aprender.
-            is Analysis.Unreadable -> return
+            is Analysis.Unreadable -> return null
         }
         // Lembra-se da primeira verificação útil, para perguntar depois. Não guarda a mensagem.
         if (!checkedMessage) {
             store.markMessageChecked()
             checkedMessage = true
         }
-        if (!sink.available || consent != Consent.YES) return
+        if (!sink.available || consent != Consent.YES) return null
         val text = Redactor.redact(message)
-        if (text.isEmpty()) return
+        if (text.isEmpty()) return null
         val samples = store.samples()
         val fingerprint = text.hashCode()
         val known = samples.firstOrNull { it.fingerprint == fingerprint }
-        if (known != null) {
-            current = known
-            return
-        }
+        if (known != null) return known.id
 
         // Só identificadores de regras: os sinais de outro detetor podem ser palavras da mensagem,
         // que não passaram pela limpeza, e a base de dados recusava-os.
@@ -118,23 +112,24 @@ class Collector(
         store.markDatabaseUsed()
         val sent = SentSample(id, fingerprint, clock(), snippetOf(text))
         store.saveSamples(samples + sent)
-        current = sent
         thanked = false
+        return id
     }
 
     /**
-     * A pessoa confirmou por outro canal e responde já, sobre a mensagem que acabou de verificar,
-     * sem esperar pela pergunta do dia seguinte. Não faz nada sem autorização, sem base de dados
-     * ou se a mensagem atual não foi enviada. Depois de responder, não se pergunta mais por ela.
+     * A pessoa confirmou por outro canal e responde já, sobre a mensagem [id] que acabou de verificar
+     * (o que [onAnalyzed] devolveu), sem esperar pela pergunta do dia seguinte. Não faz nada sem
+     * autorização, sem base de dados, sem [id], se o [id] não é de uma mensagem guardada neste
+     * telemóvel ou se essa mensagem já foi respondida (o excerto apaga-se ao responder). Depois de
+     * responder, não se pergunta mais por ela.
      */
-    fun answerNow(feedback: Feedback) {
-        if (!sink.available || consent != Consent.YES) return
-        val sample = current ?: return
+    fun answerNow(id: String?, feedback: Feedback) {
+        if (id == null || !sink.available || consent != Consent.YES) return
+        val sample = store.samples().firstOrNull { it.id == id && it.snippet != null } ?: return
         sink.answer(sample.id, feedback)
         store.saveSamples(
             store.samples().map { if (it.id == sample.id) it.copy(snippet = null) else it },
         )
-        current = sample.copy(snippet = null)
         if (question?.id == sample.id) question = null
     }
 
@@ -175,7 +170,6 @@ class Collector(
     private fun forget(id: String) {
         store.saveSamples(store.samples().filterNot { it.id == id })
         if (question?.id == id) question = null
-        if (current?.id == id) current = null
     }
 
     private fun snippetOf(text: String): String =

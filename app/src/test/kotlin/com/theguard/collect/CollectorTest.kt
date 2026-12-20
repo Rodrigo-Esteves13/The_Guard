@@ -81,7 +81,8 @@ class CollectorTest {
 
     private fun collector(sink: SampleSink = this.sink) = Collector(store, sink, DELAY) { now }
 
-    private fun Collector.check(message: String) = onAnalyzed(message, analyzer.analyze(message))
+    /** O identificador que a recolha dá à mensagem, ou nulo se não a enviou. */
+    private fun Collector.check(message: String): String? = onAnalyzed(message, analyzer.analyze(message))
 
     @Test
     fun `sem resposta ou com nao, nada sai do telemovel`() {
@@ -169,26 +170,40 @@ class CollectorTest {
     @Test
     fun `responder ja sem autorizacao nao envia nada`() {
         val collector = collector()
-        collector.check("Bom dia")
-        collector.answerNow(Feedback.NOT_SCAM)
-
-        assertTrue(sink.answers.isEmpty())
-
-        collector.choose(Consent.NO)
-        collector.check("Boa tarde")
-        collector.answerNow(Feedback.NOT_SCAM)
+        // Sem resposta à pergunta de guardar: nada foi enviado, não há identificador.
+        val id = collector.check("Bom dia")
+        assertNull(id)
+        collector.answerNow(id, Feedback.NOT_SCAM)
+        collector.answerNow("doc1", Feedback.NOT_SCAM)
 
         assertTrue(sink.answers.isEmpty())
     }
 
     @Test
-    fun `responder ja envia nao e burla para a mensagem atual e nao volta a perguntar por ela`() {
+    fun `responder ja com a autorizacao retirada depois do envio nao envia nada`() {
+        val sending = collector()
+        sending.choose(Consent.YES)
+        val id = sending.check("Bom dia")
+        assertEquals("doc1", id)
+
+        // A pessoa retirou a autorização noutra janela: a lista do telemóvel ainda tem a mensagem,
+        // por isso só a verificação do consentimento impede a resposta.
+        store.consent = Consent.NO
+        val afterwards = collector()
+        afterwards.answerNow(id, Feedback.NOT_SCAM)
+
+        assertNotNull(store.saved.single().snippet)
+        assertTrue(sink.answers.isEmpty())
+    }
+
+    @Test
+    fun `responder ja envia nao e burla para a mensagem pedida e nao volta a perguntar por ela`() {
         val collector = collector()
         collector.choose(Consent.YES)
         collector.check("Bom dia")
-        collector.check("Boa tarde")
+        val id = collector.check("Boa tarde")
 
-        collector.answerNow(Feedback.NOT_SCAM)
+        collector.answerNow(id, Feedback.NOT_SCAM)
 
         assertEquals(listOf("doc2" to Feedback.NOT_SCAM), sink.answers)
         assertNull(store.saved.first { it.id == "doc2" }.snippet)
@@ -205,11 +220,77 @@ class CollectorTest {
         collector.choose(Consent.YES)
         collector.check("Bom dia")
         collector.check("Boa tarde")
-        collector.check("Bom dia")
+        val again = collector.check("Bom dia")
 
-        collector.answerNow(Feedback.NOT_SCAM)
+        assertEquals("doc1", again)
+        collector.answerNow(again, Feedback.NOT_SCAM)
 
         assertEquals(listOf("doc1" to Feedback.NOT_SCAM), sink.answers)
+    }
+
+    @Test
+    fun `duas janelas respondem cada uma pela sua mensagem`() {
+        // A recolha e uma so; cada janela guarda o identificador da sua analise.
+        val collector = collector()
+        collector.choose(Consent.YES)
+        val windowA = collector.check("Bom dia")
+        val windowB = collector.check("Boa tarde")
+
+        // "Ja confirmei" na janela A, depois de a B ter analisado outra mensagem.
+        collector.answerNow(windowA, Feedback.NOT_SCAM)
+
+        assertEquals(listOf("doc1" to Feedback.NOT_SCAM), sink.answers)
+        assertNotNull(store.saved.first { it.id == windowB }.snippet)
+    }
+
+    @Test
+    fun `responder ja so responde uma vez por mensagem`() {
+        val collector = collector()
+        collector.choose(Consent.YES)
+        val id = collector.check("Bom dia")
+
+        collector.answerNow(id, Feedback.NOT_SCAM)
+        collector.answerNow(id, Feedback.NOT_SCAM)
+
+        assertEquals(1, sink.answers.size)
+    }
+
+    @Test
+    fun `responder ja com um identificador que nao e de uma mensagem guardada nao faz nada`() {
+        val collector = collector()
+        collector.choose(Consent.YES)
+        collector.check("Bom dia")
+
+        collector.answerNow("outro", Feedback.NOT_SCAM)
+        collector.answerNow("", Feedback.NOT_SCAM)
+
+        assertTrue(sink.answers.isEmpty())
+    }
+
+    @Test
+    fun `responder ja depois de a pergunta do dia seguinte ter sido respondida nao repete`() {
+        val collector = collector()
+        collector.choose(Consent.YES)
+        val id = collector.check("Bom dia")
+        now += DELAY
+        collector.lookForQuestion()
+        collector.answer(Feedback.UNSURE)
+
+        collector.answerNow(id, Feedback.NOT_SCAM)
+
+        assertEquals(listOf("doc1" to Feedback.UNSURE), sink.answers)
+    }
+
+    @Test
+    fun `responder ja sobre uma mensagem recusada pela base de dados nao faz nada`() {
+        val collector = collector()
+        collector.choose(Consent.YES)
+        val id = collector.check("Bom dia")
+        sink.reject("doc1")
+
+        collector.answerNow(id, Feedback.NOT_SCAM)
+
+        assertTrue(sink.answers.isEmpty())
     }
 
     @Test
@@ -218,20 +299,20 @@ class CollectorTest {
         collector.choose(Consent.YES)
 
         // Nunca houve análise.
-        collector.answerNow(Feedback.NOT_SCAM)
+        collector.answerNow(null, Feedback.NOT_SCAM)
         assertTrue(sink.answers.isEmpty())
 
-        // A análise atual é vazia: a anterior já não conta.
-        collector.check("Bom dia")
-        collector.check("😀")
-        collector.answerNow(Feedback.NOT_SCAM)
+        // A análise é vazia: não foi enviada, não há identificador.
+        assertNull(collector.check("😀"))
+        collector.answerNow(null, Feedback.NOT_SCAM)
         assertTrue(sink.answers.isEmpty())
 
         // Sem base de dados também não.
         val none = FakeSink(available = false)
         val offline = collector(none)
-        offline.check("Boa tarde")
-        offline.answerNow(Feedback.NOT_SCAM)
+        val id = offline.check("Boa tarde")
+        assertNull(id)
+        offline.answerNow(id, Feedback.NOT_SCAM)
         assertTrue(none.answers.isEmpty())
     }
 

@@ -15,13 +15,19 @@ const val SMS_ACTION = "android.intent.action.SENDTO"
 /** O que se pede à app de mensagens. Separado do `Intent` para se testar sem telemóvel. */
 data class SmsDraft(val action: String, val address: String, val body: String)
 
+// Além dos algarismos, um número pode ter estes separadores, que saem do endereço.
+private const val NUMBER_SEPARATORS = " -()."
+
 /**
- * Só algarismos e, no início, o "+": espaços, hífenes e parênteses saem, e nada que não seja
- * número pode acrescentar partes ao endereço.
+ * Só algarismos e, no início, o "+": espaços, hífenes, pontos e parênteses saem. Qualquer outro
+ * carácter (por exemplo "?", "&" ou letras) faz o número não servir, em vez de se juntar o que
+ * sobra: nada que não seja número pode acrescentar partes ao endereço.
  */
 private fun smsNumber(number: String): String? {
     val trimmed = number.trim()
-    val digits = trimmed.filter { it.isDigit() }
+    val body = trimmed.removePrefix("+")
+    if (body.any { it !in '0'..'9' && it !in NUMBER_SEPARATORS }) return null
+    val digits = body.filter { it in '0'..'9' }
     if (digits.isEmpty()) return null
     return if (trimmed.startsWith("+")) "+$digits" else digits
 }

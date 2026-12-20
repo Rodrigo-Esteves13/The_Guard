@@ -8,9 +8,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -153,153 +155,170 @@ fun GuardApp(
     val pane = Modifier.semantics { paneTitle = title }
 
     // O fundo fica por trás enquanto o ecrã novo aparece.
-    CompositionLocalProvider(LocalStepBack provides if (navigation.canStepBack) ::stepBack else null) {
+    // O que cada ecrã tem escolhido (por exemplo a pergunta de "É mesmo da família?") fica guardado
+    // enquanto o ecrã está no caminho, para voltar a ele e o encontrar como estava.
+    val stateHolder = rememberSaveableStateHolder()
+    val path = navigation.savedPath()
+    val kept = remember { mutableSetOf<String>() }
+    LaunchedEffect(path) {
+        // Um ecrã que saiu do caminho (voltar, início, partilha) esquece o que tinha escolhido.
+        (kept - path.toSet()).forEach(stateHolder::removeState)
+        kept.clear()
+        kept.addAll(path)
+    }
+
+    // Um só lambda enquanto os objetos são os mesmos: uma referência nova a cada recomposição
+    // refazia os botões "Voltar" de todos os ecrãs sem necessidade.
+    val onStepBack = remember(navigation, analysis, arena, speaker) { { stepBack() } }
+    CompositionLocalProvider(LocalStepBack provides if (navigation.canStepBack) onStepBack else null) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background),
         ) {
             Appear(key = Triple(navigation.screen, asksHelper, asksConsent), modifier = Modifier.fillMaxSize()) {
-                when (navigation.screen) {
-                    Screen.HOME -> if (asksHelper) {
-                        HelperScreen(
-                            helper = helper,
+                stateHolder.SaveableStateProvider(navigation.screen.name) {
+                    when (navigation.screen) {
+                        Screen.HOME -> if (asksHelper) {
+                            HelperScreen(
+                                helper = helper,
+                                modifier = pane,
+                                speech = speaker.state,
+                                onListen = speaker::speak,
+                                onStopListening = speaker::stop,
+                            )
+                        } else if (asksConsent) {
+                            ConsentScreen(
+                                onChoose = collector::choose,
+                                modifier = pane,
+                                speech = speaker.state,
+                                onListen = speaker::speak,
+                                onStopListening = speaker::stop,
+                            )
+                        } else {
+                            // Também quando a app volta ao ecrã, por exemplo no dia seguinte.
+                            LifecycleEventEffect(Lifecycle.Event.ON_START) { collector.lookForQuestion() }
+                            val apps = remoteApps()
+                            HomeScreen(
+                                resumeStep = if (guide.isFirst) null else guide.number,
+                                totalSteps = guide.total,
+                                onOpen = navigation::open,
+                                modifier = pane,
+                                privacy = privacyText(collector),
+                                remoteWarning = { RemoteAppsWarning(apps) },
+                                question = {
+                                    FeedbackCard(
+                                        snippet = collector.question?.snippet,
+                                        thanked = collector.thanked,
+                                        onAnswer = collector::answer,
+                                    )
+                                },
+                            )
+                        }
+
+                        Screen.SETTINGS -> SettingsScreen(
                             modifier = pane,
+                            language = AppLanguage.ofTag(stringResource(R.string.speech_language)),
+                            onLanguage = onLanguage,
+                            canCollect = collector.available,
+                            consent = collector.consent,
+                            onConsent = collector::choose,
+                            onBack = ::goHome,
+                            voiceSlow = speaker.slow,
+                            onVoiceSlow = speaker::chooseSlow,
+                            onTryVoice = speaker::speak,
                             speech = speaker.state,
-                            onListen = speaker::speak,
-                            onStopListening = speaker::stop,
-                        )
-                    } else if (asksConsent) {
-                        ConsentScreen(
-                            onChoose = collector::choose,
-                            modifier = pane,
-                            speech = speaker.state,
-                            onListen = speaker::speak,
-                            onStopListening = speaker::stop,
-                        )
-                    } else {
-                        // Também quando a app volta ao ecrã, por exemplo no dia seguinte.
-                        LifecycleEventEffect(Lifecycle.Event.ON_START) { collector.lookForQuestion() }
-                        val apps = remoteApps()
-                        HomeScreen(
-                            resumeStep = if (guide.isFirst) null else guide.number,
-                            totalSteps = guide.total,
-                            onOpen = navigation::open,
-                            modifier = pane,
-                            privacy = privacyText(collector),
-                            remoteWarning = { RemoteAppsWarning(apps) },
-                            question = {
-                                FeedbackCard(
-                                    snippet = collector.question?.snippet,
-                                    thanked = collector.thanked,
-                                    onAnswer = collector::answer,
-                                )
+                            onOpenArena = {
+                                speaker.stop()
+                                navigation.open(Screen.ARENA)
                             },
                         )
-                    }
 
-                    Screen.SETTINGS -> SettingsScreen(
-                        modifier = pane,
-                        language = AppLanguage.ofTag(stringResource(R.string.speech_language)),
-                        onLanguage = onLanguage,
-                        canCollect = collector.available,
-                        consent = collector.consent,
-                        onConsent = collector::choose,
-                        onBack = ::goHome,
-                        voiceSlow = speaker.slow,
-                        onVoiceSlow = speaker::chooseSlow,
-                        onTryVoice = speaker::speak,
-                        speech = speaker.state,
-                        onOpenArena = {
-                            speaker.stop()
-                            navigation.open(Screen.ARENA)
-                        },
-                    )
+                        Screen.ANALYSIS -> {
+                            val apps = remoteApps()
+                            AnalysisScreen(
+                                modifier = pane,
+                                state = analysis.state,
+                                onMessageChange = analysis::onMessageChange,
+                                onAnalyze = analysis::analyze,
+                                onPaste = analysis::paste,
+                                onClear = analysis::clear,
+                                onBack = ::goHome,
+                                speech = speaker.state,
+                                onListen = speaker::speak,
+                                onStopListening = speaker::stop,
+                                familyCall = { CallFamilyButton() },
+                                onFamilyCheck = {
+                                    speaker.stop()
+                                    navigation.open(Screen.FAMILY_CHECK)
+                                },
+                                quickCall = { problem ->
+                                    CallFamilyButton(parts = CallParts.MAIN, problemState = problem)
+                                },
+                                onAlreadyActed = {
+                                    speaker.stop()
+                                    navigation.open(Screen.SCAM_GUIDE)
+                                },
+                                onThinksReal = analysis::thinksReal,
+                                onConfirmedReal = analysis::confirmedReal,
+                                remoteApps = apps,
+                            )
+                        }
 
-                    Screen.ANALYSIS -> {
-                        val apps = remoteApps()
-                        AnalysisScreen(
+                        Screen.FAMILY_CHECK -> FamilyCheckScreen(
                             modifier = pane,
-                            state = analysis.state,
-                            onMessageChange = analysis::onMessageChange,
-                            onAnalyze = analysis::analyze,
-                            onPaste = analysis::paste,
-                            onClear = analysis::clear,
+                            onBack = ::goHome,
+                            onOpenGuide = {
+                                speaker.stop()
+                                // Voltar do guia regressa a "É mesmo da família?".
+                                navigation.open(Screen.SCAM_GUIDE)
+                            },
+                            speech = speaker.state,
+                            onListen = speaker::speak,
+                            onStopListening = speaker::stop,
+                            familyCall = { CallFamilyButton() },
+                            quickCall = { problem ->
+                                CallFamilyButton(
+                                    parts = CallParts.MAIN,
+                                    primary = true,
+                                    problemState = problem,
+                                )
+                            },
+                            otherCall = { CallFamilyButton(parts = CallParts.REST) },
+                        )
+
+                        Screen.SCAM_GUIDE -> ScamGuideScreen(
+                            modifier = pane,
+                            // Nulo: falta responder "O que aconteceu?".
+                            step = if (guide.asksSituation) null else guide.step,
+                            number = guide.number,
+                            total = guide.total,
+                            remoteApps = if (guide.step == ScamStep.CHECK_DEVICE) remoteApps() else emptyList(),
+                            onSituation = guide::choose,
+                            onNext = guide::next,
+                            onPrevious = guide::previous,
+                            onRestart = guide::restart,
+                            onFinish = {
+                                guide.restart()
+                                goHome()
+                            },
                             onBack = ::goHome,
                             speech = speaker.state,
                             onListen = speaker::speak,
                             onStopListening = speaker::stop,
                             familyCall = { CallFamilyButton() },
-                            onFamilyCheck = {
-                                speaker.stop()
-                                navigation.open(Screen.FAMILY_CHECK)
-                            },
-                            quickCall = { problem ->
-                                CallFamilyButton(parts = CallParts.MAIN, problemState = problem)
-                            },
-                            onAlreadyActed = {
-                                speaker.stop()
-                                navigation.open(Screen.SCAM_GUIDE)
-                            },
-                            onThinksReal = analysis::thinksReal,
-                            onConfirmedReal = analysis::confirmedReal,
-                            remoteApps = apps,
+                        )
+
+                        Screen.ARENA -> ArenaScreen(
+                            modifier = pane,
+                            state = arena.state,
+                            onMessageChange = arena::onMessageChange,
+                            onCompare = arena::compare,
+                            onPaste = arena::paste,
+                            onClear = arena::clear,
+                            onBack = ::goHome,
                         )
                     }
-
-                    Screen.FAMILY_CHECK -> FamilyCheckScreen(
-                        modifier = pane,
-                        onBack = ::goHome,
-                        onOpenGuide = {
-                            speaker.stop()
-                            // Voltar do guia regressa a "É mesmo da família?".
-                            navigation.open(Screen.SCAM_GUIDE)
-                        },
-                        speech = speaker.state,
-                        onListen = speaker::speak,
-                        onStopListening = speaker::stop,
-                        familyCall = { CallFamilyButton() },
-                        quickCall = { problem ->
-                            CallFamilyButton(
-                                parts = CallParts.MAIN,
-                                primary = true,
-                                problemState = problem,
-                            )
-                        },
-                        otherCall = { CallFamilyButton(parts = CallParts.REST) },
-                    )
-
-                    Screen.SCAM_GUIDE -> ScamGuideScreen(
-                        modifier = pane,
-                        // Nulo: falta responder "O que aconteceu?".
-                        step = if (guide.asksSituation) null else guide.step,
-                        number = guide.number,
-                        total = guide.total,
-                        remoteApps = if (guide.step == ScamStep.CHECK_DEVICE) remoteApps() else emptyList(),
-                        onSituation = guide::choose,
-                        onNext = guide::next,
-                        onPrevious = guide::previous,
-                        onRestart = guide::restart,
-                        onFinish = {
-                            guide.restart()
-                            goHome()
-                        },
-                        onBack = ::goHome,
-                        speech = speaker.state,
-                        onListen = speaker::speak,
-                        onStopListening = speaker::stop,
-                        familyCall = { CallFamilyButton() },
-                    )
-
-                    Screen.ARENA -> ArenaScreen(
-                        modifier = pane,
-                        state = arena.state,
-                        onMessageChange = arena::onMessageChange,
-                        onCompare = arena::compare,
-                        onPaste = arena::paste,
-                        onClear = arena::clear,
-                        onBack = ::goHome,
-                    )
                 }
             }
         }

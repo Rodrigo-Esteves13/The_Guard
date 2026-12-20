@@ -401,7 +401,7 @@ ou emulador com a app instalada. Os casos de análise começam em "Isto é burla
 | Partilha repetida | Partilhar duas mensagens seguidas | Mostra sempre a última |
 | Rotação | Rodar o ecrã com um resultado visível | O resultado mantém-se |
 | App fechada pelo sistema | Num alerta, abrir o marcador, fechar a app com `adb shell am kill com.theguard` (ou o sistema) e voltar | O mesmo ecrã, com o resultado e o aviso de que a mensagem não fica guardada (`AnalysisViewModelTest`, `SavedResultTest`); sem resultado, o ecrã vazio |
-| Voltar por ecrãs | Resultado, "É mesmo da família?", "Já paguei ou carreguei no link" (guia); voltar três vezes | Família, resultado, mensagem; "Voltar ao início" vai ao início de qualquer ecrã (`NavigationViewModelTest`) |
+| Voltar por ecrãs | Num alerta, "É mesmo da família?", responder "Já liguei" e "Sim, atendeu", depois "Já enviei dinheiro ou códigos" (guia); voltar três vezes | Guia, família na pergunta em que ficou, resultado; outra vez, a mensagem. "Voltar ao início" vai ao início de qualquer ecrã (`NavigationViewModelTest`; a pergunta que se mantém é verificação manual) |
 | Ouvir | Com um resultado, carregar em "Ouvir em voz alta" | Lê o resultado; "Parar de ouvir" cala |
 | Voz indisponível | Desativar o serviço de voz nas definições e carregar em "Ouvir em voz alta" | Avisa que não conseguiu ler; o texto fica no ecrã |
 | Resultado novo a meio | Com a voz a ler, limpar ou analisar outra mensagem | A leitura para |
@@ -414,7 +414,7 @@ ou emulador com a app instalada. Os casos de análise começam em "Isto é burla
 | Já tem familiar | Com um familiar guardado, abrir a app pela primeira vez | Não aparece "Quem o ajuda?" |
 | Enviar SMS | Com familiar guardado, num resultado, carregar em "Enviar SMS a" e o nome | Abre a app de mensagens para o número guardado, com o texto da partilha escrito e por enviar (`OutgoingSmsTest`) |
 | Sem app de SMS | Telemóvel sem app de mensagens, "Enviar SMS a" | Diz para usar "Enviar a um familiar" ou ligar; a app não fecha (não visto no emulador) |
-| Trocar o familiar | Nas definições, "Escolher outro familiar" | Pergunta "Trocar este familiar por outra pessoa?"; "Não, voltar atrás" deixa tudo igual (`SavedRelativeTest`) |
+| Trocar o familiar | Nas definições, "Escolher outro familiar" | Pergunta "Trocar este familiar por outra pessoa?"; "Não, voltar atrás" deixa tudo igual (verificação manual: `SavedRelativeTest` só cobre o começo da troca, `startChange`) |
 | Como copiar | Em "Isto é burla?", carregar em "Como é que copio a mensagem?" | Mostra quatro passos |
 | Contacto sem número | Escolher um contacto sem número | Explica e deixa escolher outro |
 | Sem app de contactos | Telemóvel sem lista de contactos | Abre o marcador vazio |

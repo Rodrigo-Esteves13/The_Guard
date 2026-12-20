@@ -32,13 +32,30 @@ class OutgoingSmsTest {
     }
 
     @Test
-    fun `nada que nao seja numero entra no endereco`() {
-        val draft = smsDraftFor(SavedRelative("Ana", "910000000?body=pague&cc=1"), "x")
+    fun `um numero com mais do que algarismos e separadores nao serve`() {
+        val bad = listOf(
+            "910000000?body=pague&cc=1",
+            "910000000;ext=1",
+            "9100#00000",
+            "91+0000000",
+            "910 000 000 ext 1",
+            "+351 910 000 00x",
+            "٩١٠٠٠٠٠٠٠",
+        )
+        for (saved in bad) {
+            assertNull(saved, smsDraftFor(SavedRelative("Ana", saved), "x"))
+        }
+    }
 
-        assertEquals("smsto:9100000001", draft!!.address)
-        assertFalse("?" in draft.address)
-        assertFalse("&" in draft.address)
-        assertFalse("=" in draft.address)
+    @Test
+    fun `os separadores habituais saem e o numero serve`() {
+        val formats = mapOf(
+            "+351 (910) 000.000" to "smsto:+351910000000",
+            "910-000-000" to "smsto:910000000",
+        )
+        for ((saved, address) in formats) {
+            assertEquals(saved, address, smsDraftFor(SavedRelative("Ana", saved), "x")?.address)
+        }
     }
 
     @Test

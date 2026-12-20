@@ -22,6 +22,8 @@ enum class InputProblem {
  * @property realHowShown a pessoa carregou em "Acho que esta mensagem é verdadeira": mostra-se como
  * confirmar e o botão "Já confirmei". Volta a falso com qualquer mensagem ou análise nova.
  * @property realThanked a pessoa disse que já confirmou: mostra-se o agradecimento.
+ * @property sampleId a mensagem desta análise na base de dados, se a recolha a enviou. Só serve para
+ * responder sobre esta análise e não sobre a de outra janela; nunca é o texto da mensagem.
  */
 data class AnalysisUiState(
     val message: String = "",
@@ -30,4 +32,5 @@ data class AnalysisUiState(
     val answerId: Int = 0,
     val realHowShown: Boolean = false,
     val realThanked: Boolean = false,
+    val sampleId: String? = null,
 )

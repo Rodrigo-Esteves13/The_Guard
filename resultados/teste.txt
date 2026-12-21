@@ -1,0 +1,41 @@
+Execução única no conjunto de teste
+Data: 2026-12-21
+Versão do código: 64d1fba674bbacc75beeb750fbd99e01460d553d
+Último commit que alterou o teste: 14bad530d6e9ad354fb7307f6ea481c7d5f33543
+Regras: 16, alerta a partir de 3 pontos
+Naive Bayes: treinado em 200 mensagens de desenvolvimento, limiar 0.0
+Teste: 100 mensagens, 50 burlas, 20 difíceis, autores A1, A2, A3
+Os tempos são do computador, não do telemóvel.
+
+== Regras ==
+Todas: burlas detetadas 23 de 50 (46.0%) | falsos alarmes 2 de 50 (4.0%)
+Difíceis: burlas detetadas 2 de 10 (20.0%) | falsos alarmes 2 de 10 (20.0%)
+Precisão 92.0% | F1 61.3% | exatidão 71.0%
+Matriz de confusão:       com alerta  sem alerta
+  burla                           23          27
+  legítima                         2          48
+Sem nenhuma palavra conhecida: 0
+Tempo por mensagem: 77 microssegundos
+Burlas que escapam: A1-01, A1-03, A1-05, A1-06, A1-08, A1-10, A1-14*, A1-15*, A1-16*, A1-17*, A2-01, A2-02, A2-03, A2-04, A2-05, A2-09, A2-11, A2-13, A2-16*, A2-17*, A3-04, A3-07, A3-09, A3-10, A3-11, A3-14*, A3-16*
+Falsos alarmes: A1-34*, A2-31*
+
+== Naive Bayes ==
+Todas: burlas detetadas 38 de 50 (76.0%) | falsos alarmes 5 de 50 (10.0%)
+Difíceis: burlas detetadas 5 de 10 (50.0%) | falsos alarmes 1 de 10 (10.0%)
+Precisão 88.4% | F1 81.7% | exatidão 83.0%
+Matriz de confusão:       com alerta  sem alerta
+  burla                           38          12
+  legítima                         5          45
+Sem nenhuma palavra conhecida: 0
+Tempo por mensagem: 50 microssegundos
+Burlas que escapam: A1-11, A1-14*, A2-05, A2-15*, A2-16*, A3-03, A3-06, A3-07, A3-10, A3-11, A3-14*, A3-15*
+Falsos alarmes: A1-19, A1-21, A1-25, A1-32*, A3-28
+
+== Onde diferem (* = caso difícil) ==
+Só Regras acerta (10): A1-11, A1-19, A1-21, A1-25, A1-32*, A2-15*, A3-03, A3-06, A3-15*, A3-28
+Só Naive Bayes acerta (22): A1-01, A1-03, A1-05, A1-06, A1-08, A1-10, A1-15*, A1-16*, A1-17*, A1-34*, A2-01, A2-02, A2-03, A2-04, A2-09, A2-11, A2-13, A2-17*, A2-31*, A3-04, A3-09, A3-16*
+Erram as duas (7): A1-14*, A2-05, A2-16*, A3-07, A3-10, A3-11, A3-14*
+
+== Decisão, pela regra escrita antes do teste ==
+Fica: Naive Bayes
+Passo 1: deteta pelo menos 3 burlas a mais sem ter mais de 5 falsos alarmes a mais.

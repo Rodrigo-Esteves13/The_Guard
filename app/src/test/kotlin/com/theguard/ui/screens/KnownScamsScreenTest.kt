@@ -3,6 +3,8 @@ package com.theguard.ui.screens
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.theguard.R
@@ -37,17 +39,24 @@ class KnownScamsScreenTest {
         val closed = string(R.string.scams_state_closed)
         val open = string(R.string.scams_state_open)
 
+        val action = string(R.string.scams_action)
+
         states()[0].assert(hasState(closed))
+        // Fechado, nenhum cartão mostra o conteúdo.
+        screen.compose.onAllNodesWithText(action).assertCountEquals(0)
         states()[0].performClick()
         screen.compose.waitForIdle()
 
         states()[0].assert(hasState(open))
+        // Aberto, só esse cartão mostra "O que fazer".
+        screen.compose.onAllNodesWithText(action).assertCountEquals(1)
         // Só um cartão fica aberto de cada vez.
         states()[1].assert(hasState(closed))
         states()[1].performClick()
         screen.compose.waitForIdle()
         states()[0].assert(hasState(closed))
         states()[1].assert(hasState(open))
+        screen.compose.onAllNodesWithText(action).assertCountEquals(1)
         screen.compose.onNodeWithText(string(KnownScams.all[1].name)).assertExists()
     }
 }

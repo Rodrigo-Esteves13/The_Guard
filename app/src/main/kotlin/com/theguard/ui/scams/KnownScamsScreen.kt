@@ -52,7 +52,9 @@ fun KnownScamsScreen(
     onOpenGuide: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // Guardado ao rodar o telemóvel. Ao sair do ecrã e voltar, está tudo fechado.
+    // Guardado ao rodar o telemóvel. Ao ir ao guia e voltar, o cartão continua aberto (a `GuardApp`
+    // guarda o que cada ecrã escolheu enquanto ele está no caminho); só fecha quando o ecrã sai do
+    // caminho, por exemplo com "Voltar ao início".
     var openId by rememberSaveable { mutableStateOf<String?>(null) }
 
     GuardScreen(modifier = modifier, onBack = onBack) {

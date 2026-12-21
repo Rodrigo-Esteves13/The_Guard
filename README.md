@@ -80,6 +80,8 @@ no APK; decisão `docs/decisoes/0025`). Estão em `app/src/test/kotlin/com/thegu
 | `ReadableButtonsTest` | Em 320 dp e com a letra no dobro, tudo o que se carrega tem 48 dp ou mais, cabe na largura, e o botão principal vê-se |
 
 Para ver só estes: `.\gradlew.bat :app:testDebugUnitTest --tests "com.theguard.ui.screens.*"`.
+Com um JDK recente o Robolectric pode mostrar o aviso "A restricted method in java.lang.System has
+been called": é inofensivo e os testes passam na mesma.
 Para confirmar que o APK não leva as bibliotecas de teste:
 `.\gradlew.bat :app:dependencies --configuration releaseRuntimeClasspath` não mostra `robolectric`
 nem `ui-test`.
@@ -121,7 +123,7 @@ primeira análise a app pergunta se pode guardar as mensagens: escolher "Não gu
 
 ## Usar
 
-O início tem três botões, um por percurso, e por baixo as definições. A app lembra os ecrãs que
+O início tem três botões, um por percurso, por baixo a entrada "Burlas que andam por aí" e as definições. A app lembra os ecrãs que
 abriu, por ordem. O voltar do telemóvel e o botão "Voltar" recuam um ecrã (do guia para "É mesmo
 da família?" e daí para o resultado, se foi por aí que se chegou); "Voltar ao início" esquece o
 caminho e vai ao início. O voltar do telemóvel anda ainda um passo para trás dentro do ecrã: do
@@ -449,7 +451,7 @@ ou emulador com a app instalada. Os casos de análise começam em "Isto é burla
 | Enviar SMS | Com familiar guardado, num resultado, carregar em "Enviar SMS a" e o nome | Abre a app de mensagens para o número guardado, com o texto da partilha escrito e por enviar (`OutgoingSmsTest`) |
 | Sem app de SMS | Telemóvel sem app de mensagens, "Enviar SMS a" | Diz para usar "Enviar a um familiar" ou ligar; a app não fecha (não visto no emulador) |
 | Trocar o familiar | Nas definições, "Escolher outro familiar" | Pergunta "Trocar este familiar por outra pessoa?"; "Não, voltar atrás" deixa tudo igual (verificação manual: `SavedRelativeTest` só cobre o começo da troca, `startChange`) |
-| Burlas que andam por aí | No início, "Burlas que andam por aí", abrir um cartão, abrir outro, ir a "Já caí numa burla" e voltar | Só um cartão aberto de cada vez; o TalkBack diz "Aberto" ou "Fechado"; voltar do guia regressa à lista (`NavigationViewModelTest`, `KnownScamsTest`; o resto é verificação manual) |
+| Burlas que andam por aí | No início, "Burlas que andam por aí", abrir um cartão, abrir outro, ir a "Já caí numa burla" e voltar | Só um cartão aberto de cada vez; o TalkBack diz "Aberto" ou "Fechado" (`KnownScamsScreenTest`); voltar do guia regressa à lista (`NavigationViewModelTest`, `KnownScamsTest`; o resto é verificação manual) |
 | Como copiar | Em "Isto é burla?", carregar em "Como é que copio a mensagem?" | Mostra quatro passos |
 | Contacto sem número | Escolher um contacto sem número | Explica e deixa escolher outro |
 | Sem app de contactos | Telemóvel sem lista de contactos | Abre o marcador vazio |
@@ -522,6 +524,8 @@ ecrãs) só se verificam à mão.
   (`owner_contact` em `strings.xml`).
 - Os dados são fictícios e poucos, e os de desenvolvimento foram escritos por uma só pessoa.
 - Só são lidos os primeiros 5000 caracteres de uma mensagem.
+- Depois de o Android fechar a app a meio, a resposta "Já confirmei: é verdadeira" não é registada
+  (nada é enviado sem autorização).
 - Não foi experimentada com pessoas idosas. O comportamento com o TalkBack e em Android 9 a 12
   está por confirmar.
 

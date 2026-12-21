@@ -43,6 +43,7 @@ import com.theguard.family.startFamilyCall
 import com.theguard.ui.common.BigButton
 import com.theguard.ui.common.BigTonalButton
 import com.theguard.ui.common.ButtonMinHeight
+import com.theguard.ui.common.ButtonShape
 import com.theguard.ui.common.announced
 import com.theguard.ui.common.hasRoomForDecoration
 import com.theguard.ui.common.rememberPressFeedback
@@ -195,6 +196,7 @@ private fun RelativeButton(name: String, maxLines: Int, primary: Boolean, onClic
         } else {
             ButtonDefaults.filledTonalButtonColors()
         },
+        shape = ButtonShape,
         border = if (primary) null else outline,
         interactionSource = press.source,
         contentPadding = RelativeButtonPadding,

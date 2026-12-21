@@ -65,6 +65,11 @@ android {
         compose = true
     }
 
+    // Os testes de ecrã (Robolectric) precisam dos recursos da app: textos, desenhos, tema.
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
+
     // A língua escolhe-se dentro da app: as duas têm de vir sempre juntas.
     bundle {
         language {
@@ -86,4 +91,8 @@ dependencies {
     implementation(libs.firebase.firestore)
 
     testImplementation(libs.junit)
+    // Só nos testes (nunca no APK): abrem os ecrãs na JVM, sem telemóvel. Ver docs/decisoes/0025.
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.compose.ui.test.junit4)
 }

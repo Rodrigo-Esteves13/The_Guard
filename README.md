@@ -66,6 +66,24 @@ correr outra vez, juntar `--rerun-tasks`.
 
 Em Linux ou macOS usar `sh gradlew` em vez de `.\gradlew.bat`.
 
+#### Testes que abrem ecrãs
+
+O mesmo `.\gradlew.bat test` abre ecrãs da app na JVM, sem emulador nem telemóvel, com o
+Robolectric e o `ui-test-junit4` do Compose (só em `testImplementation`, por isso nada disto vai
+no APK; decisão `docs/decisoes/0025`). Estão em `app/src/test/kotlin/com/theguard/ui/screens/`:
+
+| Teste | O que prova |
+|---|---|
+| `AnalysisScreenTest` | Um alerta mostra o aviso e os motivos; «sem sinais» pede para confirmar por outro canal e nunca diz «seguro» |
+| `FamilyCheckFlowTest` | «É mesmo da família?» mantém a pergunta depois de ir ao guia e voltar (a app inteira, com armazéns em memória) |
+| `KnownScamsScreenTest` | Abrir um cartão muda o estado dito ao TalkBack («Fechado» para «Aberto») e só um fica aberto |
+| `ReadableButtonsTest` | Em 320 dp e com a letra no dobro, tudo o que se carrega tem 48 dp ou mais, cabe na largura, e o botão principal vê-se |
+
+Para ver só estes: `.\gradlew.bat :app:testDebugUnitTest --tests "com.theguard.ui.screens.*"`.
+Para confirmar que o APK não leva as bibliotecas de teste:
+`.\gradlew.bat :app:dependencies --configuration releaseRuntimeClasspath` não mostra `robolectric`
+nem `ui-test`.
+
 Os APK ficam em `app/build/outputs/apk/debug/app-debug.apk` e
 `app/build/outputs/apk/release/app-release.apk`. O de entrega é o `release`: o de depuração traz
 ferramentas de programação (uma atividade de pré-visualização do Compose que outras apps
@@ -187,8 +205,18 @@ aparecem de imediato.
 - Em ecrãs largos (tablet ou telemóvel deitado) o texto fica numa coluna ao centro.
 - Os dois guias e o resultado têm leitura em voz alta, sem precisar de nenhum leitor de ecrã.
 - Para o TalkBack: cada ecrã tem nome, os títulos são cabeçalhos, o resultado é anunciado
-  quando aparece e, nas duas abordagens, cada cartão é um bloco à parte. O comportamento com o
-  TalkBack ligado ainda não foi confirmado num telemóvel.
+  quando aparece e, nas duas abordagens, cada cartão é um bloco à parte.
+- Verificação manual a 20/12/2026, num emulador temporário (Android 16, português), com o texto
+  que o TalkBack diz mostrado no ecrã: ao abrir um ecrã diz o nome dele («O Segurança»); cada
+  botão diz o nome e «Button»; cada cartão de «Burlas que andam por aí» diz o nome e «Fechado»,
+  e ao abrir diz «Aberto» (e «Fechado» ao fechar). A rotação mantém a pergunta de «É mesmo da
+  família?», o resultado e os cartões. Com a letra a 2,0 em 320 dp o alerta, a lista de burlas e o
+  botão de ligar preso no fundo leem-se por inteiro; os botões de várias linhas ficavam em forma de
+  balão e passaram a ter cantos fixos. Duas partilhas seguidas: a segunda substitui a primeira, com
+  a sua própria mensagem. Numa janela de meia altura (modo livre) com a letra a 2,0 o alerta e o
+  botão de ligar vêem-se. **Por ver:** os gestos de deslizar do TalkBack (andou-se com o teclado,
+  por isso não se confirmou a navegação por cabeçalhos), o ecrã dividido a sério (o emulador
+  trouxe só o modo livre) e tudo num telemóvel verdadeiro.
 
 ### Línguas
 
@@ -605,6 +633,7 @@ conjuntos (o texto é comparado sem contar maiúsculas nem espaços). Com um err
 | `app/.../ui/home/`, `app/.../ui/guide/` | Ecrã de início e ecrã do guia |
 | `app/.../ui/family/`, `app/.../ui/common/` | Botão de ligar, "É mesmo da família?" e peças comuns (botões, base dos ecrãs, ouvir em voz alta, aparição suave) |
 | `app/.../ui/theme/`, `app/src/main/res/drawable/` | Cores, letras, formas e os desenhos dos ícones |
+| `app/src/test/.../ui/screens/` | Testes que abrem ecrãs (Robolectric): resultado, família, burlas comuns, botões com letra grande |
 | `app/.../collect/` | Recolha: o que se guarda, quando se pergunta e a ligação ao Firestore |
 | `app/.../language/`, `app/.../ui/settings/` | Língua escolhida e ecrã das definições |
 | `app/.../ui/consent/` | A pergunta antes de guardar mensagens |

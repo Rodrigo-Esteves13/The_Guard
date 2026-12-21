@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -23,6 +24,12 @@ import androidx.compose.ui.unit.dp
 
 /** Altura mínima dos botões da app: um alvo grande é mais fácil de acertar. */
 val ButtonMinHeight = 64.dp
+
+/**
+ * Cantos dos botões. Com a altura mínima (64 dp) dão a forma de pílula de sempre; com a letra
+ * grande, o texto fica em várias linhas e o botão alto, que com a pílula inteira virava um balão.
+ */
+val ButtonShape = RoundedCornerShape(ButtonMinHeight / 2)
 
 private val ButtonIconSize = 30.dp
 private val ButtonPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
@@ -77,6 +84,7 @@ private fun LabelButton(
         } else {
             ButtonDefaults.filledTonalButtonColors()
         },
+        shape = ButtonShape,
         border = if (primary) null else BorderStroke(SecondaryBorder, MaterialTheme.colorScheme.outline),
         interactionSource = press.source,
         contentPadding = ButtonPadding,

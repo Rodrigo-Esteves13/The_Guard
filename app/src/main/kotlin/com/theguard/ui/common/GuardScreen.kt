@@ -188,6 +188,7 @@ private fun BackButtons(onHome: () -> Unit) {
 private fun BackButton(@StringRes label: Int, onClick: () -> Unit) {
     FilledTonalButton(
         onClick = onClick,
+        shape = ButtonShape,
         border = BorderStroke(BackButtonBorder, MaterialTheme.colorScheme.outline),
         modifier = Modifier.heightIn(min = ButtonMinHeight),
     ) {

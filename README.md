@@ -8,13 +8,14 @@ Avançados de Computação.
 
 ## Estado
 
-A app tem os três percursos completos. "Isto é burla?" analisa uma mensagem com o detetor por
-regras do módulo `core`, mostra os sinais encontrados, lê o resultado em voz alta, ajuda a ligar
-a um familiar e a enviar-lhe o resultado. "É mesmo da família?" e "Já caí numa burla" são guias. O `core` tem também
-a segunda abordagem, Naive Bayes, e a app tem um ecrã que as mostra lado a lado.
+A app tem os três percursos completos. "Isto é burla?" analisa uma mensagem: o Naive Bayes decide
+se dá alerta e as regras explicam porquê (ver "Como a app decide e explica"). Mostra os motivos,
+lê o resultado em voz alta, ajuda a ligar a um familiar e a enviar-lhe o resultado. "É mesmo da
+família?" e "Já caí numa burla" são guias. A app tem também um ecrã que mostra as duas
+abordagens lado a lado.
 
-Falta a avaliação no conjunto de teste, que corre uma única vez, e a escolha da abordagem que
-dela resultar.
+A avaliação no conjunto de teste **já foi feita, uma única vez**, a 21/12/2026 (ver "Resultados
+no conjunto de teste"). Pela regra escrita antes, ficou o Naive Bayes.
 
 ## Instalar e correr
 
@@ -113,11 +114,11 @@ primeira análise a app pergunta se pode guardar as mensagens: escolher "Não gu
 
 | Passo | Fazer | Resultado |
 |---|---|---|
-| 1 | Partilhar de uma app de notas, ou colar: "Olá, quero ficar com o sofá. Para receber o dinheiro, tem de carregar em aceitar na aplicação MB WAY ainda hoje." | "Cuidado: pode ser burla", com dois motivos |
+| 1 | Partilhar de uma app de notas, ou colar: "Olá, quero ficar com o sofá. Para receber o dinheiro, tem de carregar em aceitar na aplicação MB WAY ainda hoje." | "Cuidado: pode ser burla", com dois motivos (o do MB WAY e o da pressa) |
 | 2 | "Ouvir em voz alta" | Lê o resultado, não a mensagem |
 | 3 | Analisar "Levas o pão para o jantar?" | "Sem sinais detetados" |
 | 4 | Analisar com o campo vazio | Pede para colar ou escrever |
-| 5 | Analisar "Boa tarde, fala do apoio ao cliente. Quando puder, ligue-nos de volta para tratarmos de um assunto seu." | A burla escapa: "Sem sinais detetados" |
+| 5 | Analisar "Boa tarde, fala do apoio ao cliente. Quando puder, ligue-nos de volta para tratarmos de um assunto seu." | "Cuidado: pode ser burla", só com o motivo geral ("O conjunto das palavras é mais comum em burlas"): nenhuma regra dispara, mas o Naive Bayes apanha-a. Com as regras sozinhas escapava |
 | 6 | "Já caí numa burla", "Paguei ou enviei dinheiro", avançar até ao passo 3, fechar a app e abrir | Retoma no passo 3 de 6 |
 | 7 | "Definições e língua", no fim "Para a demonstração: comparar as duas abordagens", analisar "A sua encomenda está retida. Pague 2 euros hoje em https://envio.example" | As duas dão alerta, com motivos diferentes |
 
@@ -148,8 +149,9 @@ guardada, e o ecrã diz-o.
   verdadeira" diz como confirmar (ligar para o número que já tinha) e, se a pessoa carregar em
   "Já confirmei: é verdadeira" e tiver autorizado guardar mensagens, regista essa resposta.
   No fim do alerta, "Quer fazer queixa?" tem os mesmos botões de queixa do guia. Sem alerta numa mensagem que foi avaliada,
-  diz em grande "Pode ser burla na mesma"; com um link ou um sinal fraco, o título é "Não dá para
-  ter a certeza". Uma mensagem noutra língua (inglês, espanhol ou francês), ou cortada por ser muito
+  diz em grande "Pode ser burla na mesma"; com um link ou com uma regra que disparou (fraca, média
+  ou forte), o título é "Não dá para ter a certeza" e as regras aparecem em "Pontos a ter em
+  atenção". Uma mensagem noutra língua (inglês, espanhol ou francês), ou cortada por ser muito
   longa, sem alerta, diz "Não consegui avaliar" em vez de "Sem sinais detetados".
 - **Ligar a um familiar:** nas definições pode guardar-se um familiar, e passa a haver "Ligar a"
   seguido do nome, com um só toque. Sem isso, escolhe-se um número na lista de contactos. Em
@@ -179,13 +181,14 @@ guardada, e o ecrã diz-o.
   a Queixa Eletrónica.
 - **Controlo remoto:** se o telemóvel tem uma aplicação de controlo à distância conhecida
   (AnyDesk, TeamViewer QuickSupport ou Host, AirDroid e as suas versões de apoio e empresa,
-  Splashtop SOS, Zoho Assist, RustDesk), há um aviso no início, no alerta de uma mensagem que fale
-  disso e no passo "Se instalou uma aplicação". Não encontrar nenhuma não aparece como boa
+  Splashtop SOS, Zoho Assist, RustDesk), há um aviso no início, no resultado de uma mensagem que
+  fale disso (com alerta ou sem ele) e no passo "Se instalou uma aplicação". Não encontrar nenhuma não aparece como boa
   notícia: nada se mostra.
 - **Duas abordagens:** no fim das definições, "Para a demonstração: comparar as duas abordagens".
-  Mostra a mesma mensagem analisada pelas regras e pelo Naive Bayes, com os motivos de cada uma e
-  se concordam. É para a demonstração do projeto: o ecrã "Isto é burla?" continua a usar só as
-  regras. O Naive Bayes vem já treinado num ficheiro de contagens de palavras (ver abaixo).
+  Mostra a mesma mensagem analisada pelas regras e pelo Naive Bayes, cada uma sozinha, com os
+  motivos de cada uma (no Naive Bayes, as palavras) e se concordam. É para a demonstração do
+  projeto. O ecrã diz que, em "Isto é burla?", o Naive Bayes decide e as regras explicam. O Naive
+  Bayes vem já treinado num ficheiro de contagens de palavras (ver abaixo).
 - **Link na mensagem:** com alerta ou sem ele, o resultado tem uma caixa vermelha a pedir para
   não carregar no link. O endereço não é aberto, mostrado à parte nem avaliado.
 - **Definições e língua:** o familiar a quem ligar, português ou inglês, a velocidade da voz, se
@@ -247,6 +250,42 @@ aplicações do telemóvel. O teclado do telemóvel pode aprender o que se escre
 no campo da mensagem, o que a app não controla; colar a mensagem evita-o. A voz é um serviço do telemóvel, que pode precisar de internet se não
 tiver instalada a voz da língua da interface.
 
+## Como a app decide e explica
+
+O ecrã "Isto é burla?" usa um detetor feito de dois (`ExplainedDetector`, no `core`; escolhido em
+`app/.../detect/ChosenApproach.kt`, decisão `docs/decisoes/0026`):
+
+- **Decide o Naive Bayes**, sem nada mudado: dá alerta exatamente nas mesmas mensagens que o
+  Naive Bayes medido no teste. Por isso os números do teste valem para a app.
+- **Explicam as regras.** Com alerta, os motivos são as regras que dispararam; se nenhuma
+  disparou, aparece o motivo geral "O conjunto das palavras é mais comum em burlas". Sem alerta,
+  as regras que dispararam aparecem em "Pontos a ter em atenção" e o título é "Não dá para ter a
+  certeza" (nunca "Sem sinais detetados" se há sinais). Se o Naive Bayes não conhece nenhuma
+  palavra, aparece só esse aviso e o título "Não consegui avaliar".
+- Nenhum motivo mostrado tem palavras da mensagem: são sempre textos fixos das regras ou do Naive
+  Bayes. A recolha (com autorização) continua a guardar só identificadores de regras.
+- Os avisos do link, do MB WAY e das aplicações de controlo à distância vêm das regras e
+  aparecem com alerta ou sem ele.
+
+Não se escolheu dar alerta quando qualquer das duas dispara: seria uma terceira abordagem,
+escolhida depois de ver os resultados do teste, e não teria medida honesta.
+
+### Casos documentados com o detetor da app
+
+Correm com `.\gradlew.bat test` (`AppDetectorTest`, `ExplainedDetectorTest`, `ResultTextTest`,
+`AnalysisScreenTest`).
+
+| Caso | Mensagem | Resultado |
+|---|---|---|
+| Igual ao Naive Bayes | as 200 de desenvolvimento | o mesmo veredito em todas (`AppDetectorTest`, `ExplainedDetectorTest`) |
+| Normal: burla típica | "Ola, mudei de numero. Guarda este contacto. Preciso de dinheiro urgente." | alerta, com os motivos do número novo e da pressa |
+| Falha: burla que o Naive Bayes deixa escapar | A0-067 do desenvolvimento (saldo promocional com link) | sem alerta; "Não dá para ter a certeza" com os pontos de atenção do link, da pressa e do dinheiro |
+| Alerta só com o motivo geral | A0-030 do desenvolvimento (burla calma) e a mensagem 5 da demonstração | alerta com "O conjunto das palavras é mais comum em burlas"; explica pouco |
+| Falso alarme | "Querida avó, estou com saudades. Quando é que posso ir aí lanchar contigo?" (inventada; no desenvolvimento o Naive Bayes não tem falsos alarmes, porque foi treinado nelas) | alerta, só com o motivo geral |
+| Limite: vazia, só emoji | | não analisada, com o motivo |
+| Limite: muito longa | uma frase normal repetida até passar dos 5000 caracteres | sem alerta, "Não consegui avaliar tudo" |
+| Limite: inglês | "Your package is waiting. Pay the customs fee today." | o Naive Bayes não conhece as palavras: "Não consegui avaliar" |
+
 ## Detetor por regras
 
 Cada regra tem um identificador, um motivo em linguagem simples, um peso (`WEAK` 1 ponto,
@@ -257,6 +296,9 @@ disparou, "Não dá para ter a certeza" quando há um sinal fraco ou um link, e 
 quando a mensagem parece de outra língua ("Não consegui avaliar tudo" se foi cortada). As regras
 estão em `core/src/main/kotlin/com/theguard/core/rules/RuleBook.kt` e só procuram no texto: não
 analisam sites, domínios nem endereços.
+
+Na app, as regras já não decidem: dão os motivos (ver "Como a app decide e explica"). O que se
+segue descreve as regras sozinhas, como foram medidas e como aparecem na arena.
 
 A app mostra o motivo na língua da interface, a partir do identificador da regra. Mudar um
 motivo é mudá-lo em `RuleBook.kt` e em `values/strings.xml` (`reason_...`), e rever o inglês em
@@ -324,9 +366,10 @@ legítimas. Cada palavra vale `ln P(palavra | burla) - ln P(palavra | legítima)
   definição de link é a mesma das regras e do aviso do ecrã (`Links.kt`).
 - Palavras nunca vistas são ignoradas. Sem nenhuma palavra conhecida, não há alerta e o motivo
   diz que a mensagem não foi reconhecida.
-- Os motivos são as até três palavras que mais puxam para burla.
+- Os motivos são as até três palavras que mais puxam para burla. Só se veem em "Duas
+  abordagens": em "Isto é burla?" os motivos vêm das regras.
 - Usa a mesma interface `Detector` que as regras, por isso a avaliação trata as duas da mesma
-  maneira. O ecrã "Isto é burla?" usa as regras; o Naive Bayes vê-se em "Duas abordagens".
+  maneira. É o Naive Bayes que decide no ecrã "Isto é burla?".
 
 A app traz o modelo já treinado em `app/src/main/assets/bayes-model.txt`: só as contagens de
 cada palavra nas burlas e nas legítimas, nunca os textos das mensagens. As palavras são as das
@@ -364,11 +407,69 @@ As regras são avaliadas diretamente; o Naive Bayes por validação cruzada em 1
 | Falsos alarmes | 9 de 100 | 25 de 100 |
 
 Os dois números não são comparáveis entre si: as regras foram afinadas com estas mensagens.
-A escolha faz-se com o conjunto de teste, numa única execução.
+A escolha fez-se com o conjunto de teste, numa única execução.
+
+### Resultados no conjunto de teste
+
+A execução única **já foi feita**, a 21/12/2026, no commit `64d1fba`. Os números são os de
+`resultados/teste.txt`, copiados sem arredondar. 100 mensagens (50 burlas, 50 legítimas, 20
+difíceis: 10 de cada), escritas por três autores (A1, A2, A3) que não escreveram o
+desenvolvimento. O Naive Bayes foi treinado nas 200 de desenvolvimento.
+
+| Teste | Regras | Naive Bayes |
+|---|---|---|
+| Burlas detetadas | 23 de 50 (46,0%) | 38 de 50 (76,0%) |
+| Falsos alarmes | 2 de 50 (4,0%) | 5 de 50 (10,0%) |
+| Difíceis: burlas detetadas | 2 de 10 (20,0%) | 5 de 10 (50,0%) |
+| Difíceis: falsos alarmes | 2 de 10 (20,0%) | 1 de 10 (10,0%) |
+| Precisão | 92,0% | 88,4% |
+| F1 | 61,3% | 81,7% |
+| Exatidão | 71,0% | 83,0% |
+| Sem nenhuma palavra conhecida | | 0 |
+| Tempo por mensagem (no computador) | 77 microssegundos | 50 microssegundos |
+
+Matrizes de confusão (linhas: o que a mensagem é; colunas: o que a abordagem disse):
+
+| Regras | com alerta | sem alerta |
+|---|---|---|
+| burla | 23 | 27 |
+| legítima | 2 | 48 |
+
+| Naive Bayes | com alerta | sem alerta |
+|---|---|---|
+| burla | 38 | 12 |
+| legítima | 5 | 45 |
+
+Onde diferem: só as regras acertam em 10 mensagens, só o Naive Bayes em 22, e as duas erram em 7
+(A1-14, A2-05, A2-16, A3-07, A3-10, A3-11, A3-14, todas burlas que escapam). A lista completa, só
+com identificadores, está no relatório.
+
+**Decisão, pelo passo 1 da regra escrita antes do teste:** fica o Naive Bayes. Deteta 15 burlas a
+mais (38 contra 23) com 3 falsos alarmes a mais (5 contra 2), dentro do limite de 5. A hipótese
+inicial confirmou-se: o Naive Bayes deteta mais, as regras explicam melhor. Por isso a app usa o
+Naive Bayes para decidir e as regras para explicar.
+
+**Porque é que as regras caíram de 90% para 46%.** No desenvolvimento as regras apanhavam 90 de 100
+burlas, mas foram afinadas a olhar para essas mesmas frases: cada expressão foi escrita para uma
+forma de dizer que lá estava. As mensagens de teste foram escritas por outras pessoas, com outras
+palavras, e as expressões não as encontram. Nos casos difíceis apanharam só 2 de 10. O Naive Bayes
+caiu menos (81% para 76%) porque o seu número de desenvolvimento já vinha de validação cruzada,
+isto é, de mensagens que não tinha visto no treino.
+
+**O que os números não dizem:**
+
+- São 100 mensagens e três autores: cada mensagem vale 2 pontos percentuais. Com outros autores
+  os números seriam outros.
+- O desenvolvimento foi escrito por uma só pessoa.
+- A IA viu as mensagens de teste antes de haver regras, ao copiá-las para `data/teste/` a 29/11
+  (está em `docs/registo-ia.md`). As regras foram escritas depois, só com o desenvolvimento, mas
+  o teste não ficou perfeitamente isolado.
+- Os tempos são do computador, não do telemóvel.
 
 ### Execução no conjunto de teste
 
-Corre uma só vez, com os detetores já fechados:
+Correu uma só vez, a 21/12/2026, com os detetores já fechados. Fica aqui como foi feita, para se
+poder confirmar (ver "Confirmar o resultado final"):
 
 ```powershell
 .\gradlew.bat :core:finalEvaluation -Pconfirmar=sim
@@ -473,7 +574,7 @@ ou emulador com a app instalada. Os casos de análise começam em "Isto é burla
 | Arena, sem sinais | Escrever "Levas o pao para o jantar?" e analisar | Os dois "Sem alerta", em tons neutros, com a frase a pedir para confirmar por outro canal |
 | Arena, palavras desconhecidas | Escrever "zzzzqqqq xxxxwwww" e analisar | O cartão do Naive Bayes diz "Não avaliou" e que não reconhece as palavras; só as regras têm opinião |
 | Arena, caso limite | Analisar vazio, só emoji ou um texto enorme | Um só cartão com o motivo, ou os dois com o aviso de corte |
-| Arena, sem modelo | Apagar `bayes-model.txt` de `assets/` e compilar de novo (depois, `:core:exportModel` repõe-no) | O ecrã avisa que o Naive Bayes não carregou; "Isto é burla?" continua a funcionar |
+| Arena, sem modelo | Apagar `bayes-model.txt` de `assets/` e compilar de novo (depois, `:core:exportModel` repõe-no) | `BundledArenaTest` e `:core:checkModel` falham. Como o Naive Bayes decide, a app compilada assim não abre "Isto é burla?"; a arena, sozinha, avisa que o Naive Bayes não carregou |
 | Interface em inglês | Pôr o telemóvel (ou só a app) em inglês e analisar "mudei de numero, guarda este contacto" | "Warning: this may be a scam", com o motivo em inglês |
 | Mensagem em inglês | Analisar um texto em inglês sem sinais | "Não consegui avaliar" e o aviso de que a deteção é só para português |
 | Outra língua | Analisar um texto em espanhol ou francês sem sinais | "Não consegui avaliar" e o aviso (`LanguageHintTest`) |
@@ -488,6 +589,8 @@ ou emulador com a app instalada. Os casos de análise começam em "Isto é burla
 | Ecrã largo | Rodar o telemóvel com um resultado no ecrã | O texto fica numa coluna ao centro; o resultado mantém-se |
 | TalkBack | Com o TalkBack ligado, abrir cada percurso e analisar uma mensagem | Diz o nome do ecrã e o resultado (por confirmar num telemóvel) |
 | Link sem alerta | Analisar "As fotos estão em exemplo.com" | "Não dá para ter a certeza", "Pode ser burla na mesma" e a caixa "Tem um link. Não carregue nele." (`ResultTextTest`, `LinksTest`) |
+| Regras sem alerta | Analisar o texto de A0-067 do desenvolvimento | "Não dá para ter a certeza", a caixa do link e, em "Pontos a ter em atenção", a pressa (`AnalysisScreenTest`) |
+| Alerta sem regras | Analisar a mensagem 5 da demonstração | "Cuidado: pode ser burla", com o motivo geral e o conselho geral (`AnalysisScreenTest`) |
 | Mudar de língua | Em "Definições e língua", carregar em "English" e reabrir a app | Fica em inglês |
 | Sem base de dados | Compilar sem `google-services.json` | Não pergunta nada; o início diz que a app não guarda as mensagens |
 | Recusar | Com base de dados, analisar uma mensagem, responder "Não guardar" e analisar outra | Nada é enviado (`CollectorTest`) |
@@ -508,13 +611,22 @@ ecrãs) só se verificam à mão.
   lê capturas de ecrã nem fotografias.
 - Não foi confirmado num telemóvel se o WhatsApp e a app de SMS deixam partilhar o texto para
   "O Segurança". Colar funciona sempre.
-- Não há atualizações automáticas: uma regra nova obriga a compilar e instalar outra versão.
-- Formas de dizer que não estão nas regras escapam, tal como as burlas sem nada de suspeito no
-  texto.
-- Três sinais fracos juntos (link, pressa e dinheiro) chegam para um alerta, por isso um aviso
-  verdadeiro, urgente, com link e pagamento, dá falso alarme.
+- Não há atualizações automáticas: uma regra nova ou um modelo novo obrigam a compilar e instalar
+  outra versão.
+- No teste, a app (que decide com o Naive Bayes) deixou escapar 12 de 50 burlas e deu 5 falsos
+  alarmes em 50 legítimas. Sete burlas escapam às duas abordagens.
+- Um alerta sem nenhuma regra só diz "O conjunto das palavras é mais comum em burlas", que explica
+  pouco (acontece na burla calma da demonstração e no falso alarme de "Querida avó").
+- Uma mensagem verdadeira e carinhosa pode dar alerta, e uma burla com link, pressa e dinheiro pode
+  não dar: o Naive Bayes conta palavras e não percebe o sentido.
+- Uma mensagem em inglês com palavras que o modelo conhece pode dar alerta, com o aviso de que a
+  deteção é só para português.
+- As regras, sozinhas, deixavam escapar formas de dizer que não estavam nas expressões (46% no
+  teste). Na app já não decidem, mas um motivo só aparece se a regra o encontrar.
 - A comparação é desigual: as regras foram afinadas com as mensagens de desenvolvimento e o
   Naive Bayes não.
+- O teste tem 100 mensagens de três autores, e a IA viu-as antes de haver regras (ver "Resultados
+  no conjunto de teste").
 - O passo 3 da regra de decisão olha só para os falsos alarmes. Uma abordagem com 15 burlas a
   menos e 6 falsos alarmes a menos ganharia. A regra fica como foi escrita, antes do teste.
 - A limpeza do texto antes de o guardar não apanha tudo (ver "Base de dados"). Se a app for
@@ -643,7 +755,7 @@ conjuntos (o texto é comparado sem contar maiúsculas nem espaços). Com um err
 | `app/.../ui/consent/` | A pergunta antes de guardar mensagens |
 | `core/` | Kotlin puro, sem Android: modelo, leitura e validação dos dados, análise de mensagens |
 | `core/.../text/` | Preparação do texto (minúsculas, sem acentos, palavras, limite de tamanho) |
-| `core/.../detect/` | Resultado da análise, interface comum dos detetores, casos limite, comparação lado a lado (`Arena`) |
+| `core/.../detect/` | Resultado da análise, interface comum dos detetores, casos limite, comparação lado a lado (`Arena`) e o detetor da app (`ExplainedDetector`: o Naive Bayes decide, as regras explicam) |
 | `core/.../rules/` | Detetor por regras: lista de regras, pesos e limiar |
 | `core/.../bayes/` | Detetor Naive Bayes: contagem de palavras, pontuação e ficheiro do modelo (`ModelFile`) |
 | `core/.../eval/` | Comparação das duas abordagens, medidas, regra de decisão e execução no teste |
@@ -652,6 +764,20 @@ conjuntos (o texto é comparado sem contar maiúsculas nem espaços). Com um err
 | `data/teste/` | Mensagens para a avaliação final |
 | `gradle/libs.versions.toml` | Versões das dependências |
 | `firestore.rules`, `firebase.json` | Regras de acesso à base de dados |
+
+## Verificação
+
+| O que se afirma | Como confirmar |
+|---|---|
+| Os testes passam | `.\gradlew.bat test` (213 no `core` e 316 na app a 21/12/2026, 0 falhas) |
+| A app compila e não tem erros de análise estática | `.\gradlew.bat assembleDebug lintDebug` |
+| O modelo da app corresponde ao desenvolvimento | `.\gradlew.bat :core:checkModel` |
+| Os números do teste | `resultados/teste.txt`; repetir num clone no commit `64d1fba` (ver "Confirmar o resultado final") |
+| A app dá o mesmo veredito que o Naive Bayes medido | `AppDetectorTest` e `ExplainedDetectorTest`, nas 200 mensagens de desenvolvimento |
+| Nenhum motivo mostrado tem palavras da mensagem | `AppDetectorTest`, `ExplainedDetectorTest`, `AnalysisScreenTest` |
+| O resultado sobrevive ao fecho pelo sistema, com o motivo geral | `SavedResultTest` |
+| A recolha só envia identificadores de regras aceites pela base de dados | `CollectorTest`, `FirestoreRulesTest` |
+| Nunca "seguro" nem verde no resultado | "seguro": `AnalysisScreenTest`, `StringsTest`; verde: à mão (o cartão sem alerta usa as cores neutras do tema, `NeutralCard` em `AnalysisResult.kt`) |
 
 ## Licença
 

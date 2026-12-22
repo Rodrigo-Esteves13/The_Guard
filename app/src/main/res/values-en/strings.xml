@@ -205,7 +205,7 @@
     <string name="arena_compare">Check</string>
     <string name="arena_message_label">Message to compare</string>
     <string name="arena_app_uses">The app uses the rules on the “Is this a scam?” screen.</string>
-    <string name="arena_app_uses_bayes">The app uses Naive Bayes on the “Is this a scam?” screen.</string>
+    <string name="arena_app_uses_bayes">On the “Is this a scam?” screen, Naive Bayes decides whether to warn and the rules explain why.</string>
     <string name="arena_agreement_title">Comparison result</string>
     <string name="arena_agreement_both_alert">Both approaches raise a warning.</string>
     <string name="arena_agreement_only_rules">Only the rules raise a warning. The approaches do not always agree: if in doubt, confirm another way.</string>
@@ -219,7 +219,7 @@
     <string name="arena_verdict_not_evaluated">Did not judge</string>
     <string name="arena_verdict_alert">Warning</string>
     <string name="arena_verdict_no_alert">No warning</string>
-    <string name="arena_problem_model_unavailable">Naive Bayes could not be loaded on this phone. The “Is this a scam?” screen still works.</string>
+    <string name="arena_problem_model_unavailable">Naive Bayes could not be loaded on this phone. Close the app and open it again.</string>
 
     <!-- Guia "É mesmo da família?" -->
     <string name="family_check_title">Is it really family?</string>

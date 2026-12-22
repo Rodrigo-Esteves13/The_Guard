@@ -18,7 +18,7 @@ import com.theguard.ui.arena.ArenaViewModel
 import com.theguard.ui.helper.HelperViewModel
 import com.theguard.ui.theme.GuardTheme
 import com.theguard.core.detect.MessageAnalyzer
-import com.theguard.core.rules.RuleDetector
+import com.theguard.detect.appDetector
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -51,7 +51,7 @@ class FamilyCheckFlowTest {
     private val navigation = NavigationViewModel()
 
     private fun openApp() {
-        val analysis = AnalysisViewModel(MessageAnalyzer(RuleDetector()))
+        val analysis = AnalysisViewModel(MessageAnalyzer(appDetector()))
         val arena = ArenaViewModel { error("a arena nao se abre neste teste") }
         val guide = ScamGuide(MemoryProgress())
         val speaker = Speaker(SilentEngine)

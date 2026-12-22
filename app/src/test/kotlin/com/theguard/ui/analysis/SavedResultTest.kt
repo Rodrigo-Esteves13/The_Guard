@@ -1,5 +1,6 @@
 package com.theguard.ui.analysis
 
+import com.theguard.core.bayes.NaiveBayesDetector
 import com.theguard.core.detect.Analysis
 import com.theguard.core.detect.InputNote
 import com.theguard.core.detect.Signal
@@ -39,6 +40,24 @@ class SavedResultTest {
         val alert = Analysis.Alert(all, emptySet())
 
         assertEquals(alert, loadResult(saveResult(alert)))
+    }
+
+    @Test
+    fun `o motivo geral do Naive Bayes guarda-se e volta igual`() {
+        val alert = Analysis.Alert(listOf(NaiveBayesDetector.generalReason), emptySet())
+
+        assertEquals("A||general-words", saveResult(alert))
+        assertEquals(alert, loadResult(saveResult(alert)))
+    }
+
+    @Test
+    fun `o aviso de palavras desconhecidas guarda-se e volta igual`() {
+        val none = Analysis.NoAlert(
+            listOf(NaiveBayesDetector.noKnownWords),
+            setOf(InputNote.MAYBE_NOT_PORTUGUESE),
+        )
+
+        assertEquals(none, loadResult(saveResult(none)))
     }
 
     @Test

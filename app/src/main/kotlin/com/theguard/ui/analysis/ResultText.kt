@@ -188,6 +188,11 @@ internal fun spokenLines(
             // Logo a seguir ao título: explica porque é que não se conseguiu avaliar.
             readingNotes(result.notes).forEach { text(noteText(it)) }
             linkWarning(result.notes)
+            // Como no cartão: o Naive Bayes pode não dar alerta e a regra ter disparado.
+            if (remoteApps.isNotEmpty() && mentionsRemoteAccess(result)) {
+                text(R.string.remote_warning_title)
+                add(remoteAppsLine(remoteApps))
+            }
             text(R.string.result_no_alert_explanation)
             val weak = shownSignals(result.weakSignals, result.notes)
             if (weak.isNotEmpty()) {

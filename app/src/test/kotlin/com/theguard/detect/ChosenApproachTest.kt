@@ -1,19 +1,22 @@
 package com.theguard.detect
 
 import com.theguard.R
-import com.theguard.arena.MODEL_ASSET
-import com.theguard.core.bayes.NaiveBayesDetector
+import com.theguard.core.detect.ExplainedDetector
 import com.theguard.core.detect.MessageAnalyzer
 import com.theguard.core.rules.RuleDetector
 import com.theguard.ui.arena.appUsesText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 /** Confirma que a escolha da abordagem chega ao ecrã e à arena. Os testes correm em `app/`. */
 class ChosenApproachTest {
-    private val modelText = File("src/main/assets/$MODEL_ASSET").readText(Charsets.UTF_8)
+
+    @Test
+    fun `a app decide com o Naive Bayes, a abordagem escolhida pelo teste`() {
+        assertEquals(Approach.NAIVE_BAYES, CHOSEN_APPROACH)
+        assertTrue(appDetector() is ExplainedDetector)
+    }
 
     @Test
     fun `as regras nao leem o ficheiro do modelo`() {
@@ -25,10 +28,12 @@ class ChosenApproachTest {
     }
 
     @Test
-    fun `o Naive Bayes usa o modelo que a app traz`() {
-        val detector = detectorFor(Approach.NAIVE_BAYES) { modelText }
+    fun `com o Naive Bayes decide o modelo que a app traz e as regras explicam`() {
+        var read = false
+        val detector = detectorFor(Approach.NAIVE_BAYES) { bundledModelText.also { read = true } }
 
-        assertTrue(detector is NaiveBayesDetector)
+        assertTrue(detector is ExplainedDetector)
+        assertTrue(read)
     }
 
     @Test
@@ -36,7 +41,7 @@ class ChosenApproachTest {
         val message = "O seu cartão foi bloqueado. Envie o código que recebeu por SMS."
 
         for (approach in Approach.entries) {
-            MessageAnalyzer(detectorFor(approach) { modelText }).analyze(message)
+            MessageAnalyzer(detectorFor(approach) { bundledModelText }).analyze(message)
         }
     }
 
@@ -44,5 +49,6 @@ class ChosenApproachTest {
     fun `a arena diz que abordagem a app usa`() {
         assertEquals(R.string.arena_app_uses, appUsesText(Approach.RULES))
         assertEquals(R.string.arena_app_uses_bayes, appUsesText(Approach.NAIVE_BAYES))
+        assertEquals(R.string.arena_app_uses_bayes, appUsesText(CHOSEN_APPROACH))
     }
 }

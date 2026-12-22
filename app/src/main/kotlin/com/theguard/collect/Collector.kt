@@ -105,7 +105,8 @@ class Collector(
         if (known != null) return known.id
 
         // Só identificadores de regras: os sinais de outro detetor podem ser palavras da mensagem,
-        // que não passaram pela limpeza, e a base de dados recusava-os.
+        // que não passaram pela limpeza, e a base de dados recusava-os. O motivo geral do Naive
+        // Bayes também fica de fora (não é uma regra): um alerta só com ele vai com a lista vazia.
         val rules = signals.map { it.id }.filter { it in knownRules }
         val sample = Sample(text, alert, rules, InputNote.HAS_LINK in notes)
         val id = sink.send(sample, onRejected = ::forget)

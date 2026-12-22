@@ -286,9 +286,84 @@ class ResultTextTest {
 
         assertFalse(warning in spokenLines(remote))
         assertFalse(warning in spokenLines(other, remoteApps = listOf("AnyDesk")))
-        // Sem alerta o cartão não mostra o aviso, por isso também não se lê.
-        val quiet = Analysis.NoAlert(listOf(Signal("remote-access", "Motivo.")), emptySet())
-        assertFalse(warning in spokenLines(quiet, remoteApps = listOf("AnyDesk")))
+    }
+
+    @Test
+    fun `sem alerta mas com a regra do controlo remoto o aviso tambem vai, depois do link`() {
+        // O Naive Bayes decide: pode não dar alerta numa mensagem em que a regra disparou.
+        val quiet = Analysis.NoAlert(
+            listOf(Signal("remote-access", "Motivo.")),
+            setOf(InputNote.HAS_LINK),
+        )
+        val apps = listOf("AnyDesk")
+
+        assertTrue(mentionsRemoteAccess(quiet))
+        assertEquals(
+            listOf(
+                resource(R.string.result_unsure_title),
+                resource(R.string.result_no_alert_now),
+                resource(R.string.result_link_warning),
+                resource(R.string.result_link_help),
+                resource(R.string.remote_warning_title),
+                remoteAppsLine(apps),
+                resource(R.string.result_no_alert_explanation),
+            ),
+            spokenLines(quiet, remoteApps = apps).take(7),
+        )
+        assertFalse(resource(R.string.remote_warning_title) in spokenLines(quiet))
+    }
+
+    @Test
+    fun `sem alerta com regras medias ou fortes le os pontos de atencao e nunca diz sem sinais`() {
+        // O que a app mostra quando o Naive Bayes não dá alerta e as regras disparam.
+        val result = Analysis.NoAlert(
+            listOf(
+                Signal("mbway-receive", "Forte."),
+                Signal("threat", "Média."),
+                Signal("money", "Fraca."),
+            ),
+            emptySet(),
+        )
+
+        assertEquals(R.string.result_unsure_title, resultTitle(result))
+        assertTrue(showsNoAlertNow(result))
+        assertEquals(
+            listOf(
+                resource(R.string.result_unsure_title),
+                resource(R.string.result_no_alert_now),
+                resource(R.string.result_no_alert_explanation),
+                resource(R.string.result_weak_signals_title),
+                resource(R.string.reason_mbway_receive),
+                resource(R.string.reason_threat),
+            ),
+            spokenLines(result),
+        )
+    }
+
+    @Test
+    fun `alerta so com o motivo geral do Naive Bayes le esse motivo e o conselho geral`() {
+        val result = Analysis.Alert(listOf(NaiveBayesDetector.generalReason), emptySet())
+
+        assertEquals(
+            listOf(
+                resource(R.string.result_alert_title),
+                resource(R.string.result_alert_now),
+                resource(R.string.result_alert_advice),
+                resource(R.string.result_reasons_title),
+                resource(R.string.reason_bayes_general),
+            ),
+            spokenLines(result),
+        )
+    }
+
+    @Test
+    fun `alerta do Naive Bayes com a regra do MB WAY le o motivo do MB WAY`() {
+        val result = Analysis.Alert(
+            listOf(Signal("mbway-receive", "Forte."), Signal("urgency", "Fraca.")),
+            emptySet(),
+        )
+
+        assertTrue(resource(R.string.reason_mbway_receive) in spokenLines(result))
     }
 
     @Test

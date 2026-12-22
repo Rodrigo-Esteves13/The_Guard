@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.theguard.R
 import com.theguard.core.detect.MessageAnalyzer
-import com.theguard.core.rules.RuleDetector
+import com.theguard.detect.appDetector
 import com.theguard.ui.analysis.AnalysisScreen
 import com.theguard.ui.analysis.AnalysisViewModel
 import com.theguard.ui.family.FamilyCheckScreen
@@ -68,7 +68,7 @@ class ReadableButtonsTest {
 
     @Test
     fun `isto e burla tem o botao de colar visivel e grande`() {
-        val viewModel = AnalysisViewModel(MessageAnalyzer(RuleDetector()))
+        val viewModel = AnalysisViewModel(MessageAnalyzer(appDetector()))
         show {
             AnalysisScreen(
                 state = viewModel.state,

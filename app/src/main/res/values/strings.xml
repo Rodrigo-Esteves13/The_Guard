@@ -235,7 +235,7 @@
     <string name="arena_compare">Analisar</string>
     <string name="arena_message_label">Mensagem para comparar</string>
     <string name="arena_app_uses">A app usa as regras no ecrã «Isto é burla?».</string>
-    <string name="arena_app_uses_bayes">A app usa o Naive Bayes no ecrã «Isto é burla?».</string>
+    <string name="arena_app_uses_bayes">No ecrã «Isto é burla?», o Naive Bayes decide se dá alerta e as regras explicam porquê.</string>
     <string name="arena_agreement_title">Resultado da comparação</string>
     <string name="arena_agreement_both_alert">As duas abordagens dão alerta.</string>
     <string name="arena_agreement_only_rules">Só as regras dão alerta. As abordagens nem sempre concordam: em caso de dúvida, confirme por outro canal.</string>
@@ -249,7 +249,7 @@
     <string name="arena_verdict_not_evaluated">Não avaliou</string>
     <string name="arena_verdict_alert">Dá alerta</string>
     <string name="arena_verdict_no_alert">Sem alerta</string>
-    <string name="arena_problem_model_unavailable">Não foi possível carregar o Naive Bayes neste telemóvel. O ecrã «Isto é burla?» continua a funcionar.</string>
+    <string name="arena_problem_model_unavailable">Não foi possível carregar o Naive Bayes neste telemóvel. Feche a app e abra-a outra vez.</string>
 
     <!-- Guia "É mesmo da família?" -->
     <string name="family_check_title">É mesmo da família?</string>

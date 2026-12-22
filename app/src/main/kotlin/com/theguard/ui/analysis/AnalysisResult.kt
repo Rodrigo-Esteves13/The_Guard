@@ -63,7 +63,8 @@ private const val DIVIDER_ALPHA = 0.25f
  * @param onFamilyCheck abre "É mesmo da família?" quando o conselho o oferece.
  * @param onAlreadyActed abre o guia "Já caí numa burla" a partir da resposta.
  * @param remoteWarning o aviso das aplicações de controlo à distância, posto no alerta logo a
- * seguir ao botão de ouvir.
+ * seguir ao botão de ouvir e, sem alerta, a seguir à caixa do link: o Naive Bayes pode não dar
+ * alerta numa mensagem em que a regra do controlo à distância disparou.
  */
 @Composable
 internal fun AnalysisFeedback(
@@ -83,7 +84,7 @@ internal fun AnalysisFeedback(
         when (result) {
             is Analysis.Alert ->
                 AlertCard(result, listen, onFamilyCheck, onAlreadyActed, realStep, remoteWarning)
-            is Analysis.NoAlert -> NoAlertCard(result, listen, onAlreadyActed)
+            is Analysis.NoAlert -> NoAlertCard(result, listen, onAlreadyActed, remoteWarning)
             is Analysis.Unreadable -> UnreadableCard(result.reason, listen)
             null -> Unit
         }
@@ -174,6 +175,7 @@ private fun NoAlertCard(
     result: Analysis.NoAlert,
     listen: @Composable () -> Unit,
     onAlreadyActed: () -> Unit,
+    remoteWarning: @Composable () -> Unit,
 ) {
     val weak = shownSignals(result.weakSignals, result.notes)
     NeutralCard {
@@ -189,6 +191,7 @@ private fun NoAlertCard(
         NoteList(result.notes)
         listen()
         LinkWarning(result.notes)
+        remoteWarning()
         BodyText(R.string.result_no_alert_explanation)
         // Uma burla pode escapar à app: quem já pagou tem de ter o atalho também aqui.
         AlreadyActedButton(onAlreadyActed)

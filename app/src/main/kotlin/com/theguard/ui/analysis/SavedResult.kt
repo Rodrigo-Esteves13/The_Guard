@@ -1,21 +1,27 @@
 package com.theguard.ui.analysis
 
+import com.theguard.core.bayes.NaiveBayesDetector
 import com.theguard.core.detect.Analysis
 import com.theguard.core.detect.InputNote
 import com.theguard.core.detect.Signal
 import com.theguard.core.rules.RuleBook
 
 // Quando o Android fecha a app enquanto a pessoa está no marcador ou na app de SMS, o resultado
-// tem de voltar com ela. Guarda-se só o veredito, os avisos e os identificadores das regras:
-// nunca o texto da mensagem nem as palavras dela. Vai no estado que o Android guarda em memória
-// (não em disco nem em preferências) e a explicação de cada regra vem do livro de regras.
+// tem de voltar com ela. Guarda-se só o veredito, os avisos e os identificadores dos motivos
+// (as regras, o motivo geral do Naive Bayes e o aviso de palavras desconhecidas): nunca o texto
+// da mensagem nem as palavras dela. Vai no estado que o Android guarda em memória (não em disco
+// nem em preferências) e a explicação de cada motivo vem do livro de regras ou do Naive Bayes.
 
 private const val ALERT = "A"
 private const val NO_ALERT = "N"
 private const val PART = "|"
 private const val ITEM = ","
 
-private val reasonOf: Map<String, String> = RuleBook.rules.associate { it.id to it.reason }
+/** Os motivos que se podem guardar: todos têm texto fixo, sem nada da mensagem. */
+private val reasonOf: Map<String, String> =
+    RuleBook.rules.associate { it.id to it.reason } +
+        listOf(NaiveBayesDetector.generalReason, NaiveBayesDetector.noKnownWords)
+            .associate { it.id to it.reason }
 
 /** O resultado em texto curto, ou nulo se não há resposta para guardar. */
 internal fun saveResult(result: Analysis?): String? {
@@ -24,7 +30,7 @@ internal fun saveResult(result: Analysis?): String? {
         is Analysis.NoAlert -> Triple(NO_ALERT, result.weakSignals, result.notes)
         is Analysis.Unreadable, null -> return null
     }
-    // Um sinal que não é uma regra (por exemplo uma palavra, noutro detetor) não se guarda: podia
+    // Um sinal sem texto fixo (por exemplo uma palavra do Naive Bayes puro) não se guarda: podia
     // ser texto da mensagem. Sem poder guardar todos, não se guarda o resultado.
     if (signals.any { it.id !in reasonOf }) return null
     return listOf(

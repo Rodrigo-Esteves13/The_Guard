@@ -33,7 +33,7 @@ private val adviceByPriority = listOf(
     AdviceFor(setOf("asks-for-code", "mentions-code"), AlertAdvice(R.string.result_advice_code)),
 )
 
-/** Quando nenhum dos outros se aplica, por exemplo com os motivos do Naive Bayes. */
+/** Quando nenhum dos outros se aplica, por exemplo só com o motivo geral do Naive Bayes. */
 private val generalAdvice = AlertAdvice(R.string.result_alert_advice)
 
 /** O conselho de um alerta, escolhido pelos motivos que o detetor deu. */

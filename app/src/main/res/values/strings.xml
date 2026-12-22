@@ -42,6 +42,8 @@
     <string name="result_advice_blackmail">Não pague. Fale já com um familiar ou com a polícia.</string>
     <string name="result_advice_remote">Não instale nada. Se já instalou, desligue o Wi-Fi e os dados móveis e peça ajuda a alguém de confiança.</string>
     <string name="result_advice_code">Não diga o código a ninguém, nem a quem diga ser do banco.</string>
+    <string name="result_advice_mbway">Não aceite o pedido. Para receber dinheiro não tem de aceitar nada.</string>
+    <string name="result_advice_general_words">A app não encontrou um sinal claro e pode estar enganada. Antes de responder ou pagar, confirme por um número que já tinha.</string>
     <string name="result_reasons_title">Porquê</string>
     <string name="result_no_alert_title">Sem sinais detetados</string>
     <string name="result_unsure_title">Não dá para ter a certeza</string>

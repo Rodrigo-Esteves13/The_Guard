@@ -39,6 +39,8 @@
     <string name="result_advice_blackmail">Do not pay. Talk to a relative or the police now.</string>
     <string name="result_advice_remote">Do not install anything. If you already did, turn off Wi-Fi and mobile data and ask someone you trust for help.</string>
     <string name="result_advice_code">Do not tell the code to anyone, not even to someone who says they are from the bank.</string>
+    <string name="result_advice_mbway">Do not accept the request. You do not have to accept anything to receive money.</string>
+    <string name="result_advice_general_words">The app found no clear sign and may be wrong. Before you reply or pay, confirm using a number you already had.</string>
     <string name="result_reasons_title">Why</string>
     <string name="result_no_alert_title">No warning signs found</string>
     <string name="result_unsure_title">I cannot be sure</string>

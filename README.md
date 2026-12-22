@@ -114,11 +114,11 @@ primeira análise a app pergunta se pode guardar as mensagens: escolher "Não gu
 
 | Passo | Fazer | Resultado |
 |---|---|---|
-| 1 | Partilhar de uma app de notas, ou colar: "Olá, quero ficar com o sofá. Para receber o dinheiro, tem de carregar em aceitar na aplicação MB WAY ainda hoje." | "Cuidado: pode ser burla", com dois motivos (o do MB WAY e o da pressa) |
+| 1 | Partilhar de uma app de notas, ou colar: "Olá, quero ficar com o sofá. Para receber o dinheiro, tem de carregar em aceitar na aplicação MB WAY ainda hoje." | "Cuidado: pode ser burla", com dois motivos (o do MB WAY e o da pressa) e o conselho "Não aceite o pedido. Para receber dinheiro não tem de aceitar nada." |
 | 2 | "Ouvir em voz alta" | Lê o resultado, não a mensagem |
 | 3 | Analisar "Levas o pão para o jantar?" | "Sem sinais detetados" |
 | 4 | Analisar com o campo vazio | Pede para colar ou escrever |
-| 5 | Analisar "Boa tarde, fala do apoio ao cliente. Quando puder, ligue-nos de volta para tratarmos de um assunto seu." | "Cuidado: pode ser burla", só com o motivo geral ("O conjunto das palavras é mais comum em burlas"): nenhuma regra dispara, mas o Naive Bayes apanha-a. Com as regras sozinhas escapava |
+| 5 | Analisar "Boa tarde, fala do apoio ao cliente. Quando puder, ligue-nos de volta para tratarmos de um assunto seu." | "Cuidado: pode ser burla", só com o motivo geral ("O conjunto das palavras é mais comum em burlas") e o conselho de que a app pode estar enganada e de confirmar por um número que já tinha: nenhuma regra dispara, mas o Naive Bayes apanha-a. Com as regras sozinhas escapava |
 | 6 | "Já caí numa burla", "Paguei ou enviei dinheiro", avançar até ao passo 3, fechar a app e abrir | Retoma no passo 3 de 6 |
 | 7 | "Definições e língua", no fim "Para a demonstração: comparar as duas abordagens", analisar "A sua encomenda está retida. Pague 2 euros hoje em https://envio.example" | As duas dão alerta, com motivos diferentes |
 
@@ -144,7 +144,7 @@ guardada, e o ecrã diz-o.
   telemóvel na língua da interface; nas definições pode pedir-se que leia mais devagar e há um
   botão para experimentar a voz. Sem voz, a app avisa e o texto continua no ecrã.
 - **O resultado:** o veredito aparece primeiro. Com alerta, diz o que não fazer, dá um conselho
-  conforme o tipo de burla (número novo, ameaça, apoio à distância ou código) e tem o botão
+  conforme o tipo de burla (número novo, ameaça, apoio à distância, código ou pedido de MB WAY; só com o motivo geral, avisa que pode estar enganada) e tem o botão
   "Já paguei ou carreguei no link", que abre o guia. A seguir, "Acho que esta mensagem é
   verdadeira" diz como confirmar (ligar para o número que já tinha) e, se a pessoa carregar em
   "Já confirmei: é verdadeira" e tiver autorizado guardar mensagens, regista essa resposta.
@@ -280,7 +280,7 @@ Correm com `.\gradlew.bat test` (`AppDetectorTest`, `ExplainedDetectorTest`, `Re
 | Igual ao Naive Bayes | as 200 de desenvolvimento | o mesmo veredito em todas (`AppDetectorTest`, `ExplainedDetectorTest`) |
 | Normal: burla típica | "Ola, mudei de numero. Guarda este contacto. Preciso de dinheiro urgente." | alerta, com os motivos do número novo e da pressa |
 | Falha: burla que o Naive Bayes deixa escapar | A0-067 do desenvolvimento (saldo promocional com link) | sem alerta; "Não dá para ter a certeza" com os pontos de atenção do link, da pressa e do dinheiro |
-| Alerta só com o motivo geral | A0-030 do desenvolvimento (burla calma) e a mensagem 5 da demonstração | alerta com "O conjunto das palavras é mais comum em burlas"; explica pouco |
+| Alerta só com o motivo geral | A0-030 do desenvolvimento (burla calma) e a mensagem 5 da demonstração | alerta com "O conjunto das palavras é mais comum em burlas" e o conselho de que a app pode estar enganada; explica pouco |
 | Falso alarme | "Querida avó, estou com saudades. Quando é que posso ir aí lanchar contigo?" (inventada; no desenvolvimento o Naive Bayes não tem falsos alarmes, porque foi treinado nelas) | alerta, só com o motivo geral |
 | Limite: vazia, só emoji | | não analisada, com o motivo |
 | Limite: muito longa | uma frase normal repetida até passar dos 5000 caracteres | sem alerta, "Não consegui avaliar tudo" |
@@ -590,7 +590,7 @@ ou emulador com a app instalada. Os casos de análise começam em "Isto é burla
 | TalkBack | Com o TalkBack ligado, abrir cada percurso e analisar uma mensagem | Diz o nome do ecrã e o resultado (por confirmar num telemóvel) |
 | Link sem alerta | Analisar "As fotos estão em exemplo.com" | "Não dá para ter a certeza", "Pode ser burla na mesma" e a caixa "Tem um link. Não carregue nele." (`ResultTextTest`, `LinksTest`) |
 | Regras sem alerta | Analisar o texto de A0-067 do desenvolvimento | "Não dá para ter a certeza", a caixa do link e, em "Pontos a ter em atenção", a pressa (`AnalysisScreenTest`) |
-| Alerta sem regras | Analisar a mensagem 5 da demonstração | "Cuidado: pode ser burla", com o motivo geral e o conselho geral (`AnalysisScreenTest`) |
+| Alerta sem regras | Analisar a mensagem 5 da demonstração | "Cuidado: pode ser burla", com o motivo geral e o conselho "A app não encontrou um sinal claro e pode estar enganada. Antes de responder ou pagar, confirme por um número que já tinha." (`AnalysisScreenTest`, `AlertAdviceTest`) |
 | Mudar de língua | Em "Definições e língua", carregar em "English" e reabrir a app | Fica em inglês |
 | Sem base de dados | Compilar sem `google-services.json` | Não pergunta nada; o início diz que a app não guarda as mensagens |
 | Recusar | Com base de dados, analisar uma mensagem, responder "Não guardar" e analisar outra | Nada é enviado (`CollectorTest`) |

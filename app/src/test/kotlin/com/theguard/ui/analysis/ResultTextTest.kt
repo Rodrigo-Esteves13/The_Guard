@@ -341,14 +341,14 @@ class ResultTextTest {
     }
 
     @Test
-    fun `alerta so com o motivo geral do Naive Bayes le esse motivo e o conselho geral`() {
+    fun `alerta so com o motivo geral do Naive Bayes le esse motivo e o conselho de que pode errar`() {
         val result = Analysis.Alert(listOf(NaiveBayesDetector.generalReason), emptySet())
 
         assertEquals(
             listOf(
                 resource(R.string.result_alert_title),
                 resource(R.string.result_alert_now),
-                resource(R.string.result_alert_advice),
+                resource(R.string.result_advice_general_words),
                 resource(R.string.result_reasons_title),
                 resource(R.string.reason_bayes_general),
             ),
@@ -364,6 +364,16 @@ class ResultTextTest {
         )
 
         assertTrue(resource(R.string.reason_mbway_receive) in spokenLines(result))
+        // As três ordens ficam, e a voz lê o conselho do MB WAY no lugar do geral.
+        assertEquals(
+            listOf(
+                resource(R.string.result_alert_title),
+                resource(R.string.result_alert_now),
+                resource(R.string.result_advice_mbway),
+            ),
+            spokenLines(result).take(3),
+        )
+        assertFalse(resource(R.string.result_alert_advice) in spokenLines(result))
     }
 
     @Test

@@ -73,6 +73,9 @@ private val HowToSteps = listOf(
  * @param onListen pede para ler o texto dado (o do resultado, nunca a mensagem).
  * @param familyCall o botão de ligar a um familiar; vem de fora para as pré-visualizações
  * não precisarem de uma atividade. Sem alerta fica por baixo do resultado.
+ * @param secondCall o botão de ligar à segunda pessoa, quando há duas guardadas. Só se mostra num
+ * alerta, no conteúdo que desliza (o botão da primeira está preso no fundo); sem alerta, vem dentro
+ * de [familyCall]. Sem segunda pessoa não desenha nada.
  * @param onFamilyCheck abre "É mesmo da família?", oferecido no alerta de falso familiar.
  * @param quickCall a versão baixa do botão de ligar, presa no fundo do ecrã quando há alerta:
  * vê-se sem deslocar. Nesse caso [familyCall] não aparece, para não haver dois. O erro da chamada
@@ -96,6 +99,7 @@ fun AnalysisScreen(
     onListen: (String) -> Unit = {},
     onStopListening: () -> Unit = {},
     familyCall: @Composable () -> Unit = {},
+    secondCall: @Composable () -> Unit = {},
     onFamilyCheck: () -> Unit = {},
     quickCall: @Composable (MutableState<CallProblem?>) -> Unit = {},
     onAlreadyActed: () -> Unit = {},
@@ -248,6 +252,8 @@ fun AnalysisScreen(
         // Com alerta, o botão de ligar está preso no fundo do ecrã (quickCall).
         if (!hasAlert) {
             familyCall()
+        } else {
+            secondCall()
         }
         if (answered) {
             // Uma resposta sem mensagem só existe depois de o Android fechar a app: a mensagem não

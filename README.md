@@ -167,6 +167,15 @@ guardada, e o ecrã diz-o.
   definições) ou "Mais tarde". Depois de uma das duas não volta a aparecer, e não aparece a quem já
   tem familiar guardado. Quem chega por uma mensagem partilhada não o vê (está a meio de um susto).
   Trocar o familiar nas definições pergunta primeiro.
+- **Segunda pessoa (opcional):** com a primeira guardada, as definições mostram por baixo "Segunda
+  pessoa", "Para quando a primeira não atende". Escolher, trocar e apagar funcionam como na
+  primeira, com as mesmas perguntas. Com duas guardadas, onde se liga à primeira (resultado, "É
+  mesmo da família?", guia) há também "Ligar a" seguido do nome dela, no conteúdo que desliza: o
+  botão preso no fundo continua a ser só o da primeira. No resultado há um "Enviar SMS a" para
+  cada uma, nunca os dois números numa só mensagem. A mesma pessoa não pode ser guardada duas
+  vezes (o número compara-se sem espaços nem indicativo). Apagar a primeira com uma segunda
+  guardada faz da segunda a primeira. Com zero ou uma pessoa, os ecrãs são os de antes. Não há
+  contas nem aviso automático (decisão `0027`).
 - **Burlas que andam por aí:** ecrã fixo, sem internet, com oito tipos de burla por mensagem
   comuns em Portugal (olá pai, MB WAY, encomenda retida, banco, reembolso, fatura em atraso, falso
   apoio técnico, investimento). Cada cartão abre e fecha (um de cada vez) e diz como aparece, um
@@ -550,6 +559,10 @@ ou emulador com a app instalada. Os casos de análise começam em "Isto é burla
 | Escolher agora | Em "Quem o ajuda?", "Escolher agora" e escolher um contacto com número | Guarda-o, mostra o início e o passo não volta; "Ligar a" já leva o nome |
 | Já tem familiar | Com um familiar guardado, abrir a app pela primeira vez | Não aparece "Quem o ajuda?" |
 | Enviar SMS | Com familiar guardado, num resultado, carregar em "Enviar SMS a" e o nome | Abre a app de mensagens para o número guardado, com o texto da partilha escrito e por enviar (`OutgoingSmsTest`) |
+| Segunda pessoa | Com um familiar guardado, em "Definições e língua", "Segunda pessoa", "Escolher a segunda pessoa" e um contacto com outro número | Fica guardada; no alerta há "Ligar a" com o nome dela no conteúdo e "Enviar SMS a" para cada uma (`SecondPersonScreenTest`) |
+| Segunda igual à primeira | Escolher como segunda o mesmo contacto da primeira | Diz "Esse número já está guardado" e não guarda (`SavedRelativeTest`) |
+| Apagar a primeira | Com duas pessoas, "Apagar este familiar" e "Sim, apagar" | A pergunta avisa que a segunda passa a primeira; depois a segunda é a primeira e a segunda fica por escolher |
+| SMS a cada uma | Com duas pessoas, carregar em cada "Enviar SMS a" | Abre a app de mensagens para o número dessa pessoa, nunca para os dois |
 | Sem app de SMS | Telemóvel sem app de mensagens, "Enviar SMS a" | Diz para usar "Enviar a um familiar" ou ligar; a app não fecha (não visto no emulador) |
 | Trocar o familiar | Nas definições, "Escolher outro familiar" | Pergunta "Trocar este familiar por outra pessoa?"; "Não, voltar atrás" deixa tudo igual (verificação manual: `SavedRelativeTest` só cobre o começo da troca, `startChange`) |
 | Burlas que andam por aí | No início, "Burlas que andam por aí", abrir um cartão, abrir outro, ir a "Já caí numa burla" e voltar | Só um cartão aberto de cada vez; o TalkBack diz "Aberto" ou "Fechado" (`KnownScamsScreenTest`); voltar do guia regressa à lista (`NavigationViewModelTest`, `KnownScamsTest`; o resto é verificação manual) |
@@ -740,6 +753,7 @@ conjuntos (o texto é comparado sem contar maiúsculas nem espaços). Com um err
 | `app/src/main/res/values/`, `values-en/` | Textos em português e a tradução inglesa |
 | `app/.../speech/` | Leitura em voz alta: decisão (`Speaker`) e voz do Android |
 | `app/.../family/` | Ligar a um familiar (contactos, marcador, familiar guardado), as perguntas de "É mesmo da família?" e os contactos de apoio |
+| `app/.../ui/settings/RelativeSettings.kt` | Cartões da primeira e da segunda pessoa nas definições |
 | `app/.../ui/helper/` | Passo "Quem o ajuda?" do primeiro arranque: estado (`HelperViewModel`) e ecrã |
 | `app/.../guide/` | Guia "Já caí numa burla": situações, passos e progresso guardado |
 | `app/.../navigation/` | Que ecrã está aberto |

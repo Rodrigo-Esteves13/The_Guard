@@ -206,6 +206,16 @@
     <string name="settings_relative_forget_question">Apagar este familiar?</string>
     <string name="settings_relative_forget_yes">Sim, apagar</string>
     <string name="settings_relative_no_contacts">Não foi possível abrir os contactos neste telemóvel. Peça a um familiar para o ajudar, ou ligue para um número que já conhece.</string>
+    <!-- Segunda pessoa de confiança, opcional -->
+    <string name="second_title">Segunda pessoa</string>
+    <string name="second_help">Para quando a primeira não atende.</string>
+    <string name="second_choose">Escolher a segunda pessoa</string>
+    <string name="second_change">Escolher outra pessoa</string>
+    <string name="second_forget">Apagar a segunda pessoa</string>
+    <string name="second_change_question">Trocar a segunda pessoa por outra?</string>
+    <string name="second_forget_question">Apagar a segunda pessoa?</string>
+    <string name="second_forget_first_question">Apagar este familiar? A segunda pessoa passa a ser a primeira.</string>
+    <string name="second_problem_same">Esse número já está guardado. Escolha outra pessoa.</string>
     <string name="settings_voice">Voz</string>
     <string name="settings_voice_normal">Velocidade normal</string>
     <string name="settings_voice_slow">Mais devagar</string>

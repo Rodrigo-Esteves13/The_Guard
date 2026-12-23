@@ -7,6 +7,9 @@ enum class CallProblem {
 
     /** Não há aplicação de telefone. */
     NO_PHONE_APP,
+
+    /** O número escolhido já está guardado (a primeira e a segunda pessoa não podem ser a mesma). */
+    SAME_PERSON,
 }
 
 /**

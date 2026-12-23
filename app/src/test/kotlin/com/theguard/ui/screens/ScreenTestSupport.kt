@@ -62,6 +62,7 @@ internal class MemoryProgress : ProgressStore {
 
 internal class MemoryRelatives : RelativeStore {
     private var saved: SavedRelative? = null
+    private var second: SavedRelative? = null
 
     override fun load(): SavedRelative? = saved
 
@@ -71,6 +72,17 @@ internal class MemoryRelatives : RelativeStore {
 
     override fun forget() {
         saved = null
+        second = null
+    }
+
+    override fun loadSecond(): SavedRelative? = if (saved == null) null else second
+
+    override fun saveSecond(relative: SavedRelative) {
+        second = relative
+    }
+
+    override fun forgetSecond() {
+        second = null
     }
 }
 

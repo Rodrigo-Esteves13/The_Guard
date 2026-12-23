@@ -22,6 +22,12 @@ class HelperViewModelTest {
         override fun forget() {
             saved = null
         }
+
+        override fun loadSecond(): SavedRelative? = null
+
+        override fun saveSecond(relative: SavedRelative) = Unit
+
+        override fun forgetSecond() = Unit
     }
 
     private class FakeAnswers(var answered: Boolean = false) : HelperPromptStore {

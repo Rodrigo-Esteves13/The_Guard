@@ -68,11 +68,17 @@ internal fun ShareResultButton(result: Analysis, message: String) {
     // O SMS só aparece com familiar guardado nas Definições. O número vem de lá, nunca da mensagem.
     val store = remember { PreferencesRelativeStore(context) }
     var relative by remember { mutableStateOf(store.load()) }
+    var secondRelative by remember { mutableStateOf(store.loadSecond()) }
     // O familiar pode ter sido trocado ou apagado nas Definições.
-    LifecycleEventEffect(Lifecycle.Event.ON_START) { relative = store.load() }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) {
+        relative = store.load()
+        secondRelative = store.loadSecond()
+    }
     var smsFailed by rememberSaveable(result) { mutableStateOf(false) }
-    val saved = relative
-    val draft = smsDraftFor(saved, text)
+    // Um botão por pessoa, cada um com o número dela. Nunca os dois números numa só mensagem: podia
+    // virar uma mensagem de grupo (MMS), que se paga e nem todas as apps aceitam.
+    val drafts = listOfNotNull(relative, secondRelative)
+        .mapNotNull { person -> smsDraftFor(person, text)?.let { person to it } }
     Column {
         BigTonalButton(
             text = R.string.result_share,
@@ -91,13 +97,15 @@ internal fun ShareResultButton(result: Analysis, message: String) {
                 )
             }
         }
-        if (saved != null && draft != null) {
+        for ((saved, draft) in drafts) {
             Spacer(Modifier.height(ProblemSpacing))
             BigTonalButton(
                 label = stringResource(R.string.sms_send, saved.name),
                 onClick = { smsFailed = !openSmsApp(context, draft) },
                 icon = R.drawable.ic_family,
             )
+        }
+        if (drafts.isNotEmpty()) {
             Column(modifier = Modifier.announced()) {
                 if (smsFailed) {
                     Text(

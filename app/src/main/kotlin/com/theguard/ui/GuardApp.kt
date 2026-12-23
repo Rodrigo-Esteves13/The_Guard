@@ -250,6 +250,7 @@ fun GuardApp(
                                 onListen = speaker::speak,
                                 onStopListening = speaker::stop,
                                 familyCall = { CallFamilyButton() },
+                                secondCall = { CallFamilyButton(parts = CallParts.SECOND) },
                                 onFamilyCheck = {
                                     speaker.stop()
                                     navigation.open(Screen.FAMILY_CHECK)

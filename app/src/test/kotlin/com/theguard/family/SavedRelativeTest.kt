@@ -8,6 +8,7 @@ class SavedRelativeTest {
     /** Guarda em memória, no lugar das preferências do telemóvel. */
     private class FakeStore : RelativeStore {
         private var saved: SavedRelative? = null
+        private var second: SavedRelative? = null
 
         override fun load(): SavedRelative? = saved
 
@@ -17,6 +18,18 @@ class SavedRelativeTest {
 
         override fun forget() {
             saved = null
+            second = null
+        }
+
+        // Como nas preferências: sem primeira pessoa não há segunda.
+        override fun loadSecond(): SavedRelative? = if (saved == null) null else second
+
+        override fun saveSecond(relative: SavedRelative) {
+            second = relative
+        }
+
+        override fun forgetSecond() {
+            second = null
         }
     }
 
@@ -92,5 +105,136 @@ class SavedRelativeTest {
         saveRelative(PickedContact("Rui", "910000000"), store)
 
         assertEquals(SavedRelative("Rui", "910000000"), store.load())
+    }
+
+    private val rui = PickedContact("Rui (filho)", "910000000")
+    private val ana = PickedContact("Ana (vizinha)", "910000001")
+
+    private fun twoPeople() {
+        saveRelative(rui, store)
+        saveSecondRelative(ana, store)
+    }
+
+    @Test
+    fun `guarda a segunda pessoa por baixo da primeira`() {
+        saveRelative(rui, store)
+
+        assertNull(saveSecondRelative(ana, store))
+
+        assertEquals(SavedRelative("Rui (filho)", "910000000"), store.load())
+        assertEquals(SavedRelative("Ana (vizinha)", "910000001"), store.loadSecond())
+    }
+
+    @Test
+    fun `sem primeira pessoa nao ha segunda`() {
+        assertEquals(CallProblem.NO_NUMBER, saveSecondRelative(ana, store))
+
+        assertNull(store.loadSecond())
+    }
+
+    @Test
+    fun `um contacto sem numero nao e guardado como segunda e a segunda que la estava mantem-se`() {
+        twoPeople()
+
+        assertEquals(CallProblem.NO_NUMBER, saveSecondRelative(PickedContact("Zé", null), store))
+        assertEquals(CallProblem.NO_NUMBER, saveSecondRelative(null, store))
+
+        assertEquals(SavedRelative("Ana (vizinha)", "910000001"), store.loadSecond())
+    }
+
+    @Test
+    fun `trocar a segunda pessoa nao mexe na primeira`() {
+        twoPeople()
+
+        saveSecondRelative(PickedContact("Eva", "920000000"), store)
+
+        assertEquals(SavedRelative("Rui (filho)", "910000000"), store.load())
+        assertEquals(SavedRelative("Eva", "920000000"), store.loadSecond())
+    }
+
+    @Test
+    fun `trocar a primeira pessoa nao mexe na segunda`() {
+        twoPeople()
+
+        saveRelative(PickedContact("Eva", "920000000"), store)
+
+        assertEquals(SavedRelative("Eva", "920000000"), store.load())
+        assertEquals(SavedRelative("Ana (vizinha)", "910000001"), store.loadSecond())
+    }
+
+    @Test
+    fun `apagar a segunda deixa a primeira`() {
+        twoPeople()
+
+        store.forgetSecond()
+
+        assertEquals(SavedRelative("Rui (filho)", "910000000"), store.load())
+        assertNull(store.loadSecond())
+    }
+
+    @Test
+    fun `apagar a primeira com uma segunda guardada promove a segunda`() {
+        twoPeople()
+
+        forgetFirst(store)
+
+        assertEquals(SavedRelative("Ana (vizinha)", "910000001"), store.load())
+        assertNull(store.loadSecond())
+    }
+
+    @Test
+    fun `apagar a primeira sem segunda nao deixa ninguem`() {
+        saveRelative(rui, store)
+
+        forgetFirst(store)
+
+        assertNull(store.load())
+        assertNull(store.loadSecond())
+    }
+
+    @Test
+    fun `a mesma pessoa nao pode ser guardada duas vezes`() {
+        saveRelative(rui, store)
+
+        assertEquals(CallProblem.SAME_PERSON, saveSecondRelative(PickedContact("Outro nome", "910 000 000"), store))
+
+        assertNull(store.loadSecond())
+    }
+
+    @Test
+    fun `a primeira tambem nao pode ficar igual a segunda`() {
+        twoPeople()
+
+        assertEquals(CallProblem.SAME_PERSON, saveRelative(PickedContact("Outro nome", "910-000-001"), store))
+
+        assertEquals(SavedRelative("Rui (filho)", "910000000"), store.load())
+    }
+
+    @Test
+    fun `o mesmo numero com ou sem indicativo e a mesma pessoa`() {
+        saveRelative(rui, store)
+
+        for (number in listOf("+351 910 000 000", "00351910000000", "351910000000", "(910) 000.000")) {
+            assertEquals(number, CallProblem.SAME_PERSON, saveSecondRelative(PickedContact("Rui", number), store))
+        }
+        // Outro numero parecido e outra pessoa.
+        assertNull(saveSecondRelative(PickedContact("Rui", "910000002"), store))
+    }
+
+    @Test
+    fun `os numeros comparam-se sem o indicativo e sem separadores`() {
+        assertEquals("910000000", comparableNumber("+351 910 000 000"))
+        assertEquals("910000000", comparableNumber("910-000-000"))
+        // Um numero estrangeiro nao perde digitos.
+        assertEquals("447700900123", comparableNumber("+44 7700 900123"))
+    }
+
+    @Test
+    fun `depois de o Android fechar a app as duas pessoas continuam guardadas`() {
+        twoPeople()
+
+        // A app volta a abrir: lê-se tudo outra vez do mesmo armazém.
+        assertEquals(SavedRelative("Rui (filho)", "910000000"), store.load())
+        assertEquals(SavedRelative("Ana (vizinha)", "910000001"), store.loadSecond())
     }
 }

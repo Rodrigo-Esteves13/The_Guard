@@ -180,6 +180,16 @@
     <string name="settings_relative_forget_question">Delete this family member?</string>
     <string name="settings_relative_forget_yes">Yes, delete</string>
     <string name="settings_relative_no_contacts">The contacts could not be opened on this phone. Ask a relative to help you, or call a number you already know.</string>
+    <!-- Optional second trusted person -->
+    <string name="second_title">Second person</string>
+    <string name="second_help">For when the first one does not answer.</string>
+    <string name="second_choose">Choose the second person</string>
+    <string name="second_change">Choose someone else</string>
+    <string name="second_forget">Delete the second person</string>
+    <string name="second_change_question">Replace the second person with someone else?</string>
+    <string name="second_forget_question">Delete the second person?</string>
+    <string name="second_forget_first_question">Delete this family member? The second person becomes the first.</string>
+    <string name="second_problem_same">That number is already saved. Choose someone else.</string>
     <string name="settings_voice">Voice</string>
     <string name="settings_voice_normal">Normal speed</string>
     <string name="settings_voice_slow">Slower</string>

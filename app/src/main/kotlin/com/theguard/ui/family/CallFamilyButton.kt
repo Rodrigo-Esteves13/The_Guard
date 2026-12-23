@@ -35,6 +35,7 @@ import com.theguard.R
 import com.theguard.family.CallProblem
 import com.theguard.family.PickPhoneNumber
 import com.theguard.family.PreferencesRelativeStore
+import com.theguard.family.SavedRelative
 import com.theguard.family.dialContact
 import com.theguard.family.openContacts
 import com.theguard.family.openDialer
@@ -70,6 +71,12 @@ enum class CallParts {
 
     /** Tudo menos o botão principal, quando esse está preso no fundo do ecrã. */
     REST,
+
+    /**
+     * Só o botão da segunda pessoa, quando há duas guardadas; sem segunda não mostra nada. Para o
+     * conteúdo que desliza no alerta, onde o botão da primeira está preso no fundo.
+     */
+    SECOND,
 }
 
 /**
@@ -77,7 +84,8 @@ enum class CallParts {
  *
  * Com um familiar guardado nas Definições, "Ligar a {nome}" abre o marcador com um só toque.
  * Sem ele, a pessoa escolhe na lista de contactos do telemóvel. O contacto escolhido aqui nunca
- * fica guardado.
+ * fica guardado. Com uma segunda pessoa guardada, há também "Ligar a {nome}" para ela, no conteúdo
+ * que desliza: o botão preso no fundo é sempre o da primeira.
  *
  * @param parts que parte se mostra.
  * @param primary o botão principal a cheio, quando ligar é o passo que se espera.
@@ -93,9 +101,15 @@ fun CallFamilyButton(
     val context = LocalContext.current
     val store = remember { PreferencesRelativeStore(context) }
     var relative by remember { mutableStateOf(store.load()) }
+    var secondRelative by remember { mutableStateOf(store.loadSecond()) }
     // O familiar pode ter sido trocado ou apagado noutra janela da app.
-    LifecycleEventEffect(Lifecycle.Event.ON_START) { relative = store.load() }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) {
+        relative = store.load()
+        secondRelative = store.loadSecond()
+    }
     var problem by problemState
+    // O erro de ligar à segunda pessoa fica junto ao botão dela: o estado de fora é o da primeira.
+    var secondProblem by rememberSaveable { mutableStateOf<CallProblem?>(null) }
     val picker = rememberLauncherForActivityResult(PickPhoneNumber()) { contact ->
         // Nulo: voltou atrás sem escolher.
         if (contact != null) {
@@ -108,6 +122,19 @@ fun CallFamilyButton(
     }
 
     val saved = relative
+    val second = secondRelative
+    // Só o botão da segunda pessoa: sem ela não se desenha nada (nem o espaço entre elementos).
+    if (parts == CallParts.SECOND) {
+        if (second != null) {
+            Column(modifier = modifier) {
+                SecondButton(second, Int.MAX_VALUE) {
+                    secondProblem = dialContact(second.number) { openDialer(context, it) }
+                }
+                CallProblemText(secondProblem, PaddingValues(top = Spacing))
+            }
+        }
+        return
+    }
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing)) {
         if (parts != CallParts.REST) {
             Column {
@@ -136,6 +163,14 @@ fun CallFamilyButton(
             }
         }
         if (parts != CallParts.MAIN) {
+            if (saved != null && second != null) {
+                Column {
+                    SecondButton(second, Int.MAX_VALUE) {
+                        secondProblem = dialContact(second.number) { openDialer(context, it) }
+                    }
+                    CallProblemText(secondProblem, PaddingValues(top = Spacing))
+                }
+            }
             if (saved != null) {
                 BigTonalButton(text = R.string.call_other, onClick = ::chooseSomeone)
             }
@@ -170,6 +205,7 @@ internal fun CallProblemText(problem: CallProblem?, padding: PaddingValues = Pad
             val text = when (current) {
                 CallProblem.NO_NUMBER -> R.string.call_problem_no_number
                 CallProblem.NO_PHONE_APP -> R.string.call_problem_no_phone
+                CallProblem.SAME_PERSON -> R.string.second_problem_same
             }
             Text(
                 text = stringResource(text),
@@ -179,6 +215,12 @@ internal fun CallProblemText(problem: CallProblem?, padding: PaddingValues = Pad
             )
         }
     }
+}
+
+/** "Ligar a {nome}" para a segunda pessoa: sempre em tom claro, o principal é o da primeira. */
+@Composable
+private fun SecondButton(relative: SavedRelative, maxLines: Int, onClick: () -> Unit) {
+    RelativeButton(name = relative.name, maxLines = maxLines, primary = false, onClick = onClick)
 }
 
 /**

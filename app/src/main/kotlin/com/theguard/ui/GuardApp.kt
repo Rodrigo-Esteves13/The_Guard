@@ -205,6 +205,15 @@ fun GuardApp(
                                 resumeStep = if (guide.isFirst) null else guide.number,
                                 totalSteps = guide.total,
                                 onOpen = navigation::open,
+                                // Só com texto copiado: cola, analisa e abre o resultado.
+                                onVerify = { text ->
+                                    analysis.paste(text)
+                                    navigation.open(Screen.ANALYSIS)
+                                },
+                                onType = {
+                                    analysis.write()
+                                    navigation.open(Screen.ANALYSIS)
+                                },
                                 modifier = pane,
                                 privacy = privacyText(collector),
                                 remoteWarning = { RemoteAppsWarning(apps) },

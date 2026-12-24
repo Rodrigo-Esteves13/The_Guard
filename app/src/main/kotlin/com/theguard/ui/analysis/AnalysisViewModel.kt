@@ -40,6 +40,11 @@ class AnalysisViewModel(
         state = AnalysisUiState(message = limitInput(text))
     }
 
+    /** "Prefiro escrever" no início: o ecrã abre limpo e já com o campo. */
+    fun write() {
+        state = AnalysisUiState(writing = true)
+    }
+
     fun analyze() {
         val result = analyzer.analyze(state.message)
         state = state.copy(

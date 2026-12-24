@@ -1,0 +1,151 @@
+package com.theguard.ui.screens
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
+import com.theguard.R
+import com.theguard.guide.ScamStep
+import com.theguard.navigation.Screen
+import com.theguard.share.SharedInput
+import com.theguard.core.detect.Analysis
+import com.theguard.ui.analysis.CHECKED_PREVIEW_CHARS
+import com.theguard.ui.analysis.checkedPreview
+import com.theguard.ui.guide.textOf
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+private const val SCAM = "Ola, mudei de numero. Guarda este contacto."
+
+/** O início com um só botão, o ecrã de análise sem campo à vista e a mensagem verificada. */
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = NARROW_PORTUGUESE)
+class HomeScreenTest {
+    @get:Rule
+    val screen = ScreenRule()
+
+    private fun count(text: Int, vararg args: Any) =
+        screen.compose.onAllNodesWithText(string(text, *args)).fetchSemanticsNodes().size
+
+    @Test
+    fun `sem nada copiado fica no inicio, diz o que fazer e mostra como se copia`() {
+        val app = AppUnderTest(screen.compose).apply { open() }
+        assertEquals(0, count(R.string.home_nothing_copied))
+
+        app.click(R.string.home_verify)
+
+        assertEquals(Screen.HOME, app.navigation.screen)
+        assertNull(app.analysis.state.result)
+        screen.compose.onNodeWithText(string(R.string.home_nothing_copied))
+            .performScrollTo()
+            .assertIsDisplayed()
+        screen.compose.onNodeWithText(string(R.string.home_howto_step_4)).assertExists()
+    }
+
+    @Test
+    fun `com a mensagem copiada um toque abre o resultado com o inicio dela`() {
+        val app = AppUnderTest(screen.compose).apply { open() }
+        copy(SCAM)
+
+        app.click(R.string.home_verify)
+
+        assertEquals(Screen.ANALYSIS, app.navigation.screen)
+        assertTrue(app.analysis.state.result is Analysis.Alert)
+        screen.compose.onNodeWithText(string(R.string.result_checked, SCAM)).assertIsDisplayed()
+        screen.compose.onNodeWithText(string(R.string.result_alert_title)).assertExists()
+    }
+
+    @Test
+    fun `como e que copio abre e fecha a ajuda`() {
+        val app = AppUnderTest(screen.compose).apply { open() }
+
+        app.click(R.string.home_howto_open)
+        assertEquals(1, count(R.string.howto_title))
+        app.click(R.string.howto_close)
+        assertEquals(0, count(R.string.howto_title))
+    }
+
+    @Test
+    fun `o guia a meio mostra o passo no inicio e retoma nele`() {
+        val progress = MemoryProgress().apply { save(ScamStep.entries[2].name) }
+        val app = AppUnderTest(screen.compose, progress = progress).apply { open() }
+        val resume = string(R.string.home_guide_resume, 3, ScamStep.entries.size)
+
+        screen.compose.onNodeWithText(resume, substring = true).assertExists()
+        app.click(R.string.guide_title)
+
+        assertEquals(Screen.SCAM_GUIDE, app.navigation.screen)
+        assertEquals(1, count(textOf(ScamStep.entries[2]).title))
+    }
+
+    @Test
+    fun `isto e burla abre sem campo nem Analisar e Prefiro escrever mostra-os`() {
+        val app = AppUnderTest(screen.compose)
+        app.navigation.open(Screen.ANALYSIS)
+        app.open()
+
+        assertEquals(1, count(R.string.analysis_paste))
+        assertEquals(0, count(R.string.analysis_message_label))
+        assertEquals(0, count(R.string.analysis_analyze))
+
+        app.click(R.string.analysis_write)
+
+        screen.compose.onNodeWithText(string(R.string.analysis_message_label)).assertIsFocused()
+        assertEquals(1, count(R.string.analysis_analyze))
+        assertEquals(0, count(R.string.analysis_write))
+    }
+
+    @Test
+    fun `sem nada copiado tambem se pode escrever`() {
+        val app = AppUnderTest(screen.compose).apply { open() }
+        assertEquals(0, count(R.string.analysis_write))
+
+        app.click(R.string.home_verify)
+        app.click(R.string.analysis_write)
+
+        assertEquals(Screen.ANALYSIS, app.navigation.screen)
+        screen.compose.onNodeWithText(string(R.string.analysis_message_label)).assertIsFocused()
+    }
+
+    @Test
+    fun `colar sem nada copiado mostra o aviso e o campo`() {
+        val app = AppUnderTest(screen.compose)
+        app.navigation.open(Screen.ANALYSIS)
+        app.open()
+
+        app.click(R.string.analysis_paste)
+
+        assertEquals(1, count(R.string.analysis_message_label))
+    }
+
+    @Test
+    fun `uma partilha vai direta ao resultado e verificar outra volta ao ecra simples`() {
+        val app = AppUnderTest(screen.compose)
+        app.analysis.onShared(SharedInput.Text(SCAM))
+        app.navigation.onShared(SharedInput.Text(SCAM))
+        app.open()
+
+        screen.compose.onNodeWithText(string(R.string.result_checked, SCAM)).assertExists()
+        app.click(R.string.analysis_another)
+
+        assertEquals(1, count(R.string.analysis_write))
+        assertEquals(0, count(R.string.analysis_message_label))
+    }
+
+    @Test
+    fun `o inicio da mensagem e uma linha cortada no tamanho certo`() {
+        assertEquals("Ola mae", checkedPreview("  Ola\n\nmae \t"))
+        val long = "a".repeat(CHECKED_PREVIEW_CHARS + 1)
+        assertEquals("a".repeat(CHECKED_PREVIEW_CHARS) + "...", checkedPreview(long))
+        // Um emoji no corte não fica partido ao meio.
+        val emoji = "a".repeat(CHECKED_PREVIEW_CHARS - 1) + "\uD83D\uDE00 fim"
+        assertEquals("a".repeat(CHECKED_PREVIEW_CHARS - 1) + "...", checkedPreview(emoji))
+    }
+}

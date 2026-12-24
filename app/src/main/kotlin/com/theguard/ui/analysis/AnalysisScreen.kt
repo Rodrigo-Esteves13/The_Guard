@@ -21,6 +21,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
@@ -39,6 +41,7 @@ import com.theguard.ui.common.BigButton
 import com.theguard.ui.common.BigTonalButton
 import com.theguard.ui.common.ContentCard
 import com.theguard.ui.common.GuardScreen
+import com.theguard.ui.common.HowToCard
 import com.theguard.ui.common.ItemSpacing
 import com.theguard.ui.common.ListenControls
 import com.theguard.ui.common.MessageActions
@@ -57,13 +60,6 @@ private const val ANALYZED_MAX_LINES = 20
 
 // "Colar mensagem" é o botão mais importante do ecrã vazio: um pouco mais alto do que os outros.
 private val PasteMinHeight = 80.dp
-
-private val HowToSteps = listOf(
-    R.string.howto_step_1,
-    R.string.howto_step_2,
-    R.string.howto_step_3,
-    R.string.howto_step_4,
-)
 
 /**
  * Ecrã "Isto é burla?". Só mostra o [state] e avisa quem o chama do que a pessoa fez.
@@ -118,6 +114,21 @@ fun AnalysisScreen(
     val hasAlert = state.result is Analysis.Alert
     // A ajuda "Como é que copio a mensagem?" está aberta.
     var showHowTo by rememberSaveable { mutableStateOf(false) }
+    // O campo para escrever só aparece a quem o pede com "Prefiro escrever", ou quando já há
+    // texto ou um aviso (partilha, voltar da resposta, nada para colar).
+    var writing by rememberSaveable { mutableStateOf(false) }
+    val showField = writing || state.writing || state.message.isNotEmpty() || state.problem != null ||
+        state.result != null
+    // Depois de "Prefiro escrever" o cursor vai para o campo e o teclado abre.
+    val fieldFocus = remember { FocusRequester() }
+    var focusField by remember { mutableStateOf(state.writing) }
+    LaunchedEffect(focusField) {
+        if (focusField) {
+            withFrameNanos { }
+            fieldFocus.requestFocus()
+            focusField = false
+        }
+    }
 
     LaunchedEffect(state.answerId, state.problem, showRequests) {
         if (state.result != null || state.problem != null) {
@@ -145,7 +156,7 @@ fun AnalysisScreen(
     }
 
     // Com o teclado aberto, "Analisar" fica preso logo acima dele, e não também no meio do ecrã.
-    val pinSubmit = !answered && isKeyboardOpen()
+    val pinSubmit = !answered && showField && isKeyboardOpen()
     val submit = { runAndShowResult(onAnalyze) }
 
     GuardScreen(
@@ -188,12 +199,28 @@ fun AnalysisScreen(
                 icon = R.drawable.ic_question,
             )
             if (showHowTo) {
-                HowToCard()
+                HowToCard(lastStep = R.string.howto_step_4)
             }
+        }
+        if (!answered && !showField) {
+            BigTonalButton(
+                text = R.string.analysis_write,
+                onClick = {
+                    writing = true
+                    focusField = true
+                },
+            )
+        }
+        if (!answered && showField) {
             MessageField(
                 message = state.message,
-                onMessageChange = onMessageChange,
+                onMessageChange = {
+                    // Apagar tudo não esconde o campo debaixo dos dedos.
+                    writing = true
+                    onMessageChange(it)
+                },
                 label = R.string.analysis_message_label,
+                modifier = Modifier.focusRequester(fieldFocus),
             )
             MessageActions(
                 hasText = state.message.isNotBlank(),
@@ -208,6 +235,10 @@ fun AnalysisScreen(
                 // Já está por cima do campo.
                 showPaste = false,
             )
+        }
+        // Qual foi a mensagem verificada. Fora da zona anunciada e da leitura em voz alta.
+        if (answered && state.message.isNotBlank()) {
+            CheckedMessage(state.message)
         }
         // Numa só coluna, sem espaço entre os dois: o erro da chamada só ocupa lugar quando há.
         Column {
@@ -265,6 +296,7 @@ fun AnalysisScreen(
             BigTonalButton(
                 text = R.string.analysis_another,
                 onClick = {
+                    writing = false
                     onClear()
                     scope.launch { scrollState.animateScrollTo(0) }
                 },
@@ -281,29 +313,6 @@ fun AnalysisScreen(
                 AnalyzedMessage(state.message)
             }
         }
-    }
-}
-
-/**
- * Como trazer a mensagem para a app. Copiar existe sempre; partilhar diz-se com "se", porque nem
- * todas as apps de mensagens oferecem "Partilhar" para texto.
- */
-@Composable
-private fun HowToCard() {
-    ContentCard(modifier = Modifier.semantics(mergeDescendants = true) {}) {
-        Text(
-            text = stringResource(R.string.howto_title),
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.semantics { heading() },
-        )
-        HowToSteps.forEach { step ->
-            Text(text = stringResource(step), style = MaterialTheme.typography.bodyLarge)
-        }
-        Text(
-            text = stringResource(R.string.howto_share),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 

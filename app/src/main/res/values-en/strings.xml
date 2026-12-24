@@ -14,6 +14,8 @@
     <string name="analysis_message_label">Message received</string>
     <string name="analysis_paste">Paste message</string>
     <string name="analysis_analyze">Check</string>
+    <string name="analysis_write">I prefer to type</string>
+    <string name="result_checked">Message checked: %1$s</string>
     <string name="analysis_clear">Clear</string>
     <string name="analysis_another">Check another message</string>
     <string name="analysis_show_all">Show the whole message</string>
@@ -132,11 +134,15 @@
     <string name="back_step">Back</string>
 
     <!-- Início -->
-    <string name="home_intro">Choose what you need.</string>
-    <string name="home_analysis_hint">Check a message I received</string>
-    <string name="home_family_check_hint">They ask for money or say their number changed</string>
-    <string name="home_guide_hint">What to do now, step by step</string>
     <string name="home_guide_resume">You stopped at step %1$d of %2$d.</string>
+    <string name="home_headline">Got a strange message?</string>
+    <string name="home_step_1">Copy the message.</string>
+    <string name="home_step_2">Come back here and press the blue button.</string>
+    <string name="home_verify">I copied it: check</string>
+    <string name="home_howto_open">How do I copy?</string>
+    <string name="home_howto_step_4">4. Come back here and press «I copied it: check».</string>
+    <string name="home_nothing_copied">Nothing is copied yet. Copy the message first and press the blue button again. How to do it is below.</string>
+    <string name="home_other">Other help</string>
     <string name="home_privacy">The app does not use the internet and does not keep your messages.</string>
     <string name="home_privacy_local">Messages only leave your phone if you send them to a family member.</string>
     <string name="home_privacy_sharing">The messages you check leave your phone and are stored by Google. Names and addresses may go with them.</string>
@@ -303,7 +309,7 @@
     <string name="guide_second_scam_title">Watch out for a second scam</string>
     <string name="guide_second_scam_body">Someone may call promising to give the money back, saying they are from the bank or the police.\n\nDo not pay and do not give codes. Hang up.</string>
 
-    <string name="scams_title">Scams going around</string>
+    <string name="scams_title">Learn and practise</string>
     <string name="scams_intro">Knowing the common ones helps you spot them. Tap a title to read it.</string>
     <string name="scams_state_open">Open</string>
     <string name="scams_state_closed">Closed</string>

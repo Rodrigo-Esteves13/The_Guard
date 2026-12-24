@@ -14,6 +14,8 @@
     <string name="analysis_message_label">Mensagem recebida</string>
     <string name="analysis_paste">Colar mensagem</string>
     <string name="analysis_analyze">Analisar</string>
+    <string name="analysis_write">Prefiro escrever</string>
+    <string name="result_checked">Mensagem verificada: %1$s</string>
     <string name="analysis_clear">Limpar</string>
     <string name="analysis_another">Verificar outra mensagem</string>
     <string name="analysis_show_all">Ver a mensagem toda</string>
@@ -142,11 +144,15 @@
     <string name="back_home">Voltar ao início</string>
     <string name="back_step">Voltar</string>
     <!-- Início -->
-    <string name="home_intro">Escolha o que precisa.</string>
-    <string name="home_analysis_hint">Verificar uma mensagem</string>
-    <string name="home_family_check_hint">Pedem dinheiro ou dizem que mudaram de número</string>
-    <string name="home_guide_hint">O que fazer agora, passo a passo</string>
     <string name="home_guide_resume">Parou no passo %1$d de %2$d.</string>
+    <string name="home_headline">Recebeu uma mensagem estranha?</string>
+    <string name="home_step_1">Copie a mensagem.</string>
+    <string name="home_step_2">Volte aqui e carregue no botão azul.</string>
+    <string name="home_verify">Já copiei: verificar</string>
+    <string name="home_howto_open">Como é que copio?</string>
+    <string name="home_howto_step_4">4. Volte aqui e carregue em «Já copiei: verificar».</string>
+    <string name="home_nothing_copied">Ainda não há nada copiado. Copie primeiro a mensagem e volte a carregar no botão azul. Em baixo está como se faz.</string>
+    <string name="home_other">Outras ajudas</string>
     <!-- A frase certa depende de haver base de dados e do que a pessoa escolheu. -->
     <string name="home_privacy">A app não usa a internet nem guarda as mensagens.</string>
     <string name="home_privacy_local">As mensagens só saem do telemóvel se as enviar a um familiar.</string>
@@ -341,7 +347,7 @@
     <string name="guide_second_scam_body">Alguém pode ligar a prometer devolver o dinheiro, dizendo que é do banco ou da polícia.\n\nNão pague nem dê códigos. Desligue.</string>
 
     <!-- Burlas que andam por aí: lista fixa, sem internet. Os exemplos são inventados. A lista está em KnownScams.kt. -->
-    <string name="scams_title">Burlas que andam por aí</string>
+    <string name="scams_title">Aprender e treinar</string>
     <string name="scams_intro">Conhecer as mais comuns ajuda a desconfiar. Carregue num título para ler.</string>
     <string name="scams_state_open">Aberto</string>
     <string name="scams_state_closed">Fechado</string>

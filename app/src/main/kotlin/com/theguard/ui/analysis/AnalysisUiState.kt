@@ -24,6 +24,7 @@ enum class InputProblem {
  * @property realThanked a pessoa disse que já confirmou: mostra-se o agradecimento.
  * @property sampleId a mensagem desta análise na base de dados, se a recolha a enviou. Só serve para
  * responder sobre esta análise e não sobre a de outra janela; nunca é o texto da mensagem.
+ * @property writing a pessoa pediu no início para escrever: o campo aparece logo.
  */
 data class AnalysisUiState(
     val message: String = "",
@@ -33,4 +34,5 @@ data class AnalysisUiState(
     val realHowShown: Boolean = false,
     val realThanked: Boolean = false,
     val sampleId: String? = null,
+    val writing: Boolean = false,
 )

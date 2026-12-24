@@ -125,6 +125,35 @@ Com um telemóvel ligado (depuração USB ativa) ou um emulador aberto:
 Ou copiar `app-release.apk` para o telemóvel e abri-lo (o Android pede para permitir instalar
 de fora da loja).
 
+### Instalar no telemóvel de um familiar
+
+Para quem vai instalar e ensinar. O APK é entregue pelo autor: não há endereço de descarga. O
+telemóvel precisa de Android 8.0 ou superior.
+
+1. Abrir o APK e, quando o Android pedir, permitir a instalação de apps desconhecidas à aplicação
+   que o abriu. Depois de instalar, voltar a tirar essa permissão.
+2. Abrir "O Segurança" pelo ícone antes de partilhar para lá qualquer mensagem. Se a primeira
+   abertura for por "Partilhar", o passo "Quem o ajuda?" fica como "Mais tarde" e não volta a
+   aparecer.
+3. Em "Quem o ajuda?", escolher com a pessoa quem deve ser contactado. A segunda pessoa só se
+   escolhe depois da primeira, em "Definições e língua".
+4. Analisar em conjunto uma mensagem de ensaio. Numa versão com base de dados, a app pergunta
+   então se pode guardar as mensagens: convém decidir ali, com a pessoa.
+5. Mostrar como se copia uma mensagem (em "Isto é burla?", "Como é que copio a mensagem?").
+6. Analisar "Bom dia", que dá alerta, e explicar com estas palavras: "Vermelho não quer dizer que é
+   burla. Quer dizer: para e confirma comigo. Sem vermelho também não quer dizer que está tudo bem.
+   Até um 'bom dia' pode dar vermelho."
+7. Dizer que, num alerta, se a primeira pessoa não atender, o botão da segunda está mais abaixo, no
+   fim do ecrã.
+8. Se usou uma aplicação de controlo à distância (AnyDesk, TeamViewer) só para instalar,
+   desinstalá-la: enquanto lá estiver, a app mostra um aviso no início.
+9. Num telemóvel novo nada passa do antigo (as cópias de segurança estão desligadas de propósito):
+   instalar e escolher tudo outra vez.
+10. Uma versão nova só instala por cima se tiver a mesma chave de assinatura, por isso pedir sempre
+    o APK ao mesmo autor. Se o Android recusar, desinstalar apaga os familiares guardados, a língua
+    e o passo do guia. Antes disso, numa versão com base de dados, escolher "Não guardar" com
+    internet, ou o que já foi enviado fica lá.
+
 ## Demonstração
 
 Com a app instalada, em modo de avião. As mensagens são inventadas para este roteiro e não vêm
@@ -840,4 +869,5 @@ conjuntos (o texto é comparado sem contar maiúsculas nem espaços). Com um err
 
 ## Licença
 
-Apache 2.0. Ver [LICENSE](LICENSE).
+Apache 2.0. Ver [LICENSE](LICENSE). As bibliotecas que vão no APK e as respetivas licenças estão
+em [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

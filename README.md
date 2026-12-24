@@ -1,5 +1,7 @@
 # O Segurança (The Guard)
 
+[![CI](https://github.com/Rodrigo-Esteves13/The_Guard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Rodrigo-Esteves13/The_Guard/actions/workflows/ci.yml)
+
 Aplicação Android que ajuda pessoas idosas, ou com pouca experiência digital, a reconhecer
 burlas por mensagem e a reagir. A análise faz-se no telemóvel e não precisa de internet. Com
 consentimento, as mensagens verificadas são guardadas numa base de dados, depois de uma limpeza
@@ -866,6 +868,17 @@ conjuntos (o texto é comparado sem contar maiúsculas nem espaços). Com um err
 | O resultado sobrevive ao fecho pelo sistema, com o motivo geral | `SavedResultTest` |
 | A recolha só envia identificadores de regras aceites pela base de dados | `CollectorTest`, `FirestoreRulesTest` |
 | Nunca "seguro" nem verde no resultado | "seguro": `AnalysisScreenTest`, `StringsTest`; verde: à mão (o cartão sem alerta usa as cores neutras do tema, `NeutralCard` em `AnalysisResult.kt`) |
+
+## Integração contínua
+
+O GitHub Actions compila e testa o projeto num Linux limpo (`.github/workflows/ci.yml`), em cada
+envio para `main`, em cada pull request e à mão (botão "Run workflow"). Corre `test`,
+`assembleDebug`, `lintDebug` e `:core:checkModel`, sem `google-services.json` nem segredos, e não
+publica nem guarda nenhum APK. Em [Actions](https://github.com/Rodrigo-Esteves13/The_Guard/actions/workflows/ci.yml), abrir uma execução: os relatórios de
+testes e lint estão em "Artifacts", em `relatorios`, durante 5 dias.
+
+A avaliação no conjunto de teste (`:core:finalEvaluation`) não corre aqui: a execução única já
+foi feita.
 
 ## Licença
 

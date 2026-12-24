@@ -1,0 +1,74 @@
+# Integração contínua: o GitHub compila e testa o projeto num Linux limpo.
+# Serve para provar que o projeto não depende de nada que só exista no computador do autor.
+name: CI
+
+# Quando corre: ao enviar para o main, em cada pull request e à mão (botão "Run workflow").
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Só pode ler o código. Não escreve no repositório nem publica nada, e não usa segredos.
+permissions:
+  contents: read
+
+# Se chegar um envio novo para o mesmo ramo, a execução anterior é cancelada.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testar:
+    name: Testar e compilar
+    # Versão fixa do Linux. A imagem já traz o Android SDK 36.
+    runs-on: ubuntu-24.04
+    # Se algo encravar, para ao fim de 30 minutos.
+    timeout-minutes: 30
+
+    steps:
+      # As ações são as oficiais, presas a um commit exato (SHA) para não mudarem sem aviso.
+      # A versão correspondente está no comentário.
+      - name: Obter o código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Não deixa o token do GitHub guardado na pasta.
+          persist-credentials: false
+
+      # Java 25: é a versão que o projeto pede para o Gradle (gradle/gradle-daemon-jvm.properties).
+      # O código continua a ser compilado para Java 17.
+      - name: Instalar o Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      # Guarda as dependências entre execuções e confirma que o gradle-wrapper.jar é o oficial.
+      # "basic" é a cache de código aberto, baseada na cache do próprio GitHub.
+      - name: Preparar o Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic
+
+      # test: testes do core e da app. assembleDebug: compila o APK (não é guardado).
+      # lintDebug: análise estática. checkModel: o modelo da app corresponde aos dados.
+      # --continue: se um falhar, os outros correm na mesma.
+      # "sh gradlew" porque no git o ficheiro não tem permissão de execução.
+      # A avaliação final (finalEvaluation) NÃO corre aqui: a execução única já foi feita.
+      - name: Testar, compilar, analisar e conferir o modelo
+        run: sh gradlew test assembleDebug lintDebug :core:checkModel --continue
+
+      # Guarda os relatórios, mesmo quando o passo anterior falha, durante 5 dias.
+      # Os testes só leem as mensagens de desenvolvimento, nunca as de data/teste.
+      - name: Guardar os relatórios de testes e lint
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: relatorios
+          path: |
+            core/build/reports/
+            core/build/test-results/
+            app/build/reports/
+            app/build/test-results/
+          retention-days: 5
+          if-no-files-found: warn

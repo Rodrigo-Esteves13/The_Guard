@@ -28,10 +28,11 @@ android {
         applicationId = "com.theguard"
         minSdk = 26
         targetSdk = 36
-        // Subir os dois em cada versão que se entrega: o Android recusa instalar um número menor
-        // por cima de um maior, e o nome aparece em "Sobre esta app".
-        versionCode = 3
-        versionName = "0.3.0"
+        // O número sobe em cada versão que se entrega, porque o Android recusa instalar um menor por
+        // cima de um maior. O nome é o que a pessoa vê em "Sobre esta app" e na página de versões
+        // do GitHub: a primeira publicada é a 0.1.0, e a 1.0.0 fica para a versão final.
+        versionCode = 4
+        versionName = "0.1.0"
     }
 
     signingConfigs {

@@ -10,8 +10,8 @@ Avançados de Computação.
 
 **Para avaliar**
 
-- O APK não está no repositório: compila-se com `.\gradlew.bat assembleRelease` (antes,
-  [Preparar](#preparar)).
+- O APK descarrega-se na [página de versões](https://github.com/Rodrigo-Esteves13/The_Guard/releases).
+  Também se compila com `.\gradlew.bat assembleRelease` (antes, [Preparar](#preparar)).
 - Três comandos: `.\gradlew.bat test`, `.\gradlew.bat assembleDebug` e
   `.\gradlew.bat installRelease` (com um telemóvel ou emulador ligado).
 - Resultado no teste: o Naive Bayes, que a app usa, detetou 38 de 50 burlas com 5 falsos alarmes
@@ -118,19 +118,22 @@ Nenhuma chave de assinatura está no repositório.
 
 ### Instalar
 
-Com um telemóvel ligado (depuração USB ativa) ou um emulador aberto:
+O mais simples: no telemóvel, abrir a [página de versões](https://github.com/Rodrigo-Esteves13/The_Guard/releases),
+descarregar o ficheiro `.apk` e abri-lo (o Android pede para permitir instalar de fora da loja).
+Não precisa de computador nem de compilar nada.
+
+Para instalar o que se compilou, com um telemóvel ligado (depuração USB ativa) ou um emulador aberto:
 
 ```powershell
 .\gradlew.bat installRelease
 ```
 
-Ou copiar `app-release.apk` para o telemóvel e abri-lo (o Android pede para permitir instalar
-de fora da loja).
+Ou copiar `app-release.apk` para o telemóvel e abri-lo.
 
 ### Instalar no telemóvel de um familiar
 
-Para quem vai instalar e ensinar. O APK é entregue pelo autor: não há endereço de descarga. O
-telemóvel precisa de Android 8.0 ou superior.
+Para quem vai instalar e ensinar. O APK está na [página de versões](https://github.com/Rodrigo-Esteves13/The_Guard/releases).
+O telemóvel precisa de Android 8.0 ou superior.
 
 1. Abrir o APK e, quando o Android pedir, permitir a instalação de apps desconhecidas à aplicação
    que o abriu. Depois de instalar, voltar a tirar essa permissão.
@@ -151,8 +154,8 @@ telemóvel precisa de Android 8.0 ou superior.
    desinstalá-la: enquanto lá estiver, a app mostra um aviso no início.
 9. Num telemóvel novo nada passa do antigo (as cópias de segurança estão desligadas de propósito):
    instalar e escolher tudo outra vez.
-10. Uma versão nova só instala por cima se tiver a mesma chave de assinatura, por isso pedir sempre
-    o APK ao mesmo autor. Se o Android recusar, desinstalar apaga os familiares guardados, a língua
+10. Uma versão nova só instala por cima se tiver a mesma chave de assinatura, por isso usar
+    sempre os da página de versões. Se o Android recusar, desinstalar apaga os familiares guardados, a língua
     e o passo do guia. Antes disso, numa versão com base de dados, escolher "Não guardar" com
     internet, ou o que já foi enviado fica lá.
 

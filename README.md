@@ -6,6 +6,17 @@ consentimento, as mensagens verificadas são guardadas numa base de dados, depoi
 que tenta tirar os dados de contacto (ver "Base de dados"). Projeto individual de Tópicos
 Avançados de Computação.
 
+**Para avaliar**
+
+- O APK não está no repositório: compila-se com `.\gradlew.bat assembleRelease` (antes,
+  [Preparar](#preparar)).
+- Três comandos: `.\gradlew.bat test`, `.\gradlew.bat assembleDebug` e
+  `.\gradlew.bat installRelease` (com um telemóvel ou emulador ligado).
+- Resultado no teste: o Naive Bayes, que a app usa, detetou 38 de 50 burlas com 5 falsos alarmes
+  em 50; as regras, 23 de 50 com 2.
+- Ver [Demonstração](#demonstração), [Resultados](#resultados-no-conjunto-de-teste) e
+  [Limitações](#limitações).
+
 ## Estado
 
 A app tem os três percursos completos. "Isto é burla?" analisa uma mensagem: o Naive Bayes decide
@@ -65,13 +76,20 @@ $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
 O `lint` é a análise estática. O Gradle não repete testes que já passaram; para os obrigar a
 correr outra vez, juntar `--rerun-tasks`.
 
-Em Linux ou macOS usar `sh gradlew` em vez de `.\gradlew.bat`.
+Em Linux, macOS ou Git Bash (Windows) usar `sh gradlew` em vez de `.\gradlew.bat`, depois de
+indicar o JDK e o SDK. Em Git Bash (em Linux ou macOS, ajustar os dois caminhos):
+
+```bash
+export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"
+export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk"
+sh gradlew test
+```
 
 #### Testes que abrem ecrãs
 
 O mesmo `.\gradlew.bat test` abre ecrãs da app na JVM, sem emulador nem telemóvel, com o
 Robolectric e o `ui-test-junit4` do Compose (só em `testImplementation`, por isso nada disto vai
-no APK; decisão `docs/decisoes/0025`). Estão em `app/src/test/kotlin/com/theguard/ui/screens/`:
+no APK). Estão em `app/src/test/kotlin/com/theguard/ui/screens/`:
 
 | Teste | O que prova |
 |---|---|
@@ -79,6 +97,7 @@ no APK; decisão `docs/decisoes/0025`). Estão em `app/src/test/kotlin/com/thegu
 | `FamilyCheckFlowTest` | «É mesmo da família?» mantém a pergunta depois de ir ao guia e voltar (a app inteira, com armazéns em memória) |
 | `KnownScamsScreenTest` | Abrir um cartão muda o estado dito ao TalkBack («Fechado» para «Aberto») e só um fica aberto |
 | `ReadableButtonsTest` | Em 320 dp e com a letra no dobro, tudo o que se carrega tem 48 dp ou mais, cabe na largura, e o botão principal vê-se |
+| `SecondPersonScreenTest` | Com zero, uma e duas pessoas guardadas: os botões de ligar e os SMS (sem o link nem o código), o "Não" ao apagar e alvos de 48 dp com a letra no dobro |
 
 Para ver só estes: `.\gradlew.bat :app:testDebugUnitTest --tests "com.theguard.ui.screens.*"`.
 Com um JDK recente o Robolectric pode mostrar o aviso "A restricted method in java.lang.System has
@@ -175,7 +194,7 @@ guardada, e o ecrã diz-o.
   cada uma, nunca os dois números numa só mensagem. A mesma pessoa não pode ser guardada duas
   vezes (o número compara-se sem espaços nem indicativo). Apagar a primeira com uma segunda
   guardada faz da segunda a primeira. Com zero ou uma pessoa, os ecrãs são os de antes. Não há
-  contas nem aviso automático (decisão `0027`).
+  contas nem aviso automático.
 - **Burlas que andam por aí:** ecrã fixo, sem internet, com oito tipos de burla por mensagem
   comuns em Portugal (olá pai, MB WAY, encomenda retida, banco, reembolso, fatura em atraso, falso
   apoio técnico, investimento). Cada cartão abre e fecha (um de cada vez) e diz como aparece, um
@@ -208,7 +227,8 @@ guardada, e o ecrã diz-o.
 
 Letra grande, botões largos e contraste alto, em modo claro e escuro. Cada percurso tem um
 desenho próprio, e o resultado tem um triângulo no alerta e uma interrogação quando não há
-sinais, para não depender só da cor. Não há verde nem visto de aprovação. Os ecrãs, os
+sinais, para não depender só da cor. Com a letra muito grande (1,5 vezes ou mais) esses dois
+desenhos saem e fica o título, que diz o mesmo. Não há verde nem visto de aprovação. Os ecrãs, os
 resultados e os passos do guia aparecem suavemente; com as animações desligadas no telemóvel,
 aparecem de imediato.
 
@@ -248,10 +268,10 @@ A app só pede as duas permissões normais da internet, que o Android não pergu
 só as usa para a base de dados. A mensagem analisada não é registada, e no Android 13 ou
 superior não aparece na miniatura dos ecrãs recentes. Sem consentimento (ou sem base de dados),
 a mensagem fica só em memória. Só sai do telemóvel se a pessoa carregar em "Enviar a um familiar"
-e escolher a quem: vai sem os links, emails, códigos e palavras-passe que a app reconhece, mas os
+e escolher a quem, ou em "Enviar SMS a" e a enviar na app de mensagens: vai sem os links, emails, códigos e palavras-passe que a app reconhece, mas os
 nomes e os telefones ficam. A app não lê a lista de contactos: o Android só entrega o contacto que
 a pessoa escolher. No telemóvel fica o passo do guia "Já caí numa burla", a língua e a velocidade
-da voz, o familiar guardado nas definições (nome e número), a indicação de que já se verificou uma
+da voz, o familiar ou os dois familiares guardados nas definições (nome e número), a indicação de que já se verificou uma
 mensagem (sem o texto), a resposta sobre guardar mensagens e, para quem disse que sim, o que está
 descrito em "Base de dados". Nada disto vai para cópias de segurança. As aplicações de controlo remoto são procuradas só pelos nove identificadores
 da lista, declarados um a um no manifesto, e o resultado não é guardado; a app não vê as outras
@@ -262,10 +282,13 @@ tiver instalada a voz da língua da interface.
 ## Como a app decide e explica
 
 O ecrã "Isto é burla?" usa um detetor feito de dois (`ExplainedDetector`, no `core`; escolhido em
-`app/.../detect/ChosenApproach.kt`, decisão `docs/decisoes/0026`):
+`app/.../detect/ChosenApproach.kt`):
 
 - **Decide o Naive Bayes**, sem nada mudado: dá alerta exatamente nas mesmas mensagens que o
-  Naive Bayes medido no teste. Por isso os números do teste valem para a app.
+  Naive Bayes medido no teste. Por isso os números do teste valem para o alerta da app. O título
+  sem alerta não foi medido no teste: no desenvolvimento, por validação cruzada, cerca de metade
+  das legítimas sem alerta mostra "Não dá para ter a certeza", e também 18 das 19 burlas que
+  escapam.
 - **Explicam as regras.** Com alerta, os motivos são as regras que dispararam; se nenhuma
   disparou, aparece o motivo geral "O conjunto das palavras é mais comum em burlas". Sem alerta,
   as regras que dispararam aparecem em "Pontos a ter em atenção" e o título é "Não dá para ter a
@@ -289,7 +312,7 @@ Correm com `.\gradlew.bat test` (`AppDetectorTest`, `ExplainedDetectorTest`, `Re
 | Igual ao Naive Bayes | as 200 de desenvolvimento | o mesmo veredito em todas (`AppDetectorTest`, `ExplainedDetectorTest`) |
 | Normal: burla típica | "Ola, mudei de numero. Guarda este contacto. Preciso de dinheiro urgente." | alerta, com os motivos do número novo e da pressa |
 | Falha: burla que o Naive Bayes deixa escapar | A0-067 do desenvolvimento (saldo promocional com link) | sem alerta; "Não dá para ter a certeza" com os pontos de atenção do link, da pressa e do dinheiro |
-| Alerta só com o motivo geral | A0-030 do desenvolvimento (burla calma) e a mensagem 5 da demonstração | alerta com "O conjunto das palavras é mais comum em burlas" e o conselho de que a app pode estar enganada; explica pouco |
+| Alerta só com o motivo geral | A0-030 do desenvolvimento (burla calma; o modelo foi treinado com ela e, sem a ter visto, não daria alerta) e a mensagem 5 da demonstração | alerta com "O conjunto das palavras é mais comum em burlas" e o conselho de que a app pode estar enganada; explica pouco |
 | Falso alarme | "Querida avó, estou com saudades. Quando é que posso ir aí lanchar contigo?" (inventada; no desenvolvimento o Naive Bayes não tem falsos alarmes, porque foi treinado nelas) | alerta, só com o motivo geral |
 | Limite: vazia, só emoji | | não analisada, com o motivo |
 | Limite: muito longa | uma frase normal repetida até passar dos 5000 caracteres | sem alerta, "Não consegui avaliar tudo" |
@@ -455,12 +478,15 @@ com identificadores, está no relatório.
 
 **Decisão, pelo passo 1 da regra escrita antes do teste:** fica o Naive Bayes. Deteta 15 burlas a
 mais (38 contra 23) com 3 falsos alarmes a mais (5 contra 2), dentro do limite de 5. A hipótese
-inicial confirmou-se: o Naive Bayes deteta mais, as regras explicam melhor. Por isso a app usa o
-Naive Bayes para decidir e as regras para explicar.
+inicial tinha duas partes. A primeira, o Naive Bayes deteta mais, confirmou-se no teste (38 contra
+23). A segunda, as regras explicam melhor, não foi medida: só se sabe que a forma é diferente (uma
+frase com o risco contra palavras soltas). A app usa o Naive Bayes para decidir e as regras para
+explicar.
 
 **Porque é que as regras caíram de 90% para 46%.** No desenvolvimento as regras apanhavam 90 de 100
-burlas, mas foram afinadas a olhar para essas mesmas frases: cada expressão foi escrita para uma
-forma de dizer que lá estava. As mensagens de teste foram escritas por outras pessoas, com outras
+burlas, mas foram afinadas a olhar para essas mesmas frases. As expressões foram escritas a partir
+delas, de variantes e de fontes públicas, e medidas só aí: perto de metade não aparece em nenhuma
+mensagem de desenvolvimento. As mensagens de teste foram escritas por outras pessoas, com outras
 palavras, e as expressões não as encontram. Nos casos difíceis apanharam só 2 de 10. O Naive Bayes
 caiu menos (81% para 76%) porque o seu número de desenvolvimento já vinha de validação cruzada,
 isto é, de mensagens que não tinha visto no treino.
@@ -471,14 +497,18 @@ isto é, de mensagens que não tinha visto no treino.
   os números seriam outros.
 - O desenvolvimento foi escrito por uma só pessoa.
 - A IA viu as mensagens de teste antes de haver regras, ao copiá-las para `data/teste/` a 29/11
-  (está em `docs/registo-ia.md`). As regras foram escritas depois, só com o desenvolvimento, mas
+  (está no registo de uso de IA do autor, que não está neste repositório). As regras foram escritas depois, só com o desenvolvimento, mas
   o teste não ficou perfeitamente isolado.
+- Antes de congelar o teste, seis mensagens quase iguais às de desenvolvimento foram reescritas
+  pelos autores. Isto torna o teste mais exigente.
 - Os tempos são do computador, não do telemóvel.
 
 ### Execução no conjunto de teste
 
 Correu uma só vez, a 21/12/2026, com os detetores já fechados. Fica aqui como foi feita, para se
-poder confirmar (ver "Confirmar o resultado final"):
+poder confirmar (ver "Confirmar o resultado final"). Os dois commits de 06/12 com "single final
+test run" no título criaram o comando; não o correram.
+
 
 ```powershell
 .\gradlew.bat :core:finalEvaluation -Pconfirmar=sim
@@ -615,8 +645,8 @@ Os testes da base de dados são `CollectorTest`, `FirestoreRulesTest`, `Redactor
 `LinksTest`. As regras do Firestore só se confirmam num projeto Firebase.
 
 Os testes automáticos cobrem as decisões. As peças que falam com o Android
-(`AndroidSpeechEngine`, `PhoneIntents.kt`, `PreferencesProgressStore`, o botão de ligar e os
-ecrãs) só se verificam à mão.
+(`AndroidSpeechEngine`, `PhoneIntents.kt` e `PreferencesProgressStore`) só se verificam à mão;
+o botão de ligar e os ecrãs, só em parte (ver "Testes que abrem ecrãs").
 
 ## Limitações
 
@@ -632,6 +662,17 @@ ecrãs) só se verificam à mão.
   pouco (acontece na burla calma da demonstração e no falso alarme de "Querida avó").
 - Uma mensagem verdadeira e carinhosa pode dar alerta, e uma burla com link, pressa e dinheiro pode
   não dar: o Naive Bayes conta palavras e não percebe o sentido.
+- Cumprimentos banais dão alerta com o motivo geral: "olá", "Bom dia" ou "Feliz Natal e um bom
+  ano para toda a família". O Naive Bayes soma pontos por palavra e, nas mensagens de treino, os
+  cumprimentos aparecem mais nas burlas do que nas legítimas. Uma mensagem tão curta não tem mais
+  nada que puxe para o outro lado.
+- Uma frase normal acrescentada a uma burla pode apagar o alerta: com "Pai, podes ir buscar o
+  Tiago à escola hoje às 17h? Obrigada" no fim, um aviso falso do banco com um link passa a "Não dá
+  para ter a certeza".
+- O exemplo de falso apoio técnico de "Burlas que andam por aí", colado na app, não dá alerta:
+  aparece "Não dá para ter a certeza".
+- Um texto disfarçado (letras de outro alfabeto com o mesmo aspeto, algarismos no lugar de letras,
+  gralhas ou emoji dentro das palavras) pode chegar a "Sem sinais detetados".
 - Uma mensagem em inglês com palavras que o modelo conhece pode dar alerta, com o aviso de que a
   deteção é só para português.
 - As regras, sozinhas, deixavam escapar formas de dizer que não estavam nas expressões (46% no
@@ -767,7 +808,7 @@ conjuntos (o texto é comparado sem contar maiúsculas nem espaços). Com um err
 | `app/.../ui/home/`, `app/.../ui/guide/` | Ecrã de início e ecrã do guia |
 | `app/.../ui/family/`, `app/.../ui/common/` | Botão de ligar, "É mesmo da família?" e peças comuns (botões, base dos ecrãs, ouvir em voz alta, aparição suave) |
 | `app/.../ui/theme/`, `app/src/main/res/drawable/` | Cores, letras, formas e os desenhos dos ícones |
-| `app/src/test/.../ui/screens/` | Testes que abrem ecrãs (Robolectric): resultado, família, burlas comuns, botões com letra grande |
+| `app/src/test/.../ui/screens/` | Testes que abrem ecrãs (Robolectric): resultado, família, segunda pessoa, burlas comuns, botões com letra grande |
 | `app/.../collect/` | Recolha: o que se guarda, quando se pergunta e a ligação ao Firestore |
 | `app/.../language/`, `app/.../ui/settings/` | Língua escolhida e ecrã das definições |
 | `app/.../ui/consent/` | A pergunta antes de guardar mensagens |
@@ -787,7 +828,7 @@ conjuntos (o texto é comparado sem contar maiúsculas nem espaços). Com um err
 
 | O que se afirma | Como confirmar |
 |---|---|
-| Os testes passam | `.\gradlew.bat test` (213 no `core` e 316 na app a 21/12/2026, 0 falhas) |
+| Os testes passam | `.\gradlew.bat test` (215 no `core` e 362 na app a 24/12/2026, 0 falhas) |
 | A app compila e não tem erros de análise estática | `.\gradlew.bat assembleDebug lintDebug` |
 | O modelo da app corresponde ao desenvolvimento | `.\gradlew.bat :core:checkModel` |
 | Os números do teste | `resultados/teste.txt`; repetir num clone no commit `64d1fba` (ver "Confirmar o resultado final") |

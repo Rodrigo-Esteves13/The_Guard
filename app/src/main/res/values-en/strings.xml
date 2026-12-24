@@ -34,7 +34,7 @@
     <!-- Resultado -->
     <string name="result_alert_title">Warning: this may be a scam</string>
     <string name="result_alert_now">Do not reply.\nDo not pay.\nDo not give codes or personal details.</string>
-    <string name="result_alert_advice">Call a number you already know, like the one on your card or on a bill. Do not use the number in the message.</string>
+    <string name="result_alert_advice">Before you reply or pay, check using a number you already had. Never use the one in the message.</string>
     <string name="result_advice_family">If the message says it is from a relative, call their old number, the one you had already saved. Do not use the new number or the one in the message.</string>
     <string name="result_advice_blackmail">Do not pay. Talk to a relative or the police now.</string>
     <string name="result_advice_remote">Do not install anything. If you already did, turn off Wi-Fi and mobile data and call your bank.</string>
@@ -55,7 +55,7 @@
     <string name="result_real_confirmed">I have checked: it is genuine</string>
     <string name="result_real_thanks">Thank you. If you become suspicious later, stop and call your bank.</string>
     <string name="result_report_title">Do you want to report it?</string>
-    <string name="result_report_body">You do not need to have paid to report it. It may help the police stop this scam. Do not delete the message: it is the evidence.</string>
+    <string name="result_report_body">If it is a scam, you can report it even if you did not pay. It may help the police. Do not delete the message: it is the evidence.</string>
     <string name="result_share">Send to a relative</string>
     <string name="share_intro">I got this message and I am not sure if it is a scam. Can you help me check?</string>
     <string name="share_verdict">The Guard app says: %1$s</string>
@@ -237,7 +237,7 @@
     <string name="family_check_title">Is it really family?</string>
     <string name="family_check_intro">For when someone says they are family and asks for money or a code, or says their number changed.</string>
     <string name="family_check_wait">For now, do not send money or codes, even if they say it is urgent or a secret.</string>
-    <string name="family_check_known_number">Call that person on the number you had already saved. Do not use the new number or the one in the message.</string>
+    <string name="family_check_known_number">Call the person the message claims to be, on the number you had already saved. Do not use the new number. If the button shows someone else’s name, tap “Call someone else”.</string>
     <string name="family_check_no_answer">Try again later or call another relative who can confirm. Until then, do not send anything.</string>
     <string name="family_check_voice">Do not trust a voice or a photo alone.</string>
     <string name="family_check_already_sent">I already sent money or codes</string>

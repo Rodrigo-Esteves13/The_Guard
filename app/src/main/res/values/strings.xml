@@ -37,7 +37,7 @@
     <string name="result_alert_title">Cuidado: pode ser burla</string>
     <string name="result_alert_now">Não responda.\nNão pague.\nNão dê códigos nem dados.</string>
     <!-- O conselho muda com o tipo de burla. Este é o de quando nenhum outro se aplica. -->
-    <string name="result_alert_advice">Ligue para um número que já conhece, como o do cartão ou da fatura. Não use o número da mensagem.</string>
+    <string name="result_alert_advice">Antes de responder ou pagar, confirme por um número que já tinha. Nunca use o da mensagem.</string>
     <string name="result_advice_family">Se a mensagem diz ser de um familiar, ligue para o número antigo dele, que já tinha guardado. Não use o número novo nem o da mensagem.</string>
     <string name="result_advice_blackmail">Não pague. Fale já com um familiar ou com a polícia.</string>
     <string name="result_advice_remote">Não instale nada. Se já instalou, desligue o Wi-Fi e os dados móveis e ligue ao banco.</string>
@@ -61,7 +61,7 @@
     <string name="result_real_confirmed">Já confirmei: é verdadeira</string>
     <string name="result_real_thanks">Obrigado. Se depois desconfiar, pare e ligue ao seu banco.</string>
     <string name="result_report_title">Quer fazer queixa?</string>
-    <string name="result_report_body">Não precisa de ter pago para fazer queixa. Pode ajudar a polícia a travar esta burla. Não apague a mensagem: é a prova.</string>
+    <string name="result_report_body">Se for burla, pode fazer queixa mesmo sem ter pago. Pode ajudar a polícia. Não apague a mensagem: é a prova.</string>
     <string name="result_share">Enviar a um familiar</string>
     <string name="share_intro">Recebi esta mensagem e não sei se é burla. Podes ajudar-me a ver?</string>
     <string name="share_verdict">A app O Segurança diz: %1$s</string>
@@ -267,7 +267,7 @@
     <string name="family_check_title">É mesmo da família?</string>
     <string name="family_check_intro">Para quando alguém diz ser da família e pede dinheiro, um código, ou diz que mudou de número.</string>
     <string name="family_check_wait">Para já, não envie dinheiro nem códigos, mesmo que digam que é urgente ou segredo.</string>
-    <string name="family_check_known_number">Ligue para o número dessa pessoa que já tinha guardado. Não use o número novo nem o que vem na mensagem.</string>
+    <string name="family_check_known_number">Ligue para a pessoa que a mensagem diz ser, no número que já tinha guardado. Não use o número novo. Se o botão tiver o nome de outra pessoa, carregue em «Ligar a outra pessoa».</string>
     <string name="family_check_no_answer">Tente mais tarde ou ligue a outro familiar que possa confirmar. Até lá, não envie nada.</string>
     <string name="family_check_voice">Não confie só na voz ou na foto.</string>
     <string name="family_check_already_sent">Já enviei dinheiro ou códigos</string>

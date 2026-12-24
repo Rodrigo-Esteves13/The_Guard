@@ -30,8 +30,8 @@ android {
         targetSdk = 36
         // Subir os dois em cada versão que se entrega: o Android recusa instalar um número menor
         // por cima de um maior, e o nome aparece em "Sobre esta app".
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
     }
 
     signingConfigs {

@@ -682,9 +682,12 @@ abordagens, que usa só os ficheiros de `data/`.
   mensagem que acabou de ser verificada, sem esperar pelo dia seguinte, e essa mensagem deixa de
   ser perguntada. Sem autorização, sem base de dados ou se a mensagem não foi enviada, não faz nada.
 - **Mensagens reais** nunca vão para o repositório nem para `data/`, que só tem fictícias.
-- **Regras de acesso** (`firestore.rules`): a app só cria, acrescenta a resposta e apaga; ler
-  está fechado. Não há contas: o nome de cada documento é ao acaso e só o telemóvel que o criou
-  o conhece. Não há App Check: quem extrair do APK a configuração do projeto pode escrever lixo
+- **Regras de acesso** (`firestore.rules`): a app só cria, acrescenta a resposta (uma única vez)
+  e apaga; ler está fechado. Só se criam documentos antes de 1 de abril de 2027 (00:00 UTC) e com
+  um nome da forma dos que o Firebase gera (20 letras ou algarismos); apagar continua aberto depois
+  dessa data. **Estas regras só valem depois de o autor as publicar na consola do Firebase:** mudar
+  o ficheiro no repositório não muda nada na base de dados. Não há contas: o nome de cada documento
+  é ao acaso e só o telemóvel que o criou o conhece. Não há App Check: quem extrair do APK a configuração do projeto pode escrever lixo
   na base de dados. Para um projeto de escola aceita-se esse risco, que no plano gratuito não
   tem custo, mas os dados recolhidos têm de ser revistos antes de se usarem. Uma regra de deteção
   nova obriga a juntá-la a `firestore.rules` e a publicar outra vez.
@@ -699,7 +702,8 @@ Sem estes passos a app compila e funciona, e não pergunta nem envia nada.
    `google-services.json` e pô-lo em `app/`. Não vai para o git.
 3. Em "Firestore Database", criar a base de dados em modo de produção, numa localização na
    Europa (por exemplo `eur3`). A localização não se muda depois.
-4. No separador "Regras", colar o conteúdo de `firestore.rules` e publicar.
+4. No separador "Regras", colar o conteúdo de `firestore.rules` e publicar. Repetir sempre que o
+   ficheiro mudar: até lá, valem as regras antigas.
 5. Compilar e instalar outra vez. As mensagens aparecem na consola, na coleção `messages`.
 
 ## Dados

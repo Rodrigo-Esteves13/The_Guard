@@ -46,6 +46,17 @@ class FirestoreRulesTest {
     }
 
     @Test
+    fun `a recolha fecha depois do prazo e so aceita nomes gerados ao acaso`() {
+        assertTrue("request.time < timestamp.date(2027, 4, 1)" in rules)
+        assertTrue("message.matches('^[A-Za-z0-9]{20}$')" in rules)
+    }
+
+    @Test
+    fun `a resposta so se junta uma vez`() {
+        assertTrue("allow update: if !('$FIELD_FEEDBACK' in resource.data)" in rules)
+    }
+
+    @Test
     fun `ninguem pode ler as mensagens`() {
         val reads = Regex("""allow\s+(?:read|get|list)[^;]*;""").findAll(rules).map { it.value }
 

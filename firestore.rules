@@ -10,10 +10,17 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     match /messages/{message} {
-      allow create: if isMessage(request.resource.data);
+      // A recolha é do estudo, que acaba a 31 de março de 2027 (o prazo do ecrã de
+      // consentimento): a partir de 1 de abril, à meia-noite UTC, não entram mais mensagens.
+      // O nome tem de ter a forma dos que o Firebase gera ao acaso: 20 letras ou algarismos.
+      allow create: if request.time < timestamp.date(2027, 4, 1)
+          && message.matches('^[A-Za-z0-9]{20}$')
+          && isMessage(request.resource.data);
 
-      // Só se pode acrescentar a resposta da pessoa, e só com um destes valores.
-      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['feedback'])
+      // Só se pode acrescentar a resposta da pessoa, uma única vez, e só com um destes valores.
+      // Apagar continua aberto depois do prazo, para "Não guardar" funcionar sempre.
+      allow update: if !('feedback' in resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['feedback'])
           && request.resource.data.feedback in ['scam', 'not_scam', 'unsure'];
 
       allow delete: if true;

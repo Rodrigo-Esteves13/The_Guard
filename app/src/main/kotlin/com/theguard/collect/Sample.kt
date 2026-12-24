@@ -14,8 +14,8 @@ enum class Feedback(val code: String) {
 }
 
 /**
- * O que vai para a base de dados por cada mensagem verificada, e mais nada: sem nomes, sem
- * identificador da pessoa nem do telemóvel.
+ * O que vai para a base de dados por cada mensagem verificada, e mais nada: sem campos com o
+ * nome ou o número da pessoa, sem identificador da pessoa nem do telemóvel.
  *
  * @property text a mensagem já sem emails, ligações, contas e números.
  * @property alert se a app deu alerta.

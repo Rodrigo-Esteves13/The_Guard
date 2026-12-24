@@ -157,8 +157,8 @@ guardada, e o ecrã diz-o.
   seguido do nome, com um só toque. Sem isso, escolhe-se um número na lista de contactos. Em
   qualquer dos casos abre o marcador e é a pessoa que faz a chamada. No alerta o botão fica preso
   no fundo do ecrã.
-- **Enviar a um familiar:** abre a partilha do Android com o resultado e a mensagem sem links,
-  emails, códigos nem palavras-passe.
+- **Enviar a um familiar:** abre a partilha do Android com o resultado e a mensagem sem os links,
+  emails, códigos e palavras-passe que a app reconhece.
   A pessoa escolhe a quem; a app não envia nada sozinha. Com um familiar guardado, há também
   "Enviar SMS a" seguido do nome: abre a app de mensagens para esse número, com o mesmo texto,
   sem permissões (a pessoa carrega em enviar). Sem app de mensagens, diz o que fazer.
@@ -168,7 +168,7 @@ guardada, e o ecrã diz-o.
   tem familiar guardado. Quem chega por uma mensagem partilhada não o vê (está a meio de um susto).
   Trocar o familiar nas definições pergunta primeiro.
 - **Segunda pessoa (opcional):** com a primeira guardada, as definições mostram por baixo "Segunda
-  pessoa", "Para quando a primeira não atende". Escolher, trocar e apagar funcionam como na
+  pessoa", "Para ligar quando o primeiro familiar não atender". Escolher, trocar e apagar funcionam como na
   primeira, com as mesmas perguntas. Com duas guardadas, onde se liga à primeira (resultado, "É
   mesmo da família?", guia) há também "Ligar a" seguido do nome dela, no conteúdo que desliza: o
   botão preso no fundo continua a ser só o da primeira. No resultado há um "Enviar SMS a" para
@@ -553,7 +553,7 @@ ou emulador com a app instalada. Os casos de análise começam em "Isto é burla
 | Resultado novo a meio | Com a voz a ler, limpar ou analisar outra mensagem | A leitura para |
 | Ligar | Carregar em "Ligar a um familiar" e escolher um contacto | Abre o marcador com o número |
 | Familiar guardado | Em "Definições e língua", "Escolher um familiar"; depois analisar uma burla | No fundo do alerta há "Ligar a" com o nome, que abre o marcador |
-| Enviar a um familiar | Com um resultado, carregar em "Enviar a um familiar" | Abre a partilha; o texto leva o resultado e a mensagem sem links nem códigos (`OutgoingShareTest`) |
+| Enviar a um familiar | Com um resultado, carregar em "Enviar a um familiar" | Abre a partilha; o texto leva o resultado e a mensagem sem os links e os códigos que a app reconhece (`OutgoingShareTest`) |
 | Quem o ajuda? | Instalar de novo (ou limpar os dados da app) e abrir | Aparece "Quem o ajuda?" com "Escolher agora" e "Mais tarde", antes do início |
 | Mais tarde | Em "Quem o ajuda?", carregar em "Mais tarde"; fechar e abrir a app | Mostra o início e o passo não volta; o familiar continua nas definições (`HelperViewModelTest`) |
 | Escolher agora | Em "Quem o ajuda?", "Escolher agora" e escolher um contacto com número | Guarda-o, mostra o início e o passo não volta; "Ligar a" já leva o nome |
@@ -569,7 +569,7 @@ ou emulador com a app instalada. Os casos de análise começam em "Isto é burla
 | Como copiar | Em "Isto é burla?", carregar em "Como é que copio a mensagem?" | Mostra quatro passos |
 | Contacto sem número | Escolher um contacto sem número | Explica e deixa escolher outro |
 | Sem app de contactos | Telemóvel sem lista de contactos | Abre o marcador vazio |
-| Triagem do guia | Em "Já caí numa burla", carregar em "Só respondi ou carreguei num link" | Cinco passos, sem os do banco, do aparelho e das palavras-passe |
+| Triagem do guia | Em "Já caí numa burla", carregar em "Só respondi ou abri um link, sem dar dados" | Cinco passos, sem os do banco, do aparelho e das palavras-passe |
 | App fechada a meio do guia | No guia ("Paguei ou enviei dinheiro"), avançar até ao passo 3, fechar a app nos recentes e abrir outra vez | O início diz "Parou no passo 3 de 6"; o guia abre no passo 3 e oferece recomeçar |
 | Terminar o guia | Carregar em "Terminar" no último passo | Volta ao início; o guia recomeça na pergunta |
 | Do alerta para o guia | Num alerta, carregar em "Já paguei ou carreguei no link" | Abre o guia; o voltar do telemóvel regressa ao resultado |

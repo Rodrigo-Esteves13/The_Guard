@@ -181,6 +181,9 @@ internal fun spokenLines(
                 reasons.forEach { add(signalLine(it)) }
             }
             readingNotes(result.notes).forEach { text(noteText(it)) }
+            // A queixa fecha o cartão, também na voz: é lá que se diz para não apagar a mensagem.
+            text(R.string.result_report_title)
+            text(R.string.result_report_body)
         }
         is Analysis.NoAlert -> {
             text(noAlertTitle(result))

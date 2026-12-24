@@ -31,6 +31,8 @@ class ResultTextTest {
                 Line.Plain("Motivo um."),
                 Line.Plain("Motivo dois."),
                 resource(R.string.note_truncated),
+                resource(R.string.result_report_title),
+                resource(R.string.result_report_body),
             ),
             spokenLines(result),
         )
@@ -126,6 +128,8 @@ class ResultTextTest {
                 resource(R.string.result_advice_family),
                 resource(R.string.result_reasons_title),
                 Line.Resource(R.string.reason_new_number),
+                resource(R.string.result_report_title),
+                resource(R.string.result_report_body),
             ),
             spokenLines(result),
         )
@@ -351,6 +355,8 @@ class ResultTextTest {
                 resource(R.string.result_advice_general_words),
                 resource(R.string.result_reasons_title),
                 resource(R.string.reason_bayes_general),
+                resource(R.string.result_report_title),
+                resource(R.string.result_report_body),
             ),
             spokenLines(result),
         )

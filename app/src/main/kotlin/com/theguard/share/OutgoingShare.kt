@@ -20,7 +20,9 @@ private const val SHARE_TYPE = "text/plain"
 // Qualquer coisa com a forma "nome.xx", incluindo emails e os endereços que [Links] deixa passar
 // ("correios.eu"). É mais larga de propósito: o WhatsApp e as SMS tornam-nos clicáveis, e numa
 // mensagem que vai para outra pessoa tirar a mais não faz mal.
-private val addressLike = Regex("""\S*[\p{L}\p{N}]\.\p{L}{2,}(?:\S*[\p{L}\p{N}/])?""")
+// O "(?<!\S)" só a deixa começar no início de uma palavra: sem ele, uma palavra enorme sem
+// espaços era percorrida outra vez a partir de cada letra e bloqueava a partilha.
+private val addressLike = Regex("""(?<!\S)\S*[\p{L}\p{N}]\.\p{L}{2,}(?:\S*[\p{L}\p{N}/])?""")
 
 /**
  * A mensagem pronta a enviar: cada link ou email trocado por [linkRemoved], para o familiar não

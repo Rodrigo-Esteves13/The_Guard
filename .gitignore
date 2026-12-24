@@ -21,6 +21,12 @@ Thumbs.db
 *.jks
 *.keystore
 keystore.properties
+*.p12
+*.pfx
+*.pem
+.env
+*firebase-adminsdk*.json
+service-account*.json
 *.apk
 *.aab
 

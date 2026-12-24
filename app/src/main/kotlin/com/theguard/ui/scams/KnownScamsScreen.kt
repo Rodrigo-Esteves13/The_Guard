@@ -97,7 +97,7 @@ private fun ScamCard(scam: KnownScam, expanded: Boolean, onToggle: () -> Unit) {
             containerColor = MaterialTheme.colorScheme.surfaceContainer,
             contentColor = MaterialTheme.colorScheme.onSurface,
         ),
-        border = BorderStroke(CardBorder, MaterialTheme.colorScheme.outlineVariant),
+        border = BorderStroke(CardBorder, MaterialTheme.colorScheme.outline),
         shape = MaterialTheme.shapes.large,
         modifier = Modifier.fillMaxWidth(),
     ) {

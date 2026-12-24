@@ -17,7 +17,7 @@
     <string name="analysis_clear">Clear</string>
     <string name="analysis_another">Check another message</string>
     <string name="analysis_show_all">Show the whole message</string>
-    <string name="analysis_message_lost">Android closed the app while you were away. The result is still here, but the message is not: for your privacy it is never saved. To check it again, tap \"Check another message\" and paste or share it again.</string>
+    <string name="analysis_message_lost">Android closed the app while you were away. The result is still here, but the message is not: for your privacy it is never saved. To check it again, tap “Check another message” and paste or share it again.</string>
     <string name="howto_open">How do I copy the message?</string>
     <string name="howto_close">Close help</string>
     <string name="howto_title">How to bring the message here</string>
@@ -35,10 +35,10 @@
     <string name="result_alert_title">Warning: this may be a scam</string>
     <string name="result_alert_now">Do not reply.\nDo not pay.\nDo not give codes or personal details.</string>
     <string name="result_alert_advice">Call a number you already know, like the one on your card or on a bill. Do not use the number in the message.</string>
-    <string name="result_advice_family">Call that person on the number you had already saved. Do not use the new number or the one in the message.</string>
+    <string name="result_advice_family">If the message says it is from a relative, call their old number, the one you had already saved. Do not use the new number or the one in the message.</string>
     <string name="result_advice_blackmail">Do not pay. Talk to a relative or the police now.</string>
-    <string name="result_advice_remote">Do not install anything. If you already did, turn off Wi-Fi and mobile data and ask someone you trust for help.</string>
-    <string name="result_advice_code">Do not tell the code to anyone, not even to someone who says they are from the bank.</string>
+    <string name="result_advice_remote">Do not install anything. If you already did, turn off Wi-Fi and mobile data and call your bank.</string>
+    <string name="result_advice_code">Do not give the code to anyone, not even to someone who says they are from the bank.</string>
     <string name="result_advice_mbway">Do not accept the request. You do not have to accept anything to receive money.</string>
     <string name="result_advice_general_words">The app found no clear sign and may be wrong. Before you reply or pay, confirm using a number you already had.</string>
     <string name="result_reasons_title">Why</string>
@@ -53,18 +53,18 @@
     <string name="result_real_think">I think this message is genuine</string>
     <string name="result_real_how">Confirm before you reply: call the person or the company on the number you already had, never the one in the message.</string>
     <string name="result_real_confirmed">I have checked: it is genuine</string>
-    <string name="result_real_thanks">Thank you. If it turns out to be a scam, it is never too late to stop.</string>
+    <string name="result_real_thanks">Thank you. If you become suspicious later, stop and call your bank.</string>
     <string name="result_report_title">Do you want to report it?</string>
-    <string name="result_report_body">You do not need to have paid to report it. It helps the police stop this scam. Do not delete the message: it is the evidence.</string>
+    <string name="result_report_body">You do not need to have paid to report it. It may help the police stop this scam. Do not delete the message: it is the evidence.</string>
     <string name="result_share">Send to a relative</string>
     <string name="share_intro">I got this message and I am not sure if it is a scam. Can you help me check?</string>
     <string name="share_verdict">The Guard app says: %1$s</string>
-    <string name="share_message">Message (without links or codes): %1$s</string>
+    <string name="share_message">Message (I tried to remove links and codes): %1$s</string>
     <string name="share_link_removed">[link removed]</string>
     <string name="share_code_removed">[code removed]</string>
     <string name="share_problem">Sharing could not be opened on this phone. Show this screen to a relative or call them.</string>
     <string name="sms_send">Send SMS to %1$s</string>
-    <string name="sms_problem">This phone has no text message app. Use "Send to a relative" or call your relative.</string>
+    <string name="sms_problem">This phone has no text message app. Use “Send to a relative” or call your relative.</string>
 
     <!-- First start: "Who can help you?" -->
     <string name="helper_title">Who can help you?</string>
@@ -72,7 +72,7 @@
     <string name="helper_note">It stays only on this phone. You can change it whenever you like, in Settings.</string>
     <string name="helper_choose">Choose now</string>
     <string name="helper_later">Later</string>
-    <string name="helper_problem_no_contacts">The contacts could not be opened on this phone. Tap "Later" and ask a relative to help you in Settings.</string>
+    <string name="helper_problem_no_contacts">The contacts could not be opened on this phone. Tap “Later” and ask a relative to help you in Settings.</string>
 
     <!-- Motivos das regras -->
     <string name="reason_new_number">Says they have a new number. Many scams pretend to be a relative this way.</string>
@@ -89,7 +89,7 @@
     <string name="reason_asks_for_data">Asks for personal or bank details.</string>
     <string name="reason_by_mistake">Says something was done by mistake. If they say they sent you money, talk to your bank first.</string>
     <string name="reason_has_link">Has a link, which may lead to a fake page.</string>
-    <string name="reason_urgency">Uses words of hurry, like “today”, “now” or “urgent”.</string>
+    <string name="reason_urgency">Uses words that rush you, like “today”, “now” or “urgent”.</string>
     <string name="reason_money">Talks about money. Confirm before you pay anything.</string>
 
     <!-- Motivos do Naive Bayes. A palavra é a da mensagem, em português. -->
@@ -116,7 +116,7 @@
     <string name="speech_listen">Read aloud</string>
     <string name="speech_stop">Stop reading</string>
     <string name="speech_volume_hint">If you hear nothing, turn up the volume of the phone.</string>
-    <string name="speech_unavailable">This phone could not read aloud in English. The text is written on this screen. You can ask a relative to install the English voice in the phone settings and open the app again.</string>
+    <string name="speech_unavailable">This phone could not read aloud in English. The text is written on this screen. You can ask a relative to install the English voice in the phone settings. Then close the app completely and open it again.</string>
 
     <!-- Ligar a um familiar -->
     <string name="call_family">Call a relative</string>
@@ -146,9 +146,9 @@
     <string name="result_link_help">It may lead to a fake page. If you need to, open the app or website you already use.</string>
 
     <string name="consent_title">Help us improve</string>
-    <string name="consent_why">They help the author study new scams and improve the app. The app does not learn by itself.</string>
+    <string name="consent_why">The messages help the author study new scams and improve the app. The app does not learn by itself.</string>
     <string name="consent_removed">We try to remove phone numbers, accounts, codes, emails and links, but something may slip through. Names and addresses may remain.</string>
-    <string name="consent_where">Only the author of the project reads them. To delete them, choose “Do not keep” in the settings before you uninstall the app.</string>
+    <string name="consent_where">Only the author of the project reads the messages. To delete them, choose “Do not keep” in Settings before you uninstall the app.</string>
     <string name="consent_question">May we keep your messages?</string>
     <string name="consent_short">They go to Google. Names and addresses may go with them.</string>
     <string name="consent_yes">Yes, keep them</string>
@@ -159,14 +159,14 @@
     <string name="privacy_what">What is kept, only if you say yes: the text of the messages you check, the result of the check, the date and time and, if you answer, whether it was a scam.</string>
     <string name="privacy_why">What for: to study new scams and improve the rules of the app.</string>
     <string name="privacy_where">Where: in a Google database. Only the author reads it.</string>
-    <string name="privacy_how_long">Until when: 31 March 2027. After that it is deleted.</string>
+    <string name="privacy_how_long">Until when: 31 March 2027. After that, everything is deleted.</string>
     <string name="privacy_rights">You can change your mind in Settings, with “Do not keep”: what this phone has sent is deleted. You can also complain to the Portuguese data protection authority (CNPD).</string>
 
     <string name="settings_open">Settings and language</string>
     <string name="settings_title">Settings</string>
     <string name="settings_language">Language (Língua)</string>
     <string name="settings_messages">Keeping messages</string>
-    <string name="settings_messages_help">We try to remove phone numbers, accounts, codes, emails and links, but something may slip through. With “Do not keep”, what this phone has sent is deleted when there is internet. If you uninstall the app without doing this, it stays stored.</string>
+    <string name="settings_messages_help">We try to remove phone numbers, accounts, codes, emails and links, but something may slip through. With “Do not keep”, what this phone has sent is deleted when there is internet. If you uninstall the app without choosing “Do not keep”, it stays stored.</string>
     <string name="settings_messages_yes">Keep</string>
     <string name="settings_messages_no">Do not keep</string>
     <string name="settings_relative">Relative to call</string>
@@ -182,7 +182,7 @@
     <string name="settings_relative_no_contacts">The contacts could not be opened on this phone. Ask a relative to help you, or call a number you already know.</string>
     <!-- Optional second trusted person -->
     <string name="second_title">Second person</string>
-    <string name="second_help">For when the first one does not answer.</string>
+    <string name="second_help">To call when the first relative does not answer.</string>
     <string name="second_choose">Choose the second person</string>
     <string name="second_change">Choose someone else</string>
     <string name="second_forget">Delete the second person</string>
@@ -239,7 +239,7 @@
     <string name="family_check_wait">For now, do not send money or codes, even if they say it is urgent or a secret.</string>
     <string name="family_check_known_number">Call that person on the number you had already saved. Do not use the new number or the one in the message.</string>
     <string name="family_check_no_answer">Try again later or call another relative who can confirm. Until then, do not send anything.</string>
-    <string name="family_check_voice">Do not trust only voice or photo.</string>
+    <string name="family_check_voice">Do not trust a voice or a photo alone.</string>
     <string name="family_check_already_sent">I already sent money or codes</string>
     <string name="family_check_called">I have called the old number</string>
     <string name="family_check_question_answered">Did they answer?</string>
@@ -271,13 +271,13 @@
     <string name="guide_triage_first">First of all: do not pay anything else. If you are on a call, hang up.</string>
     <string name="guide_triage_paid">I paid or sent money</string>
     <string name="guide_triage_data">I gave a code, a password or bank details</string>
-    <string name="guide_triage_link">I only replied or tapped a link</string>
+    <string name="guide_triage_link">I only replied or opened a link, and gave no details</string>
     <string name="guide_triage_other">I installed an app, did several things or do not know</string>
 
     <string name="guide_stop_title">Stop now</string>
     <string name="guide_stop_body">Do not pay anything else and do not reply.\n\nIf you are on a call, hang up.\n\nIf you installed an app that someone asked you to install, turn off Wi-Fi and mobile data. You can still make calls.</string>
     <string name="guide_bank_title">Call your bank</string>
-    <string name="guide_bank_body">Say you were scammed.\n\nAsk them to stop the payment, block the card and change the access to your account. The sooner the better.</string>
+    <string name="guide_bank_body">Say you were scammed.\n\nAsk them to stop the payment, block the card and MB WAY and change your online banking password. The sooner the better.\n\nIf money left your account, ask how to request it back. If you did not make the payment, say you did not authorise it.</string>
     <string name="guide_call_bank">Call the bank</string>
     <string name="guide_call_bank_hint">Dial the number on the back of your card, never the one in the message.</string>
     <string name="guide_help_title">Ask someone you trust for help</string>
@@ -292,13 +292,13 @@
     <string name="guide_passwords_title">Change your passwords</string>
     <string name="guide_passwords_body">Start with the bank and email, then social networks.\n\nIf you gave a WhatsApp code, ask for help to recover the account and warn your contacts.</string>
     <string name="guide_evidence_title">Keep the evidence</string>
-    <string name="guide_evidence_body">Do not delete anything.\n\nTake pictures of the messages and the payments.\n\nWrite down the day, the amount and the number that contacted you.</string>
+    <string name="guide_evidence_body">Do not delete anything.\n\nTake pictures of the messages and the payments.\n\nWrite down the day, the amount and the number of whoever contacted you.</string>
     <string name="guide_report_title">Report it</string>
     <string name="guide_report_body">Go to the police (PSP or GNR) or to the Polícia Judiciária and take the evidence.\n\nIf you need help, call the helpline below.</string>
     <string name="guide_call_helpline">Call Linha Internet Segura</string>
-    <string name="guide_helpline_hint">800 219 090. The call is free. It is a Portuguese helpline.</string>
+    <string name="guide_helpline_hint">800 219 090. The call is free. It is a Portuguese helpline, open on working days.</string>
     <string name="guide_report_online">Report it online</string>
-    <string name="guide_report_online_hint">Opens Queixa Eletrónica. You have to identify yourself, for example with a Portuguese ID card or Chave Móvel Digital.</string>
+    <string name="guide_report_online_hint">Opens Queixa Eletrónica, the Portuguese online police report. You have to identify yourself, for example with a Portuguese ID card or Chave Móvel Digital (Digital Mobile Key).</string>
     <string name="guide_report_online_problem">The page could not be opened on this phone. You can report it to the police (PSP or GNR) or to the Polícia Judiciária.</string>
     <string name="guide_second_scam_title">Watch out for a second scam</string>
     <string name="guide_second_scam_body">Someone may call promising to give the money back, saying they are from the bank or the police.\n\nDo not pay and do not give codes. Hang up.</string>
@@ -321,13 +321,13 @@
     <string name="scam_family_name">Hello dad, hello mum</string>
     <string name="scam_family_appears">A message arrives from a number you do not know, saying it is your son or daughter and that they changed phone. Soon after, it asks for money in a hurry.</string>
     <string name="scam_family_example">“Hi mum, this is my new number. Can you pay a bill for me today? I will pay you back.”</string>
-    <string name="scam_family_sign">A new number saying it is family, and a request for money in a hurry.</string>
+    <string name="scam_family_sign">A new number claiming to be family, and a request for money in a hurry.</string>
     <string name="scam_family_action">Do not reply or pay. Call the old number you already had saved and ask. If nobody answers, call another family member.</string>
 
     <string name="scam_mbway_name">MB WAY: asking for a code</string>
     <string name="scam_mbway_appears">Someone who says they want to buy what you advertised, or a fake seller, asks for a code or tells you to approve a request in MB WAY. In fact the money leaves your account.</string>
     <string name="scam_mbway_example">“I want to buy your sofa. To pay you, tell me the code that reached your phone.”</string>
-    <string name="scam_mbway_sign">To receive money you never need to give a code or approve anything.</string>
+    <string name="scam_mbway_sign">To receive money you never need to give a code or approve anything. Never go to a cash machine to do what a buyer tells you.</string>
     <string name="scam_mbway_action">Do not give codes or approve requests you did not start. Close the conversation. If you already approved, call the bank on the number printed on your card.</string>
 
     <string name="scam_parcel_name">Parcel held, fee to pay</string>
@@ -339,7 +339,7 @@
     <string name="scam_bank_name">Bank account blocked</string>
     <string name="scam_bank_appears">A message in the name of your bank says the account was blocked or that there was a strange transaction. It tells you to confirm your details through a link or by phone.</string>
     <string name="scam_bank_example">“Your account has been blocked. Confirm your details today to unblock it.”</string>
-    <string name="scam_bank_sign">The bank asking for codes, a password or card details by message, and in a hurry.</string>
+    <string name="scam_bank_sign">The bank asking for codes, a password or card details by message, and in a hurry. The bank never asks you to move your money to another account.</string>
     <string name="scam_bank_action">Do not reply or give codes. Call the bank on the number printed on your card and ask.</string>
 
     <string name="scam_refund_name">Refund from the tax office or social security</string>
@@ -357,8 +357,8 @@
     <string name="scam_remote_name">Fake tech support</string>
     <string name="scam_remote_appears">Someone says they are from the bank, the phone company or computer support, warns you about a problem and asks you to install an app so they can help from a distance.</string>
     <string name="scam_remote_example">“We found a problem with your account. Install this app so we can help you now.”</string>
-    <string name="scam_remote_sign">Being asked to install an app or to read out what is on the screen. Whoever controls the phone sees everything and can touch your account.</string>
-    <string name="scam_remote_action">Do not install anything. Hang up. If you already did, uninstall the app and call the bank on the number printed on your card.</string>
+    <string name="scam_remote_sign">Being asked to install an app or to read out what is on the screen. Whoever controls the phone sees everything and can use your account.</string>
+    <string name="scam_remote_action">Do not install anything. Hang up. If you already did, turn off Wi-Fi and mobile data and call the bank on the number printed on your card. Do not delete the messages.</string>
 
     <string name="scam_invest_name">Investment or cryptocurrency</string>
     <string name="scam_invest_appears">A message, or someone you met online a short while ago, promises high, fast profits with cryptocurrency or another investment.</string>

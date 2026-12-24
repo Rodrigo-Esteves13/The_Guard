@@ -57,9 +57,10 @@ object Redactor {
     // sem algarismos. Pode haver até três palavras pelo meio ("código de acesso é", "senha do
     // banco:"). O "++" não volta atrás dentro de uma palavra, para não empatar num texto comprido.
     // Sem "é", ":" ou "=" não se tapa nada: "mudar a senha e o email" não diz qual é a senha.
+    // Um "a" ou "o" logo a seguir fica: em "a minha senha é a papoila" o segredo é "papoila".
     private val spokenSecret = Regex(
         """\b((?:c[óo]digo|senha|password|palavra[ -]passe|pin)""" +
-            """(?:\s+[\p{L}-]++){0,$MAX_SECRET_WORDS}?\s*(?:é|:|=)\s*)[^\s\[]+""",
+            """(?:\s+[\p{L}-]++){0,$MAX_SECRET_WORDS}?\s*(?:é|:|=)\s*(?:[ao]\s++)?+)[^\s\[]+""",
         RegexOption.IGNORE_CASE,
     )
 
@@ -93,7 +94,7 @@ object Redactor {
 
     // As palavras que avisam que há um código ou uma palavra-passe na mensagem.
     private val codeWord = Regex(
-        """\b(?:c[óo]digo|code|pin|cvv|cvc|senha|password|palavra[ -]passe)\b""",
+        """\b(?:c[óo]digos?|code|otp|token|pin|cvv|cvc|senha|password|palavra[ -]passe)\b""",
         RegexOption.IGNORE_CASE,
     )
 
@@ -106,7 +107,9 @@ object Redactor {
      * Serve para o texto que a pessoa envia a um familiar: os telefones e os valores ficam, para
      * se poder ver se é burla. Numa mensagem que fala de códigos, um valor como "1500" também sai.
      */
-    fun maskSecrets(text: String, mark: String): String {
+    fun maskSecrets(raw: String, mark: String): String {
+        // Junta a letra e o acento escritos em separado, para "código" se reconhecer na mesma.
+        val text = Normalizer.normalize(raw, Normalizer.Form.NFC)
         val withoutDigits = if (codeWord.containsMatchIn(text)) {
             codeDigits.replace(text) { mark }
         } else {

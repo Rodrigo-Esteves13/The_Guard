@@ -159,8 +159,9 @@ class SpokenGuidesTest {
     }
 
     @Test
-    fun `a pergunta do guia le o aviso, a pergunta e as quatro respostas`() {
+    fun `a pergunta do guia le a introducao, o aviso, a pergunta e as quatro respostas`() {
         val expected = listOf(
+            Line.Resource(R.string.guide_intro),
             Line.Resource(R.string.guide_triage_first),
             Line.Resource(R.string.guide_triage_title),
         ) + Situation.entries.map { Line.Resource(answerOf(it)) }

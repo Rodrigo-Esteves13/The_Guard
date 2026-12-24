@@ -18,6 +18,17 @@ class ScamGuideTest {
     private val store = MemoryStore()
 
     @Test
+    fun `quem pagou ve estes passos e nao outros`() {
+        assertEquals(
+            listOf(
+                ScamStep.STOP, ScamStep.CALL_BANK, ScamStep.ASK_FOR_HELP,
+                ScamStep.KEEP_EVIDENCE, ScamStep.REPORT, ScamStep.SECOND_SCAM,
+            ),
+            Situation.PAID.steps,
+        )
+    }
+
+    @Test
     fun `sem nada guardado comeca pela pergunta`() {
         val guide = ScamGuide(store)
 

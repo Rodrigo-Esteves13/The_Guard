@@ -38,9 +38,9 @@
     <string name="result_alert_now">Não responda.\nNão pague.\nNão dê códigos nem dados.</string>
     <!-- O conselho muda com o tipo de burla. Este é o de quando nenhum outro se aplica. -->
     <string name="result_alert_advice">Ligue para um número que já conhece, como o do cartão ou da fatura. Não use o número da mensagem.</string>
-    <string name="result_advice_family">Ligue para o número dessa pessoa que já tinha guardado. Não use o número novo nem o da mensagem.</string>
+    <string name="result_advice_family">Se a mensagem diz ser de um familiar, ligue para o número antigo dele, que já tinha guardado. Não use o número novo nem o da mensagem.</string>
     <string name="result_advice_blackmail">Não pague. Fale já com um familiar ou com a polícia.</string>
-    <string name="result_advice_remote">Não instale nada. Se já instalou, desligue o Wi-Fi e os dados móveis e peça ajuda a alguém de confiança.</string>
+    <string name="result_advice_remote">Não instale nada. Se já instalou, desligue o Wi-Fi e os dados móveis e ligue ao banco.</string>
     <string name="result_advice_code">Não diga o código a ninguém, nem a quem diga ser do banco.</string>
     <string name="result_advice_mbway">Não aceite o pedido. Para receber dinheiro não tem de aceitar nada.</string>
     <string name="result_advice_general_words">A app não encontrou um sinal claro e pode estar enganada. Antes de responder ou pagar, confirme por um número que já tinha.</string>
@@ -59,13 +59,13 @@
     <string name="result_real_think">Acho que esta mensagem é verdadeira</string>
     <string name="result_real_how">Confirme antes de responder: ligue à pessoa ou à empresa para o número que já tinha, nunca para o da mensagem.</string>
     <string name="result_real_confirmed">Já confirmei: é verdadeira</string>
-    <string name="result_real_thanks">Obrigado. Se for burla, nunca é tarde para parar.</string>
+    <string name="result_real_thanks">Obrigado. Se depois desconfiar, pare e ligue ao seu banco.</string>
     <string name="result_report_title">Quer fazer queixa?</string>
-    <string name="result_report_body">Não precisa de ter pago para fazer queixa. Ajuda a polícia a travar esta burla. Não apague a mensagem: é a prova.</string>
+    <string name="result_report_body">Não precisa de ter pago para fazer queixa. Pode ajudar a polícia a travar esta burla. Não apague a mensagem: é a prova.</string>
     <string name="result_share">Enviar a um familiar</string>
     <string name="share_intro">Recebi esta mensagem e não sei se é burla. Podes ajudar-me a ver?</string>
     <string name="share_verdict">A app O Segurança diz: %1$s</string>
-    <string name="share_message">Mensagem (sem links nem códigos): %1$s</string>
+    <string name="share_message">Mensagem (tentei tirar links e códigos): %1$s</string>
     <string name="share_link_removed">[link retirado]</string>
     <string name="share_code_removed">[código retirado]</string>
     <string name="share_problem">Não foi possível abrir a partilha neste telemóvel. Mostre este ecrã a um familiar ou ligue-lhe.</string>
@@ -125,7 +125,7 @@
     <string name="speech_listen">Ouvir em voz alta</string>
     <string name="speech_stop">Parar de ouvir</string>
     <string name="speech_volume_hint">Se não ouvir nada, aumente o volume do telemóvel.</string>
-    <string name="speech_unavailable">Este telemóvel não conseguiu ler em voz alta em português. O texto está escrito neste ecrã. Pode pedir a um familiar que instale a voz em português nas definições do telemóvel e abrir a app outra vez.</string>
+    <string name="speech_unavailable">Este telemóvel não conseguiu ler em voz alta em português. O texto está escrito neste ecrã. Pode pedir a um familiar que instale a voz em português nas definições do telemóvel. Depois, feche a app por completo e abra-a outra vez.</string>
 
     <!-- Ligar a um familiar -->
     <string name="call_family">Ligar a um familiar</string>
@@ -164,9 +164,9 @@
       verificada. A limpeza não é perfeita: os textos não podem prometer que tira tudo (há um teste).
     -->
     <string name="consent_title">Ajude-nos a melhorar</string>
-    <string name="consent_why">Servem para o autor estudar burlas novas e melhorar a app. A app não aprende sozinha.</string>
+    <string name="consent_why">As mensagens servem para quem fez a aplicação estudar burlas novas e melhorá-la. A aplicação não aprende sozinha.</string>
     <string name="consent_removed">Tentamos tirar telefones, contas, códigos, emails e links, mas pode escapar alguma coisa. Nomes e moradas podem ficar.</string>
-    <string name="consent_where">Só o autor do projeto as lê. Para as apagar, escolha «Não guardar» nas definições antes de desinstalar a app.</string>
+    <string name="consent_where">Só quem fez a aplicação lê as mensagens. Para as apagar, escolha «Não guardar» nas Definições antes de desinstalar a aplicação.</string>
     <string name="consent_question">Podemos guardar as suas mensagens?</string>
     <string name="consent_short">Vão para a Google. Nomes e moradas podem ir junto.</string>
     <string name="consent_yes">Sim, podem guardar</string>
@@ -179,7 +179,7 @@
     <string name="privacy_what">O que é guardado, só se disser que sim: o texto das mensagens que verificar, o resultado da análise, o dia e a hora e, se responder, se era burla.</string>
     <string name="privacy_why">Para quê: estudar burlas novas e melhorar as regras da app.</string>
     <string name="privacy_where">Onde: numa base de dados da Google. Só o autor a lê.</string>
-    <string name="privacy_how_long">Até quando: 31 de março de 2027. Depois é apagado.</string>
+    <string name="privacy_how_long">Até quando: 31 de março de 2027. Depois, tudo é apagado.</string>
     <string name="privacy_rights">Pode mudar de ideias nas Definições, em «Não guardar»: o que este telemóvel enviou é apagado. Também pode fazer queixa à Comissão Nacional de Proteção de Dados (CNPD).</string>
 
     <!-- Definições -->
@@ -190,7 +190,7 @@
     <string name="language_portuguese" translatable="false">Português</string>
     <string name="language_english" translatable="false">English</string>
     <string name="settings_messages">Guardar as mensagens</string>
-    <string name="settings_messages_help">Tentamos tirar telefones, contas, códigos, emails e links, mas pode escapar alguma coisa. Com «Não guardar», o que este telemóvel enviou é apagado quando houver internet. Se desinstalar a app sem o fazer, fica guardado.</string>
+    <string name="settings_messages_help">Tentamos tirar telefones, contas, códigos, emails e links, mas pode escapar alguma coisa. Com «Não guardar», o que este telemóvel enviou é apagado quando houver internet. Se desinstalar a app sem escolher «Não guardar», fica guardado.</string>
     <string name="settings_messages_yes">Guardar</string>
     <string name="settings_messages_no">Não guardar</string>
 
@@ -208,7 +208,7 @@
     <string name="settings_relative_no_contacts">Não foi possível abrir os contactos neste telemóvel. Peça a um familiar para o ajudar, ou ligue para um número que já conhece.</string>
     <!-- Segunda pessoa de confiança, opcional -->
     <string name="second_title">Segunda pessoa</string>
-    <string name="second_help">Para quando a primeira não atende.</string>
+    <string name="second_help">Para ligar quando o primeiro familiar não atender.</string>
     <string name="second_choose">Escolher a segunda pessoa</string>
     <string name="second_change">Escolher outra pessoa</string>
     <string name="second_forget">Apagar a segunda pessoa</string>
@@ -266,7 +266,7 @@
     <!-- Guia "É mesmo da família?" -->
     <string name="family_check_title">É mesmo da família?</string>
     <string name="family_check_intro">Para quando alguém diz ser da família e pede dinheiro, um código, ou diz que mudou de número.</string>
-    <string name="family_check_wait">Não envie dinheiro nem códigos já, mesmo que digam que é urgente ou segredo.</string>
+    <string name="family_check_wait">Para já, não envie dinheiro nem códigos, mesmo que digam que é urgente ou segredo.</string>
     <string name="family_check_known_number">Ligue para o número dessa pessoa que já tinha guardado. Não use o número novo nem o que vem na mensagem.</string>
     <string name="family_check_no_answer">Tente mais tarde ou ligue a outro familiar que possa confirmar. Até lá, não envie nada.</string>
     <string name="family_check_voice">Não confie só na voz ou na foto.</string>
@@ -305,13 +305,13 @@
     <string name="guide_triage_first">Antes de tudo: não pague mais nada. Se está numa chamada, desligue.</string>
     <string name="guide_triage_paid">Paguei ou enviei dinheiro</string>
     <string name="guide_triage_data">Dei um código, uma palavra-passe ou dados do banco</string>
-    <string name="guide_triage_link">Só respondi ou carreguei num link</string>
+    <string name="guide_triage_link">Só respondi ou abri um link, sem dar dados</string>
     <string name="guide_triage_other">Instalei uma aplicação, fiz várias coisas ou não sei</string>
 
     <string name="guide_stop_title">Pare já</string>
     <string name="guide_stop_body">Não pague mais nada e não responda.\n\nSe está numa chamada, desligue.\n\nSe instalou uma aplicação que lhe pediram, desligue o Wi-Fi e os dados móveis. Pode continuar a telefonar.</string>
     <string name="guide_bank_title">Ligue ao seu banco</string>
-    <string name="guide_bank_body">Diga que foi vítima de burla.\n\nPeça para travar o pagamento, bloquear o cartão e mudar o acesso à conta. Quanto mais depressa, melhor.</string>
+    <string name="guide_bank_body">Diga que foi vítima de burla.\n\nPeça para travar o pagamento, bloquear o cartão e o MB WAY e mudar a palavra-passe da conta do banco. Quanto mais depressa, melhor.\n\nSe saiu dinheiro, pergunte como o pode pedir de volta. Se não foi você que fez o pagamento, diga que não o autorizou.</string>
     <!-- Abre o marcador vazio: a pessoa marca o número do cartão, nunca o da mensagem. -->
     <string name="guide_call_bank">Ligar ao banco</string>
     <string name="guide_call_bank_hint">Marque o número do verso do cartão, nunca o da mensagem.</string>
@@ -327,13 +327,13 @@
     <string name="guide_passwords_title">Mude as palavras-passe</string>
     <string name="guide_passwords_body">Comece pelo banco e pelo email, depois as redes sociais.\n\nSe deu um código do WhatsApp, peça ajuda para recuperar a conta e avise os seus contactos.</string>
     <string name="guide_evidence_title">Guarde as provas</string>
-    <string name="guide_evidence_body">Não apague nada.\n\nFotografe as mensagens e os pagamentos.\n\nEscreva num papel o dia, o valor e o número que fez o contacto.</string>
+    <string name="guide_evidence_body">Não apague nada.\n\nFotografe as mensagens e os pagamentos.\n\nEscreva num papel o dia, o valor e o número de quem o contactou.</string>
     <string name="guide_report_title">Faça queixa</string>
     <string name="guide_report_body">Vá à PSP, à GNR ou à Polícia Judiciária e leve as provas.\n\nSe precisar de ajuda, ligue para a linha de apoio aqui em baixo.</string>
 
     <!-- Contactos do passo "Faça queixa". O número e o endereço estão em SupportContacts.kt. -->
     <string name="guide_call_helpline">Ligar à Linha Internet Segura</string>
-    <string name="guide_helpline_hint">800 219 090. A chamada é gratuita.</string>
+    <string name="guide_helpline_hint">800 219 090. A chamada é gratuita. Atende nos dias úteis.</string>
     <string name="guide_report_online">Fazer queixa na internet</string>
     <string name="guide_report_online_hint">Abre a Queixa Eletrónica. Tem de se identificar, por exemplo com o Cartão de Cidadão ou a Chave Móvel Digital.</string>
     <string name="guide_report_online_problem">Não foi possível abrir a página neste telemóvel. Pode fazer queixa na PSP, na GNR ou na Polícia Judiciária.</string>
@@ -342,13 +342,13 @@
 
     <!-- Burlas que andam por aí: lista fixa, sem internet. Os exemplos são inventados. A lista está em KnownScams.kt. -->
     <string name="scams_title">Burlas que andam por aí</string>
-    <string name="scams_intro">Conhecer as mais comuns ajuda a desconfiar. Toque num título para ler.</string>
+    <string name="scams_intro">Conhecer as mais comuns ajuda a desconfiar. Carregue num título para ler.</string>
     <string name="scams_state_open">Aberto</string>
     <string name="scams_state_closed">Fechado</string>
     <string name="scams_label_open">Abrir</string>
     <string name="scams_label_close">Fechar</string>
-    <string name="scams_hint_open">Toque para abrir</string>
-    <string name="scams_hint_close">Toque para fechar</string>
+    <string name="scams_hint_open">Carregue para abrir</string>
+    <string name="scams_hint_close">Carregue para fechar</string>
     <string name="scams_appears">Como costuma aparecer</string>
     <string name="scams_example">Exemplo inventado</string>
     <string name="scams_sign">Sinal para desconfiar</string>
@@ -365,7 +365,7 @@
     <string name="scam_mbway_name">MB WAY: pedido de código</string>
     <string name="scam_mbway_appears">Alguém que diz querer comprar o que anunciou, ou um falso vendedor, pede-lhe um código ou manda aprovar um pedido no MB WAY. Na verdade, o dinheiro sai da sua conta.</string>
     <string name="scam_mbway_example">«Quero comprar o seu sofá. Para lhe pagar, diga-me o código que lhe chegou ao telemóvel.»</string>
-    <string name="scam_mbway_sign">Para receber dinheiro nunca é preciso dar um código nem aprovar nada.</string>
+    <string name="scam_mbway_sign">Para receber dinheiro nunca é preciso dar um código nem aprovar nada. Nunca vá ao Multibanco fazer o que um comprador lhe dita.</string>
     <string name="scam_mbway_action">Não diga códigos nem aprove pedidos que não começou. Feche a conversa. Se já aprovou, ligue ao banco pelo número que está no seu cartão.</string>
 
     <string name="scam_parcel_name">Encomenda retida com taxa</string>
@@ -377,7 +377,7 @@
     <string name="scam_bank_name">Banco com a conta bloqueada</string>
     <string name="scam_bank_appears">Uma mensagem em nome do banco diz que a conta foi bloqueada ou que houve um movimento estranho. Manda confirmar os dados por um link ou por telefone.</string>
     <string name="scam_bank_example">«A sua conta foi bloqueada. Confirme os seus dados hoje para a desbloquear.»</string>
-    <string name="scam_bank_sign">O banco a pedir códigos, palavra-passe ou dados do cartão por mensagem, e com pressa.</string>
+    <string name="scam_bank_sign">O banco a pedir códigos, palavra-passe ou dados do cartão por mensagem, e com pressa. O banco nunca pede para passar o dinheiro para outra conta.</string>
     <string name="scam_bank_action">Não responda nem dê códigos. Ligue ao banco pelo número que está no seu cartão e pergunte.</string>
 
     <string name="scam_refund_name">Reembolso das Finanças ou da Segurança Social</string>
@@ -396,7 +396,7 @@
     <string name="scam_remote_appears">Alguém diz ser do banco, da operadora ou da assistência do computador, avisa de um problema e pede-lhe que instale uma app para o ajudar à distância.</string>
     <string name="scam_remote_example">«Detetámos um problema na sua conta. Instale esta app para o ajudarmos agora.»</string>
     <string name="scam_remote_sign">Pedirem-lhe que instale uma app ou que leia o que aparece no ecrã. Quem controla o telemóvel vê tudo e pode mexer na sua conta.</string>
-    <string name="scam_remote_action">Não instale nada. Desligue. Se já instalou, desinstale a app e ligue ao banco pelo número que está no seu cartão.</string>
+    <string name="scam_remote_action">Não instale nada. Desligue a chamada. Se já instalou, desligue o Wi-Fi e os dados móveis e ligue ao banco pelo número que está no seu cartão. Não apague as mensagens.</string>
 
     <string name="scam_invest_name">Investimento ou criptomoedas</string>
     <string name="scam_invest_appears">Uma mensagem, ou uma pessoa que conheceu há pouco na internet, promete lucros altos e rápidos com criptomoedas ou outro investimento.</string>

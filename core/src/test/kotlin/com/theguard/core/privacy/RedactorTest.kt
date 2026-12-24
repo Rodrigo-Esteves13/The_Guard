@@ -157,6 +157,20 @@ class RedactorTest {
     }
 
     @Test
+    fun `o artigo antes da senha nao conta como a senha`() {
+        assertEquals("A minha senha é a [codigo]", Redactor.redact("A minha senha é a papoila."))
+    }
+
+    @Test
+    fun `codigos no plural e OTP tambem sao tapados na partilha`() {
+        assertEquals(
+            "Os seus códigos: [x] e [x].",
+            Redactor.maskSecrets("Os seus códigos: 483920 e 192837.", "[x]"),
+        )
+        assertEquals("OTP: [x].", Redactor.maskSecrets("OTP: 483920.", "[x]"))
+    }
+
+    @Test
     fun `para um familiar saem os codigos e ficam os telefones e os valores`() {
         fun mask(text: String) = Redactor.maskSecrets(text, "[x]")
 

@@ -70,6 +70,13 @@ class OutgoingShareTest {
         assertEquals("O seu código é $code. Ligue 912 000 000.", shared)
     }
 
+    @Test(timeout = 5_000)
+    fun `uma palavra enorme nao bloqueia a partilha`() {
+        val shared = messageForSharing("a".repeat(50_000), removed, code)
+
+        assertEquals(SHARED_MESSAGE_MAX_CHARS + "...".length, shared.length)
+    }
+
     @Test
     fun `o texto junta o pedido, o veredito e a mensagem em paragrafos`() {
         assertEquals(

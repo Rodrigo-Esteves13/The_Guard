@@ -31,6 +31,7 @@ import com.theguard.ui.family.CallParts
 import com.theguard.ui.settings.RelativeSettings
 import com.theguard.ui.theme.GuardTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -223,6 +224,19 @@ class SecondPersonScreenTest {
     }
 
     @Test
+    fun `o SMS ao familiar vai sem o link nem o codigo`() {
+        save(Rui)
+        showShare("Pague em https://exemplo-inventado.example/x. O seu código é 483920.")
+
+        screen.compose.onNodeWithText(smsText(Rui)).performClick()
+
+        val body = shadowOf(context).nextStartedActivity!!.getStringExtra("sms_body")!!
+        assertTrue(body, string(R.string.share_link_removed) in body)
+        assertFalse(body, "exemplo-inventado" in body)
+        assertFalse(body, "483920" in body)
+    }
+
+    @Test
     fun `com uma pessoa ha um so SMS`() {
         save(Rui)
         showShare(SCAM)
@@ -303,6 +317,19 @@ class SecondPersonScreenTest {
 
         assertEquals(Rui, PreferencesRelativeStore(context).load())
         assertEquals(null, PreferencesRelativeStore(context).loadSecond())
+    }
+
+    @Test
+    fun `dizer que nao ao apagar mantem as duas pessoas`() {
+        save(Rui, Ana)
+        show { SettingsColumn() }
+
+        screen.compose.onNodeWithText(string(R.string.settings_relative_forget)).performScrollTo().performClick()
+        screen.compose.onNodeWithText(string(R.string.confirm_no)).performClick()
+        screen.compose.waitForIdle()
+
+        assertEquals(Rui, PreferencesRelativeStore(context).load())
+        assertEquals(Ana, PreferencesRelativeStore(context).loadSecond())
     }
 
     @Test

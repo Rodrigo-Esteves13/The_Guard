@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import com.theguard.appearance.AppAppearance
 import com.theguard.R
 import com.theguard.collect.Collector
 import com.theguard.collect.Consent
@@ -98,6 +99,8 @@ fun GuardApp(
     collector: Collector,
     helper: HelperViewModel,
     onLanguage: (AppLanguage) -> Unit,
+    appearance: AppAppearance = AppAppearance.LIGHT,
+    onAppearance: (AppAppearance) -> Unit = {},
 ) {
     fun goHome() {
         // Mudar de ecrã cala a leitura em voz alta.
@@ -231,6 +234,8 @@ fun GuardApp(
                             modifier = pane,
                             language = AppLanguage.ofTag(stringResource(R.string.speech_language)),
                             onLanguage = onLanguage,
+                            appearance = appearance,
+                            onAppearance = onAppearance,
                             canCollect = collector.available,
                             consent = collector.consent,
                             onConsent = collector::choose,

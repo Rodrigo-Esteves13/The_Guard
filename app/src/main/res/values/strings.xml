@@ -192,6 +192,9 @@
     <string name="settings_open">Definições e língua</string>
     <string name="settings_title">Definições</string>
     <string name="settings_language">Língua (Language)</string>
+    <string name="settings_appearance">Aspeto</string>
+    <string name="appearance_light">Claro</string>
+    <string name="appearance_dark">Escuro</string>
     <!-- Cada língua com o seu próprio nome, nos dois ecrãs. -->
     <string name="language_portuguese" translatable="false">Português</string>
     <string name="language_english" translatable="false">English</string>

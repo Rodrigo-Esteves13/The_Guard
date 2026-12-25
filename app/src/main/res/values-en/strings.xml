@@ -171,6 +171,9 @@
     <string name="settings_open">Settings and language</string>
     <string name="settings_title">Settings</string>
     <string name="settings_language">Language (Língua)</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="appearance_light">Light</string>
+    <string name="appearance_dark">Dark</string>
     <string name="settings_messages">Keeping messages</string>
     <string name="settings_messages_help">We try to remove phone numbers, accounts, codes, emails and links, but something may slip through. With “Do not keep”, what this phone has sent is deleted when there is internet. If you uninstall the app without choosing “Do not keep”, it stays stored.</string>
     <string name="settings_messages_yes">Keep</string>

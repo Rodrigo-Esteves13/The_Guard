@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import com.theguard.appearance.AppAppearance
 import com.theguard.R
 import com.theguard.collect.Consent
 import com.theguard.language.AppLanguage
@@ -24,7 +25,7 @@ import com.theguard.ui.consent.PrivacyNotice
 import com.theguard.ui.theme.GuardTheme
 
 /**
- * Definições, por esta ordem: o familiar a quem ligar, a língua, a voz, se as mensagens são
+ * Definições, por esta ordem: o familiar a quem ligar, a língua, o aspeto, a voz, se as mensagens são
  * guardadas, informação sobre a app e, no fim, a comparação das duas abordagens. Cada escolha é
  * uma opção grande, e a que está escolhida tem um visto.
  *
@@ -44,6 +45,8 @@ fun SettingsScreen(
     voiceSlow: Boolean = false,
     onVoiceSlow: (Boolean) -> Unit = {},
     onTryVoice: (String) -> Unit = {},
+    appearance: AppAppearance = AppAppearance.LIGHT,
+    onAppearance: (AppAppearance) -> Unit = {},
     onOpenArena: () -> Unit = {},
     speech: SpeechState = SpeechState.IDLE,
 ) {
@@ -58,6 +61,17 @@ fun SettingsScreen(
                 }
                 Choice(R.string.language_english, language == AppLanguage.ENGLISH) {
                     onLanguage(AppLanguage.ENGLISH)
+                }
+            }
+        }
+        ContentCard {
+            SectionTitle(R.string.settings_appearance)
+            Choices {
+                Choice(R.string.appearance_light, appearance == AppAppearance.LIGHT) {
+                    onAppearance(AppAppearance.LIGHT)
+                }
+                Choice(R.string.appearance_dark, appearance == AppAppearance.DARK) {
+                    onAppearance(AppAppearance.DARK)
                 }
             }
         }

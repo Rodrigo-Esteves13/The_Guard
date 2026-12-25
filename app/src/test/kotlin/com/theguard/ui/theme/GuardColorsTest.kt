@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -123,14 +124,16 @@ class GuardColorsTest {
 
     @Test
     fun `o fundo da janela e o fundo da app`() {
-        fun windowBackground(folder: String): Int {
-            val xml = File("src/main/res/$folder/colors.xml").readText()
-            val hex = Regex("""name="window_background">#([0-9A-Fa-f]{6})<""")
+        fun windowBackground(name: String): Int {
+            val xml = File("src/main/res/values/colors.xml").readText()
+            val hex = Regex("""name="$name">#([0-9A-Fa-f]{6})<""")
                 .find(xml)!!.groupValues[1]
             return (0xFF000000 or hex.toLong(16)).toInt()
         }
 
-        assertEquals(LightColors.background.toArgb(), windowBackground("values"))
-        assertEquals(DarkColors.background.toArgb(), windowBackground("values-night"))
+        assertEquals(LightColors.background.toArgb(), windowBackground("window_background"))
+        assertEquals(DarkColors.background.toArgb(), windowBackground("window_background_dark"))
+        // Sem pasta "night": no arranque a janela é clara mesmo com o telemóvel em modo escuro.
+        assertFalse(File("src/main/res/values-night").exists())
     }
 }

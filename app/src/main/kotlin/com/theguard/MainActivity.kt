@@ -2,12 +2,16 @@ package com.theguard
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import com.theguard.appearance.AppAppearance
+import com.theguard.appearance.AppearanceSetting
 import com.theguard.arena.loadBundledArena
 import com.theguard.collect.collectorFor
 import com.theguard.detect.chosenDetector
@@ -64,7 +68,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        val appearance = AppearanceSetting.read(this)
+        applySystemBars(appearance)
         hideFromRecents()
         speaker = Speaker(AndroidSpeechEngine(this), StoredVoicePreferences(this))
         scamGuide = ScamGuide(PreferencesProgressStore(this))
@@ -78,7 +83,7 @@ class MainActivity : ComponentActivity() {
             handleShare(intent)
         }
         setContent {
-            GuardTheme {
+            GuardTheme(appearance) {
                 GuardApp(
                     navigation = navigation,
                     analysis = viewModel,
@@ -88,6 +93,8 @@ class MainActivity : ComponentActivity() {
                     collector = collector,
                     helper = helperViewModel,
                     onLanguage = { LanguageSetting.choose(this, it) },
+                    appearance = appearance,
+                    onAppearance = { AppearanceSetting.choose(this, it) },
                 )
             }
         }
@@ -125,6 +132,21 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         handleShare(intent)
+    }
+
+    /**
+     * Os ícones do relógio e dos botões do telemóvel seguem o aspeto da app e não o do telemóvel:
+     * escuros no claro, claros no escuro. No escuro muda-se também o fundo da janela, que o tema
+     * deixa claro.
+     */
+    private fun applySystemBars(appearance: AppAppearance) {
+        val bars = if (appearance == AppAppearance.DARK) {
+            window.setBackgroundDrawableResource(R.color.window_background_dark)
+            SystemBarStyle.dark(Color.TRANSPARENT)
+        } else {
+            SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        }
+        enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
     }
 
     // A miniatura dos recentes mostraria a mensagem. Em Android antigo não há forma de a

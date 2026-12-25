@@ -1,5 +1,6 @@
 package com.theguard.ui.home
 
+import androidx.activity.compose.LocalActivity
 import androidx.annotation.StringRes
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -35,6 +36,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.theguard.R
 import com.theguard.guide.ScamStep
 import com.theguard.navigation.Screen
@@ -92,6 +95,13 @@ fun HomeScreen(
     val context = LocalContext.current
     var nothingCopied by rememberSaveable { mutableStateOf(false) }
     var showHowTo by rememberSaveable { mutableStateOf(false) }
+
+    // Quem sai para copiar não pode voltar e ver ainda "nada copiado", como se a cópia tivesse
+    // falhado. Rodar o telemóvel também para o ecrã, mas não é sair dele.
+    val activity = LocalActivity.current
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        if (activity?.isChangingConfigurations != true) nothingCopied = false
+    }
 
     fun verify() {
         val text = readClipboardText(context)

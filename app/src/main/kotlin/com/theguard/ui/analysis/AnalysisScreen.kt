@@ -148,6 +148,9 @@ fun AnalysisScreen(
         if (callProblem.value != null) scrollState.animateScrollTo(0)
     }
 
+    // Copiou outra mensagem depois desta análise: o resultado no ecrã não é o dela.
+    val copiedAnother = rememberCopiedSince(state.analyzedAt)
+
     // Fecha o teclado, faz a ação e pede para mostrar o resultado.
     fun runAndShowResult(action: () -> Unit) {
         focusManager.clearFocus()
@@ -234,6 +237,14 @@ fun AnalysisScreen(
                 showSubmit = !pinSubmit,
                 // Já está por cima do campo.
                 showPaste = false,
+            )
+        }
+        // Por cima de tudo, para o resultado antigo não passar pelo da mensagem nova.
+        if (answered && copiedAnother) {
+            BigButton(
+                text = R.string.analysis_check_new,
+                onClick = { runAndShowResult { onPaste(readClipboardText(context)) } },
+                icon = R.drawable.ic_paste,
             )
         }
         // Qual foi a mensagem verificada. Fora da zona anunciada e da leitura em voz alta.

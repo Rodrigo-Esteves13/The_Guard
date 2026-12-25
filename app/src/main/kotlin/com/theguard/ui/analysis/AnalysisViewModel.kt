@@ -23,11 +23,13 @@ import com.theguard.ui.common.limitInput
  * Na app é a recolha, que só guarda alguma coisa se a pessoa tiver dito que sim.
  * @param onAnswered recebe a resposta da pessoa sobre a análise atual (hoje só "não é burla", depois
  * de ela confirmar por outro canal). Na app é a recolha, que só regista com autorização.
+ * @param now a hora atual em milissegundos, a mesma que o Android usa para a hora de uma cópia.
  */
 class AnalysisViewModel(
     private val analyzer: MessageAnalyzer,
     private val onAnalyzed: (String, Analysis) -> String? = { _, _ -> null },
     private val onAnswered: (String?, Feedback) -> Unit = { _, _ -> },
+    private val now: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
 
     var state: AnalysisUiState by mutableStateOf(AnalysisUiState())
@@ -51,6 +53,7 @@ class AnalysisViewModel(
             result = result,
             problem = null,
             answerId = ++analyses,
+            analyzedAt = now(),
             realHowShown = false,
             realThanked = false,
             sampleId = onAnalyzed(state.message, result),
@@ -97,7 +100,7 @@ class AnalysisViewModel(
     }
 
     /** O resultado em texto curto para o Android guardar, sem a mensagem. Ver [saveResult]. */
-    fun savedResult(): String? = saveResult(state.result)
+    fun savedResult(): String? = saveResult(state.result, state.analyzedAt)
 
     /**
      * Repõe o resultado depois de o Android ter fechado a app. A mensagem não volta (nunca foi
@@ -107,7 +110,11 @@ class AnalysisViewModel(
     fun restoreResult(saved: String?) {
         if (state != AnalysisUiState()) return
         val result = loadResult(saved) ?: return
-        state = AnalysisUiState(result = result, answerId = ++analyses)
+        state = AnalysisUiState(
+            result = result,
+            answerId = ++analyses,
+            analyzedAt = savedAnalyzedAt(saved),
+        )
     }
 
     /**

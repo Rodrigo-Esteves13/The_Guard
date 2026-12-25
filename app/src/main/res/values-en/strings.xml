@@ -17,6 +17,7 @@
     <string name="analysis_write">I prefer to type</string>
     <string name="result_checked">Message checked: %1$s</string>
     <string name="analysis_clear">Clear</string>
+    <string name="analysis_check_new">Copied another message? Check the new one</string>
     <string name="analysis_another">Check another message</string>
     <string name="analysis_show_all">Show the whole message</string>
     <string name="analysis_message_lost">Android closed the app while you were away. The result is still here, but the message is not: for your privacy it is never saved. To check it again, tap “Check another message” and paste or share it again.</string>

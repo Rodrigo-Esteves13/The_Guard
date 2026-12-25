@@ -25,6 +25,8 @@ enum class InputProblem {
  * @property sampleId a mensagem desta análise na base de dados, se a recolha a enviou. Só serve para
  * responder sobre esta análise e não sobre a de outra janela; nunca é o texto da mensagem.
  * @property writing a pessoa pediu no início para escrever: o campo aparece logo.
+ * @property analyzedAt quando se fez a análise, em milissegundos: serve para saber se já se copiou
+ * outra coisa depois. Nulo sem resposta.
  */
 data class AnalysisUiState(
     val message: String = "",
@@ -35,4 +37,5 @@ data class AnalysisUiState(
     val realThanked: Boolean = false,
     val sampleId: String? = null,
     val writing: Boolean = false,
+    val analyzedAt: Long? = null,
 )

@@ -17,6 +17,7 @@
     <string name="analysis_write">Prefiro escrever</string>
     <string name="result_checked">Mensagem verificada: %1$s</string>
     <string name="analysis_clear">Limpar</string>
+    <string name="analysis_check_new">Copiou outra mensagem? Verificar a nova</string>
     <string name="analysis_another">Verificar outra mensagem</string>
     <string name="analysis_show_all">Ver a mensagem toda</string>
     <string name="analysis_message_lost">O Android fechou a app enquanto esperava. O resultado manteve-se, mas a mensagem não: por privacidade, nunca fica guardada. Para a verificar outra vez, carregue em «Verificar outra mensagem» e cole-a ou partilhe-a de novo.</string>

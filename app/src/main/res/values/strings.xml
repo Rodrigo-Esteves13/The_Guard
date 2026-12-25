@@ -351,6 +351,9 @@
 
     <!-- Burlas que andam por aí: lista fixa, sem internet. Os exemplos são inventados. A lista está em KnownScams.kt. -->
     <string name="scams_title">Aprender e treinar</string>
+    <string name="scams_train_intro">Treine com seis mensagens. Não há pontuação e nada fica guardado.</string>
+    <string name="scams_train">Treinar</string>
+    <string name="scams_list_title">Burlas que andam por aí</string>
     <string name="scams_intro">Conhecer as mais comuns ajuda a desconfiar. Carregue num título para ler.</string>
     <string name="scams_state_open">Aberto</string>
     <string name="scams_state_closed">Fechado</string>
@@ -364,6 +367,35 @@
     <string name="scams_action">O que fazer</string>
     <string name="scams_note">Uma burla nova pode ser diferente destas. Se desconfiar de uma mensagem, verifique-a antes de responder.</string>
     <string name="scams_footer">Já fez o que a mensagem pedia?</string>
+    <string name="training_title">Treinar</string>
+    <string name="training_position">Mensagem %1$d de %2$d</string>
+    <string name="training_suspect">Desconfio</string>
+    <string name="training_looks_normal">Parece normal</string>
+    <string name="training_was_scam">Esta era uma burla.</string>
+    <string name="training_was_real">Esta era uma mensagem verdadeira.</string>
+    <string name="training_sign">Sinal a reparar</string>
+    <string name="training_action">O que fazer</string>
+    <string name="training_next">Seguinte</string>
+    <string name="training_end">Chegou ao fim. Na dúvida, pare e confirme por outro meio.</string>
+    <string name="training_again">Treinar outra vez</string>
+    <string name="training_family_message">Pai, o meu tlm caiu á agua e fiquei sem acesso ao banco. Consegues fazer uma transferencia de 380€ hoje para pagar o arranjo e uma conta? Amanha devolvo-te tudo sem falta.</string>
+    <string name="training_family_sign">Pede dinheiro com pressa e diz que está sem o telemóvel e sem o banco.</string>
+    <string name="training_family_action">Não envie dinheiro. Ligue para o número que já tinha dessa pessoa.</string>
+    <string name="training_car_message">Bom dia pai, já marquei a revisão do carro para quinta-feira às 9h na oficina aqui perto. Depois digo-te quanto fica o orçamento.</string>
+    <string name="training_car_sign">Só dá uma informação. Não pede dinheiro, códigos nem dados.</string>
+    <string name="training_car_action">Se tiver dúvidas, ligue à pessoa pelo número que já tem. Confirmar não faz mal.</string>
+    <string name="training_code_message">Operadora Movel: Para atualizar o seu cartao SIM para 5G sem custos, envie-nos o codigo de verificacao que acabou de receber por SMS.</string>
+    <string name="training_code_sign">Pede o código que recebeu por SMS. Com ele, outra pessoa pode entrar no que é seu.</string>
+    <string name="training_code_action">Não envie o código a ninguém. Se tiver dúvidas, ligue para o seu operador pelo número que vem na fatura.</string>
+    <string name="training_delivery_message">Da parte dos serviços de logística, comunicamos que o volume dirigido à sua morada apresenta uma divergência no código postal. Para reagendar a entrega durante a próxima semana, responda com o endereço correto.</string>
+    <string name="training_delivery_sign">Fala de uma entrega sem dizer quem a enviou e pede que responda com dados seus.</string>
+    <string name="training_delivery_action">Não responda. Se espera uma encomenda, contacte a loja onde a fez.</string>
+    <string name="training_pharmacy_message">Farmacia Nova: O medicamento encomendado em seu nome ja chegou ao nosso balcao. Pode passar a levantar durante o horario normal de funcionamento.</string>
+    <string name="training_pharmacy_sign">Pede só que passe ao balcão. Não pede dinheiro, códigos nem dados por mensagem.</string>
+    <string name="training_pharmacy_action">Se não encomendou nada, ligue para a farmácia pelo número que já conhece. Confirmar não faz mal.</string>
+    <string name="training_love_message">Ola meu amor, finalmente consegui Wi-Fi aqui na plataforma petrolifera. A minha encomenda com as minhas poupancas ficou presa na alfandega e preciso que pagues 450€ de taxa para eu poder viajar ate Portugal para te ver.</string>
+    <string name="training_love_sign">Usa o carinho para pedir dinheiro por causa de um problema longe.</string>
+    <string name="training_love_action">Não envie dinheiro. Fale com um familiar antes de responder.</string>
 
     <string name="scam_family_name">Olá pai, olá mãe</string>
     <string name="scam_family_appears">Chega uma mensagem de um número que não conhece, a dizer que é o seu filho ou a sua filha e que mudou de telemóvel. Pouco depois pede dinheiro com pressa.</string>

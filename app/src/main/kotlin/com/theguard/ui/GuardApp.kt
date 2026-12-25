@@ -53,6 +53,7 @@ import com.theguard.ui.helper.HelperViewModel
 import com.theguard.ui.home.FeedbackCard
 import com.theguard.ui.home.HomeScreen
 import com.theguard.ui.scams.KnownScamsScreen
+import com.theguard.ui.training.TrainingScreen
 import com.theguard.ui.settings.SettingsScreen
 
 /**
@@ -77,6 +78,7 @@ private fun titleOf(screen: Screen): Int = when (screen) {
     Screen.SCAM_GUIDE -> R.string.guide_title
     Screen.ARENA -> R.string.arena_title
     Screen.KNOWN_SCAMS -> R.string.scams_title
+    Screen.TRAINING -> R.string.training_title
     Screen.SETTINGS -> R.string.settings_title
 }
 
@@ -330,8 +332,17 @@ fun GuardApp(
                         Screen.KNOWN_SCAMS -> KnownScamsScreen(
                             modifier = pane,
                             onBack = ::goHome,
-                            // Voltar do guia regressa a "Burlas que andam por aí".
+                            // Voltar do guia ou do treino regressa a "Aprender e treinar".
                             onOpenGuide = { navigation.open(Screen.SCAM_GUIDE) },
+                            onTrain = { navigation.open(Screen.TRAINING) },
+                        )
+
+                        Screen.TRAINING -> TrainingScreen(
+                            modifier = pane,
+                            onBack = ::goHome,
+                            speech = speaker.state,
+                            onListen = speaker::speak,
+                            onStopListening = speaker::stop,
                         )
 
                         Screen.ARENA -> ArenaScreen(

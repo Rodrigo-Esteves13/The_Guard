@@ -12,6 +12,7 @@ enum class Screen {
     SCAM_GUIDE,
     ARENA,
     KNOWN_SCAMS,
+    TRAINING,
     SETTINGS,
 }
 

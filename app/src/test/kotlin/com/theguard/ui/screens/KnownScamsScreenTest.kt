@@ -7,6 +7,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.theguard.R
 import com.theguard.scams.KnownScams
 import com.theguard.ui.scams.KnownScamsScreen
@@ -44,7 +45,7 @@ class KnownScamsScreenTest {
         states()[0].assert(hasState(closed))
         // Fechado, nenhum cartão mostra o conteúdo.
         screen.compose.onAllNodesWithText(action).assertCountEquals(0)
-        states()[0].performClick()
+        states()[0].performScrollTo().performClick()
         screen.compose.waitForIdle()
 
         states()[0].assert(hasState(open))
@@ -52,7 +53,7 @@ class KnownScamsScreenTest {
         screen.compose.onAllNodesWithText(action).assertCountEquals(1)
         // Só um cartão fica aberto de cada vez.
         states()[1].assert(hasState(closed))
-        states()[1].performClick()
+        states()[1].performScrollTo().performClick()
         screen.compose.waitForIdle()
         states()[0].assert(hasState(closed))
         states()[1].assert(hasState(open))

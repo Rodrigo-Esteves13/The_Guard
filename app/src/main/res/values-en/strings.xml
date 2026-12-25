@@ -313,6 +313,9 @@
     <string name="guide_second_scam_body">Someone may call promising to give the money back, saying they are from the bank or the police.\n\nDo not pay and do not give codes. Hang up.</string>
 
     <string name="scams_title">Learn and practise</string>
+    <string name="scams_train_intro">Practise with six messages. There is no score and nothing is saved.</string>
+    <string name="scams_train">Practise</string>
+    <string name="scams_list_title">Scams going around</string>
     <string name="scams_intro">Knowing the common ones helps you spot them. Tap a title to read it.</string>
     <string name="scams_state_open">Open</string>
     <string name="scams_state_closed">Closed</string>
@@ -326,6 +329,35 @@
     <string name="scams_action">What to do</string>
     <string name="scams_note">A new scam may look different from these. If a message worries you, check it before you reply.</string>
     <string name="scams_footer">Did you already do what the message asked?</string>
+    <string name="training_title">Practise</string>
+    <string name="training_position">Message %1$d of %2$d</string>
+    <string name="training_suspect">I\'m suspicious</string>
+    <string name="training_looks_normal">Looks normal</string>
+    <string name="training_was_scam">This one was a scam.</string>
+    <string name="training_was_real">This one was a real message.</string>
+    <string name="training_sign">What to notice</string>
+    <string name="training_action">What to do</string>
+    <string name="training_next">Next</string>
+    <string name="training_end">You reached the end. When in doubt, stop and check another way.</string>
+    <string name="training_again">Practise again</string>
+    <string name="training_family_message">Dad, my phone fell in the water and I have no access to the bank. Can you transfer 380€ today to pay for the repair and a bill? I will pay you back tomorrow without fail.</string>
+    <string name="training_family_sign">It asks for money in a hurry and says the phone and the bank are out of reach.</string>
+    <string name="training_family_action">Do not send money. Call the number you already had for that person.</string>
+    <string name="training_car_message">Good morning dad, I have booked the car service for Thursday at 9 at the garage nearby. I will tell you the quote later.</string>
+    <string name="training_car_sign">It only gives information. It asks for no money, codes or details.</string>
+    <string name="training_car_action">If you have doubts, call the person on the number you already have. Checking does no harm.</string>
+    <string name="training_code_message">Mobile Operator: To upgrade your SIM card to 5G at no cost, send us the verification code you have just received by SMS.</string>
+    <string name="training_code_sign">It asks for the code you got by SMS. With it, someone else can get into what is yours.</string>
+    <string name="training_code_action">Do not send the code to anyone. If you have doubts, call your operator on the number on your bill.</string>
+    <string name="training_delivery_message">From the logistics services: the parcel sent to your address has a mismatch in the postcode. To reschedule delivery next week, reply with the correct address.</string>
+    <string name="training_delivery_sign">It talks about a delivery without saying who sent it and asks you to reply with your details.</string>
+    <string name="training_delivery_action">Do not reply. If you are expecting a parcel, contact the shop where you ordered it.</string>
+    <string name="training_pharmacy_message">New Pharmacy: The medicine ordered in your name has arrived at our counter. You can collect it during normal opening hours.</string>
+    <string name="training_pharmacy_sign">It only asks you to come to the counter. It asks for no money, codes or details by message.</string>
+    <string name="training_pharmacy_action">If you ordered nothing, call the pharmacy on a number you already know. Checking does no harm.</string>
+    <string name="training_love_message">Hello my love, I finally got Wi-Fi here on the oil platform. My parcel with my savings is stuck at customs and I need you to pay a 450€ fee so I can travel to Portugal to see you.</string>
+    <string name="training_love_sign">It uses affection to ask for money because of a problem far away.</string>
+    <string name="training_love_action">Do not send money. Talk to a relative before replying.</string>
 
     <string name="scam_family_name">Hello dad, hello mum</string>
     <string name="scam_family_appears">A message arrives from a number you do not know, saying it is your son or daughter and that they changed phone. Soon after, it asks for money in a hurry.</string>

@@ -4,7 +4,7 @@ import androidx.annotation.StringRes
 import com.theguard.R
 
 /**
- * Um tipo de burla por mensagem comum em Portugal, para o ecrã "Burlas que andam por aí". Todos
+ * Um tipo de burla por mensagem comum em Portugal, para a lista "Burlas que andam por aí". Todos
  * os textos estão no `strings.xml` (português e inglês). O exemplo é inventado: não tem números,
  * nomes nem endereços reais.
  *

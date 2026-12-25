@@ -41,8 +41,9 @@ private val CardBorder = 2.dp
 private val LabelSpacing = 4.dp
 
 /**
- * Ecrã "Burlas que andam por aí": uma lista fixa de cartões que se abrem um a um. Só um fica
- * aberto de cada vez, para o ecrã não crescer demasiado com a letra grande. Não usa a internet.
+ * Ecrã "Aprender e treinar": o botão do treino e, por baixo, "Burlas que andam por aí", uma lista
+ * fixa de cartões que se abrem um a um. Só um fica aberto de cada vez, para o ecrã não crescer
+ * demasiado com a letra grande. Não usa a internet.
  *
  * @param onOpenGuide abre o guia "Já caí numa burla".
  */
@@ -51,6 +52,7 @@ fun KnownScamsScreen(
     onBack: () -> Unit,
     onOpenGuide: () -> Unit,
     modifier: Modifier = Modifier,
+    onTrain: () -> Unit = {},
 ) {
     // Guardado ao rodar o telemóvel. Ao ir ao guia e voltar, o cartão continua aberto (a `GuardApp`
     // guarda o que cada ecrã escolheu enquanto ele está no caminho); só fecha quando o ecrã sai do
@@ -60,8 +62,19 @@ fun KnownScamsScreen(
     GuardScreen(modifier = modifier, onBack = onBack) {
         ScreenHeader(
             title = R.string.scams_title,
-            intro = R.string.scams_intro,
+            intro = R.string.scams_train_intro,
             icon = R.drawable.ic_warning,
+        )
+        BigButton(R.string.scams_train, onClick = onTrain)
+        Text(
+            text = stringResource(R.string.scams_list_title),
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.semantics { heading() },
+        )
+        Text(
+            text = stringResource(R.string.scams_intro),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         KnownScams.all.forEach { scam ->
             ScamCard(

@@ -31,8 +31,8 @@ android {
         // O número sobe em cada versão que se entrega, porque o Android recusa instalar um menor por
         // cima de um maior. O nome é o que a pessoa vê em "Sobre esta app" e na página de versões
         // do GitHub: a primeira publicada é a 0.1.0, e a 1.0.0 fica para a versão final.
-        versionCode = 4
-        versionName = "0.1.0"
+        versionCode = 5
+        versionName = "0.2.0"
     }
 
     signingConfigs {

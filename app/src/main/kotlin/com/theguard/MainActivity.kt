@@ -161,12 +161,7 @@ class MainActivity : ComponentActivity() {
         val input = sharedInputFrom(intent)
         viewModel.onShared(input)
         // Uma partilha vai para a análise: o que estava na arena não fica em memória.
-        if (input != SharedInput.None) {
-            arenaViewModel.clear()
-            // Quem partilha uma mensagem está a meio de um susto: "Quem o ajuda?" nunca o interrompe
-            // (decisão 0019). Fica como "Mais tarde" e continua nas Definições.
-            helperViewModel.later()
-        }
+        if (input != SharedInput.None) arenaViewModel.clear()
         navigation.onShared(input)
     }
 

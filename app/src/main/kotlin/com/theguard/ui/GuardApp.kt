@@ -142,10 +142,11 @@ fun GuardApp(
     // No início, voltar sai da app, como é habitual.
     BackHandler(enabled = navigation.screen != Screen.HOME, onBack = ::goBack)
 
-    // A pergunta sobre guardar mensagens aparece no início, só depois da primeira mensagem
-    // verificada: primeiro a pessoa vê para que serve a app. Até lá nada é guardado.
-    // "Quem o ajuda?" vem antes de tudo, uma só vez, e só a quem ainda não tem familiar guardado.
-    val asksHelper = navigation.screen == Screen.HOME && helper.asks
+    // As duas perguntas aparecem no início, só depois da primeira mensagem verificada: primeiro a
+    // pessoa vê para que serve a app. Nunca por cima do resultado.
+    // Primeiro "Quem o ajuda?", uma só vez e só a quem não tem familiar guardado; depois a de
+    // guardar mensagens. Até haver resposta a esta, nada é guardado.
+    val asksHelper = navigation.screen == Screen.HOME && collector.checkedMessage && helper.asks
     val asksConsent = navigation.screen == Screen.HOME && !asksHelper && collector.asksConsent
 
     // A app muda de ecrã sem abrir janelas novas: sem este nome o TalkBack não o anunciava. Vai

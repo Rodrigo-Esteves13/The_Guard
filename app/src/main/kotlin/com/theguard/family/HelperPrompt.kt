@@ -28,7 +28,7 @@ class PreferencesHelperPromptStore(context: Context) : HelperPromptStore {
 }
 
 /**
- * Se o passo "Quem o ajuda?" aparece antes do início. Só na primeira vez e só a quem ainda não tem
- * familiar guardado: depois de "Mais tarde" não volta a aparecer, e nas Definições fica sempre.
+ * Se o passo "Quem o ajuda?" ainda faz falta: só a quem não respondeu e não tem familiar
+ * guardado. Depois de "Mais tarde" não volta a aparecer, e nas Definições fica sempre.
  */
 fun shouldAskHelper(answered: Boolean, saved: SavedRelative?): Boolean = !answered && saved == null

@@ -23,17 +23,21 @@ enum class HelperProblem {
 }
 
 /**
- * O passo "Quem o ajuda?" do primeiro arranque: escolher agora, ou deixar para mais tarde. Depois
- * de uma das duas respostas não volta a aparecer. O familiar escolhido guarda-se no mesmo sítio
- * que o das Definições.
+ * O passo "Quem o ajuda?": escolher agora, ou deixar para mais tarde. Aparece no início depois do
+ * primeiro resultado. Depois de uma das duas respostas não volta a aparecer. O familiar escolhido
+ * guarda-se no mesmo sítio que o das Definições.
  */
 class HelperViewModel(
     private val relatives: RelativeStore,
     private val answers: HelperPromptStore,
 ) : ViewModel() {
-    /** O passo está à vista, antes do início. */
-    var asks: Boolean by mutableStateOf(shouldAskHelper(answers.isAnswered(), relatives.load()))
-        private set
+    private var answered: Boolean by mutableStateOf(answers.isAnswered())
+
+    /**
+     * Se o passo ainda faz falta. O familiar lê-se de cada vez: pode ter sido escolhido nas
+     * Definições antes de o passo aparecer.
+     */
+    val asks: Boolean get() = !answered && shouldAskHelper(answered, relatives.load())
 
     /** O que correu mal, para mostrar junto aos botões, ou nulo. */
     var problem: HelperProblem? by mutableStateOf(null)
@@ -53,13 +57,13 @@ class HelperViewModel(
         problem = HelperProblem.NO_CONTACTS
     }
 
-    /** "Mais tarde": não volta a aparecer. Também quando a pessoa chega por uma mensagem partilhada. */
+    /** "Mais tarde": não volta a aparecer. */
     fun later() = answer()
 
     private fun answer() {
         answers.markAnswered()
         problem = null
-        asks = false
+        answered = true
     }
 
     companion object {

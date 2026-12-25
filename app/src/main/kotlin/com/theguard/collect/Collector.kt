@@ -45,7 +45,8 @@ class Collector(
         private set
 
     /** Já se verificou uma mensagem a sério (não vazia nem só emoji) neste telemóvel. */
-    private var checkedMessage: Boolean by mutableStateOf(store.checkedMessage())
+    var checkedMessage: Boolean by mutableStateOf(store.checkedMessage())
+        private set
 
     /**
      * Se é altura de perguntar se se podem guardar mensagens: há base de dados, ainda não houve

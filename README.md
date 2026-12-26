@@ -87,7 +87,7 @@ export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk"
 sh gradlew test
 ```
 
-Na versão 0.2.1 são 613 testes: 215 no `core` e 398 na `app`.
+Na versão 0.3.0 são 628 testes: 215 no `core` e 413 na `app`.
 
 #### Testes que abrem ecrãs
 
@@ -100,6 +100,9 @@ no APK). Estão em `app/src/test/kotlin/com/theguard/ui/screens/`:
 | `AnalysisScreenTest` | Um alerta mostra o aviso e os motivos; «sem sinais» pede para confirmar por outro canal e nunca diz «seguro» |
 | `FamilyCheckFlowTest` | «É mesmo da família?» mantém a pergunta depois de ir ao guia e voltar (a app inteira, com armazéns em memória) |
 | `KnownScamsScreenTest` | Abrir um cartão muda o estado dito ao TalkBack («Fechado» para «Aberto») e só um fica aberto |
+| `TutorialTest` | O exemplo do princípio ao fim: não toca na área de transferência nem guarda nada; a oferta aparece uma vez e não a quem chega por partilha; a mensagem do exemplo dá alerta |
+| `TextSizeTest` | A letra escolhida soma-se à do telemóvel e não passa do dobro |
+| `AutoReadTest` | A leitura automática está desligada por omissão, não repete nem lê a mensagem e cala-se com o TalkBack |
 | `NewCopyScreenTest` | O botão para verificar a mensagem nova só aparece com texto copiado depois da análise (não com uma imagem), e a hora volta com o resultado guardado |
 | `NothingCopiedTest` | Sair da app apaga o aviso de "nada copiado" e deixa a ajuda aberta |
 | `HowToListenTest` | A ajuda para copiar ouve-se nos dois ecrãs e fechá-la cala a leitura |
@@ -201,6 +204,15 @@ guardada, e o ecrã diz-o.
   e a hora da cópia; o texto só é lido no toque.
 - **Como copiar:** "Como é que copio?" (no início) e "Como é que copio a mensagem?" abrem os
   passos, que se podem ouvir. Sair para copiar apaga o aviso "Ainda não há nada copiado".
+- **Experimentar com um exemplo:** na primeira abertura pelo ícone a app pergunta "Vamos
+  experimentar uma vez?" (uma só vez; nunca a quem chega por uma partilha nem com o guia a meio).
+  Pergunta se as letras se leem bem, pede para premir uma mensagem a fingir e escolher "Copiar",
+  e para carregar no botão azul. Não toca na área de transferência, não passa pelo detetor e não
+  guarda nada. Volta a abrir-se em "Aprender e treinar" e em "Como é que copio?".
+- **Tamanho da letra:** nas definições, "Normal", "Maior" ou "Muito maior". Soma-se ao do
+  telemóvel e o total não passa do dobro da letra normal.
+- **Ler sozinho:** nas definições, em "Voz", "Sempre, em voz alta" lê cada resultado novo, uma
+  vez, sem a mensagem. Com o TalkBack ligado não lê. Quem estiver por perto também ouve.
 - **Escrever:** no início, com nada copiado, "Já copiei: verificar" e depois "Prefiro escrever";
   ou, com um resultado no ecrã, "Verificar outra mensagem" e "Prefiro escrever". Escreve-se no
   campo e carrega-se em "Analisar".
@@ -628,6 +640,9 @@ ou emulador com a app instalada. Os casos de análise começam em "Isto é burla
 | Só emoji | Analisar só com emoji | Diz que não há palavras |
 | Muito longa | Colar um texto com mais de 5000 caracteres | Analisa o início e avisa; sem alerta, o título é "Não consegui avaliar tudo" |
 | Nada copiado | No início, "Já copiei: verificar" sem texto copiado | Fica no início, diz o que fazer e mostra como se copia (`HomeScreenTest`) |
+| Exemplo | Instalar de novo, abrir pelo ícone, "Experimentar" e seguir os passos | Acaba com o aviso de exemplo; o que estava copiado continua lá (`TutorialTest`) |
+| Letra maior | No primeiro passo do exemplo, "Quero maior" | A letra cresce logo; no máximo o botão sai (`TutorialTest`) |
+| Ler sozinho | Em "Definições e língua", "Sempre, em voz alta", e verificar uma mensagem | Lê o resultado sem tocar em nada; ao voltar ao ecrã não repete (`AutoReadTest`) |
 | Copiar outra mensagem | Com um resultado no ecrã, ir a outra app, copiar um texto e voltar | No topo aparece "Copiou outra mensagem? Verificar a nova"; carregar analisa a nova |
 | Aviso depois de sair | No início, "Já copiei: verificar" sem nada copiado, sair da app e voltar | O aviso já não está; a ajuda continua aberta (`NothingCopiedTest`) |
 | Ouvir a ajuda | Abrir "Como é que copio?" e carregar em "Ouvir em voz alta" | Lê os passos; fechar a ajuda cala (`HowToListenTest`) |

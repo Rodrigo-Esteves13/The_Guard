@@ -30,6 +30,7 @@ import com.theguard.R
 import com.theguard.scams.KnownScam
 import com.theguard.scams.KnownScams
 import com.theguard.ui.common.BigButton
+import com.theguard.ui.common.BigTonalButton
 import com.theguard.ui.common.ButtonMinHeight
 import com.theguard.ui.common.CardInnerPadding
 import com.theguard.ui.common.GuardScreen
@@ -53,6 +54,7 @@ fun KnownScamsScreen(
     onOpenGuide: () -> Unit,
     modifier: Modifier = Modifier,
     onTrain: () -> Unit = {},
+    onTutorial: () -> Unit = {},
 ) {
     // Guardado ao rodar o telemóvel. Ao ir ao guia e voltar, o cartão continua aberto (a `GuardApp`
     // guarda o que cada ecrã escolheu enquanto ele está no caminho); só fecha quando o ecrã sai do
@@ -66,6 +68,7 @@ fun KnownScamsScreen(
             icon = R.drawable.ic_warning,
         )
         BigButton(R.string.scams_train, onClick = onTrain)
+        BigTonalButton(R.string.tutorial_open, onClick = onTutorial)
         Text(
             text = stringResource(R.string.scams_list_title),
             style = MaterialTheme.typography.titleLarge,

@@ -27,6 +27,8 @@ import com.theguard.share.readSharedInput
 import com.theguard.speech.AndroidSpeechEngine
 import com.theguard.speech.Speaker
 import com.theguard.speech.StoredVoicePreferences
+import com.theguard.tutorial.PreferencesTutorialStore
+import com.theguard.tutorial.TutorialViewModel
 import com.theguard.ui.GuardApp
 import com.theguard.ui.analysis.AnalysisViewModel
 import com.theguard.ui.arena.ArenaViewModel
@@ -57,6 +59,9 @@ class MainActivity : ComponentActivity() {
     private val helperViewModel: HelperViewModel by viewModels {
         val app = applicationContext
         HelperViewModel.factory(PreferencesRelativeStore(app), PreferencesHelperPromptStore(app))
+    }
+    private val tutorialViewModel: TutorialViewModel by viewModels {
+        TutorialViewModel.factory(PreferencesTutorialStore(applicationContext))
     }
     private lateinit var speaker: Speaker
     private lateinit var scamGuide: ScamGuide
@@ -92,6 +97,7 @@ class MainActivity : ComponentActivity() {
                     speaker = speaker,
                     collector = collector,
                     helper = helperViewModel,
+                    tutorial = tutorialViewModel,
                     onLanguage = { LanguageSetting.choose(this, it) },
                     appearance = appearance,
                     onAppearance = { AppearanceSetting.choose(this, it) },
@@ -160,6 +166,7 @@ class MainActivity : ComponentActivity() {
     private fun handleShare(intent: Intent) {
         val input = sharedInputFrom(intent)
         viewModel.onShared(input)
+        if (input != SharedInput.None) tutorialViewModel.onShare()
         // Uma partilha vai para a análise: o que estava na arena não fica em memória.
         if (input != SharedInput.None) arenaViewModel.clear()
         navigation.onShared(input)

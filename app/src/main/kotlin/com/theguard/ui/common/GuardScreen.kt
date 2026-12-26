@@ -73,6 +73,7 @@ fun isKeyboardOpen(): Boolean = WindowInsets.ime.getBottom(LocalDensity.current)
  * uma resposta, que tem de ser a primeira coisa a ver.
  * @param pinned o que fica preso por baixo do ecrã, fora do deslocamento, logo acima do teclado.
  * Com a letra grande e o teclado aberto, um botão no meio do ecrã deixava de se ver.
+ * @param header o que fica preso no topo, fora do deslocamento.
  */
 @Composable
 fun GuardScreen(
@@ -81,6 +82,7 @@ fun GuardScreen(
     scrollState: ScrollState = rememberScrollState(),
     backAtBottom: Boolean = false,
     pinned: (@Composable () -> Unit)? = null,
+    header: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Scaffold(modifier = modifier.fillMaxSize()) { systemBarsPadding ->
@@ -92,6 +94,7 @@ fun GuardScreen(
                 .consumeWindowInsets(systemBarsPadding)
                 .imePadding(),
         ) {
+            header?.invoke()
             Box(
                 modifier = Modifier
                     .weight(1f)

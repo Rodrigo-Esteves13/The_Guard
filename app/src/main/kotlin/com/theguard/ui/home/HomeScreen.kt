@@ -154,6 +154,7 @@ fun HomeScreen(
         )
         if (showHowTo) {
             HowToCard(R.string.home_howto_step_4, speech, onListen, onStopListening)
+            BigTonalButton(R.string.tutorial_open, onClick = { onOpen(Screen.TUTORIAL) })
         }
         if (nothingCopied) {
             BigTonalButton(
@@ -212,7 +213,7 @@ private fun Step(number: Int, @StringRes text: Int) {
 }
 
 @Composable
-private fun VerifyButton(onClick: () -> Unit) {
+internal fun VerifyButton(onClick: () -> Unit) {
     val press = rememberPressFeedback()
     Button(
         onClick = onClick,

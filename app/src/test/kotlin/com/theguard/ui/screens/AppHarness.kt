@@ -3,6 +3,8 @@ package com.theguard.ui.screens
 import android.app.Application
 import android.content.ClipData
 import android.content.ClipboardManager
+import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
@@ -20,6 +22,8 @@ import com.theguard.guide.ScamGuide
 import com.theguard.navigation.NavigationViewModel
 import com.theguard.speech.SpeechEngine
 import com.theguard.speech.Speaker
+import com.theguard.tutorial.TutorialStore
+import com.theguard.tutorial.TutorialViewModel
 import com.theguard.ui.GuardApp
 import com.theguard.ui.analysis.AnalysisViewModel
 import com.theguard.core.detect.MessageAnalyzer
@@ -52,7 +56,9 @@ internal class AppUnderTest(
     relatives: RelativeStore = MemoryRelatives(),
     answers: HelperPromptStore = AnsweredPrompt(),
     val collector: Collector = Collector(MemoryCollection(), NoDatabase),
+    offer: TutorialStore = MemoryTutorial(answered = true),
 ) {
+    val tutorial = TutorialViewModel(offer)
     val navigation = NavigationViewModel()
     val analysis = AnalysisViewModel(
         MessageAnalyzer(appDetector()),
@@ -64,8 +70,17 @@ internal class AppUnderTest(
     private val speaker = Speaker(voice)
     private val arena = ArenaViewModel { error("a arena nao se abre nestes testes") }
 
+    private var backs: OnBackPressedDispatcher? = null
+
+    /** O voltar do telemóvel. */
+    fun pressBack() {
+        compose.runOnUiThread { backs?.onBackPressed() }
+        compose.waitForIdle()
+    }
+
     fun open() {
         compose.setContent {
+            backs = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
             GuardTheme {
                 GuardApp(
                     navigation = navigation,
@@ -75,6 +90,7 @@ internal class AppUnderTest(
                     speaker = speaker,
                     collector = collector,
                     helper = helper,
+                    tutorial = tutorial,
                     onLanguage = {},
                 )
             }
@@ -85,6 +101,15 @@ internal class AppUnderTest(
     fun click(text: Int, vararg args: Any) {
         compose.onNodeWithText(string(text, *args)).performScrollTo().performClick()
         compose.waitForIdle()
+    }
+}
+
+/** A resposta a "Vamos experimentar uma vez?", em memória. */
+internal class MemoryTutorial(private var answered: Boolean = false) : TutorialStore {
+    override fun isAnswered(): Boolean = answered
+
+    override fun markAnswered() {
+        answered = true
     }
 }
 

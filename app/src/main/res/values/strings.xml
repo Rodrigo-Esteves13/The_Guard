@@ -447,4 +447,22 @@
     <string name="scam_invest_example">«Ganhe muito dinheiro em poucos dias. Comece só com um valor pequeno.»</string>
     <string name="scam_invest_sign">Lucro grande e rápido, pressa para entrar e pedidos de mais dinheiro depois do primeiro.</string>
     <string name="scam_invest_action">Não envie dinheiro. Fale primeiro com um familiar e com o seu banco. Um investimento a sério não pede segredo nem pressa.</string>
+    <string name="tutorial_title">Experimentar com um exemplo</string>
+    <string name="tutorial_open">Experimentar com um exemplo</string>
+    <string name="tutorial_offer_title">Vamos experimentar uma vez?</string>
+    <string name="tutorial_offer_text">É só um exemplo. Demora um minuto e não envia nada.</string>
+    <string name="tutorial_try">Experimentar</string>
+    <string name="tutorial_skip">Agora não</string>
+    <string name="tutorial_example">Exemplo</string>
+    <string name="tutorial_press">Carregue na mensagem com o dedo e não largue.</string>
+    <string name="tutorial_hold">Deixe o dedo quieto em cima da mensagem, até aparecer «Copiar».</string>
+    <string name="tutorial_show_me">Não consigo, mostre-me</string>
+    <string name="tutorial_choose">Agora escolha «Copiar».</string>
+    <string name="tutorial_copy">Copiar</string>
+    <string name="tutorial_verify">Já está copiada. Carregue no botão azul.</string>
+    <string name="tutorial_warned">A app avisava assim:</string>
+    <string name="tutorial_done">É só isto. Quando receber uma mensagem estranha, copie-a, volte aqui e carregue no botão azul.</string>
+    <string name="tutorial_start">Começar</string>
+    <string name="tutorial_again">Experimentar outra vez</string>
+    <string name="tutorial_exit">Sair do exemplo</string>
 </resources>

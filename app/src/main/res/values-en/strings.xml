@@ -409,4 +409,22 @@
     <string name="scam_invest_example">“Make lots of money in a few days. Start with just a small amount.”</string>
     <string name="scam_invest_sign">Big, fast profit, a hurry to join and requests for more money after the first payment.</string>
     <string name="scam_invest_action">Do not send money. Talk first to a family member and to your bank. A real investment does not ask for secrecy or speed.</string>
+    <string name="tutorial_title">Try with an example</string>
+    <string name="tutorial_open">Try with an example</string>
+    <string name="tutorial_offer_title">Shall we try it once?</string>
+    <string name="tutorial_offer_text">It is only an example. It takes a minute and sends nothing.</string>
+    <string name="tutorial_try">Try it</string>
+    <string name="tutorial_skip">Not now</string>
+    <string name="tutorial_example">Example</string>
+    <string name="tutorial_press">Press on the message and hold your finger there.</string>
+    <string name="tutorial_hold">Keep your finger still on the message until “Copy” appears.</string>
+    <string name="tutorial_show_me">I cannot, show me</string>
+    <string name="tutorial_choose">Now choose “Copy”.</string>
+    <string name="tutorial_copy">Copy</string>
+    <string name="tutorial_verify">It is copied. Press the blue button.</string>
+    <string name="tutorial_warned">This is how the app would warn you:</string>
+    <string name="tutorial_done">That is all. When you get a strange message, copy it, come back here and press the blue button.</string>
+    <string name="tutorial_start">Start</string>
+    <string name="tutorial_again">Try again</string>
+    <string name="tutorial_exit">Leave the example</string>
 </resources>

@@ -36,6 +36,7 @@ import com.theguard.navigation.backAction
 import com.theguard.remote.AndroidInstalledApps
 import com.theguard.remote.RemoteControlApps
 import com.theguard.speech.Speaker
+import com.theguard.tutorial.TutorialViewModel
 import com.theguard.ui.analysis.AnalysisScreen
 import com.theguard.ui.analysis.AnalysisViewModel
 import com.theguard.ui.arena.ArenaScreen
@@ -54,6 +55,8 @@ import com.theguard.ui.home.FeedbackCard
 import com.theguard.ui.home.HomeScreen
 import com.theguard.ui.scams.KnownScamsScreen
 import com.theguard.ui.training.TrainingScreen
+import com.theguard.ui.tutorial.TutorialOffer
+import com.theguard.ui.tutorial.TutorialScreen
 import com.theguard.ui.settings.SettingsScreen
 
 /**
@@ -79,6 +82,7 @@ private fun titleOf(screen: Screen): Int = when (screen) {
     Screen.ARENA -> R.string.arena_title
     Screen.KNOWN_SCAMS -> R.string.scams_title
     Screen.TRAINING -> R.string.training_title
+    Screen.TUTORIAL -> R.string.tutorial_title
     Screen.SETTINGS -> R.string.settings_title
 }
 
@@ -100,6 +104,7 @@ fun GuardApp(
     speaker: Speaker,
     collector: Collector,
     helper: HelperViewModel,
+    tutorial: TutorialViewModel,
     onLanguage: (AppLanguage) -> Unit,
     appearance: AppAppearance = AppAppearance.LIGHT,
     onAppearance: (AppAppearance) -> Unit = {},
@@ -148,13 +153,18 @@ fun GuardApp(
     // pessoa vê para que serve a app. Nunca por cima do resultado.
     // Primeiro "Quem o ajuda?", uma só vez e só a quem não tem familiar guardado; depois a de
     // guardar mensagens. Até haver resposta a esta, nada é guardado.
-    val asksHelper = navigation.screen == Screen.HOME && collector.checkedMessage && helper.asks
-    val asksConsent = navigation.screen == Screen.HOME && !asksHelper && collector.asksConsent
+    // Antes delas, uma só vez, o exemplo. Com o guia a meio não: a pessoa pode estar aflita.
+    val offersTutorial = navigation.screen == Screen.HOME && tutorial.asks && guide.isFirst
+    val asksHelper = navigation.screen == Screen.HOME && !offersTutorial &&
+        collector.checkedMessage && helper.asks
+    val asksConsent = navigation.screen == Screen.HOME && !offersTutorial && !asksHelper &&
+        collector.asksConsent
 
     // A app muda de ecrã sem abrir janelas novas: sem este nome o TalkBack não o anunciava. Vai
     // em cada ecrã, e não no que os envolve, para o Android o tratar como um painel novo.
     val title = stringResource(
         when {
+            offersTutorial -> R.string.tutorial_offer_title
             asksHelper -> R.string.helper_title
             asksConsent -> R.string.consent_title
             else -> titleOf(navigation.screen)
@@ -184,10 +194,26 @@ fun GuardApp(
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background),
         ) {
-            Appear(key = Triple(navigation.screen, asksHelper, asksConsent), modifier = Modifier.fillMaxSize()) {
+            Appear(key = listOf(navigation.screen, offersTutorial, asksHelper, asksConsent), modifier = Modifier.fillMaxSize()) {
                 stateHolder.SaveableStateProvider(navigation.screen.name) {
                     when (navigation.screen) {
-                        Screen.HOME -> if (asksHelper) {
+                        Screen.HOME -> if (offersTutorial) {
+                            TutorialOffer(
+                                onTry = {
+                                    speaker.stop()
+                                    tutorial.answer()
+                                    navigation.open(Screen.TUTORIAL)
+                                },
+                                onSkip = {
+                                    speaker.stop()
+                                    tutorial.answer()
+                                },
+                                modifier = pane,
+                                speech = speaker.state,
+                                onListen = speaker::speak,
+                                onStopListening = speaker::stop,
+                            )
+                        } else if (asksHelper) {
                             HelperScreen(
                                 helper = helper,
                                 modifier = pane,
@@ -338,6 +364,16 @@ fun GuardApp(
                             // Voltar do guia ou do treino regressa a "Aprender e treinar".
                             onOpenGuide = { navigation.open(Screen.SCAM_GUIDE) },
                             onTrain = { navigation.open(Screen.TRAINING) },
+                            onTutorial = { navigation.open(Screen.TUTORIAL) },
+                        )
+
+                        Screen.TUTORIAL -> TutorialScreen(
+                            modifier = pane,
+                            onExit = ::stepBack,
+                            onStart = ::goHome,
+                            speech = speaker.state,
+                            onListen = speaker::speak,
+                            onStopListening = speaker::stop,
                         )
 
                         Screen.TRAINING -> TrainingScreen(

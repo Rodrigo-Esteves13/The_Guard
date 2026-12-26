@@ -71,7 +71,9 @@
 
     <!-- First start: "Who can help you?" -->
     <string name="helper_title">Who can help you?</string>
-    <string name="helper_body">Choose someone you trust, preferably with them next to you.</string>
+    <string name="helper_body">Choose someone you trust, so you can call them with one tap. Nobody is notified.</string>
+    <string name="helper_saved">Saved: %1$s</string>
+    <string name="helper_continue">Continue</string>
     <string name="helper_note">It stays only on this phone. You can change it whenever you like, in Settings.</string>
     <string name="helper_choose">Choose now</string>
     <string name="helper_later">Later</string>
@@ -292,6 +294,7 @@
     <string name="guide_call_bank_hint">Dial the number on the back of your card, never the one in the message.</string>
     <string name="guide_help_title">Ask someone you trust for help</string>
     <string name="guide_help_body">Do not be ashamed: these scams fool anyone.\n\nA relative can help with the rest.</string>
+    <string name="guide_help_no_family">If you would rather not talk to your family, call the Linha Internet Segura helpline.</string>
     <string name="guide_device_title">If you installed an application</string>
     <string name="guide_device_body">Do not type passwords on that phone or computer.\n\nTake it to a shop or a technician you already know.\n\nDo not accept help from someone who calls you to offer it.</string>
     <string name="guide_remote_title">Remote control on this phone</string>
@@ -424,7 +427,7 @@
     <string name="tutorial_copy">Copy</string>
     <string name="tutorial_verify">It is copied. Press “I copied it: check”.</string>
     <string name="tutorial_warned">This is how the app would warn you:</string>
-    <string name="tutorial_done">That is all. When you get a strange message, copy it, come back here and press “I copied it: check”.</string>
+    <string name="tutorial_done">That is all. When you get a strange message, copy it, come back here and press “I copied it: check”. If the red warning does not show, confirm anyway.</string>
     <string name="tutorial_start">Start</string>
     <string name="tutorial_again">Try again</string>
     <string name="tutorial_exit">Leave the example</string>
@@ -436,6 +439,7 @@
     <string name="tutorial_letters_sample">The advice is shown in this size.</string>
     <string name="tutorial_letters_yes">Yes, I can</string>
     <string name="tutorial_letters_bigger">Make them bigger</string>
+    <string name="tutorial_letters_smaller">Make them smaller</string>
     <string name="settings_read_result">Read the result aloud:</string>
     <string name="settings_read_on_press">Only when I press</string>
     <string name="settings_read_always">Always</string>

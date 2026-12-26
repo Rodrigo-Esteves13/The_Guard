@@ -1,6 +1,7 @@
 package com.theguard.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -11,7 +12,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -95,6 +98,9 @@ private fun privacyText(collector: Collector): Int = when {
     else -> R.string.home_privacy_local
 }
 
+/** O que deu ocasião às perguntas do início. Abrir a app não é nenhuma destas. */
+private enum class AskMoment { NONE, AFTER_RESULT, AFTER_EXAMPLE }
+
 /** Mostra o ecrã escolhido e liga cada um ao seu estado. */
 @Composable
 fun GuardApp(
@@ -112,7 +118,34 @@ fun GuardApp(
     textSize: TextSize = TextSize.NORMAL,
     onTextSize: (TextSize) -> Unit = {},
 ) {
+    // As perguntas do início ("Quem o ajuda?" e guardar mensagens) só aparecem a quem acabou de
+    // voltar de um resultado ou de acabar o exemplo, na mesma utilização. Quem abre a app pode ter
+    // uma burla na mão: tem de ver logo "Já copiei: verificar".
+    var askMoment by rememberSaveable { mutableStateOf(AskMoment.NONE) }
+    var sawResult by rememberSaveable { mutableStateOf(false) }
+    var pickingContact by rememberSaveable { mutableStateOf(false) }
+    val result = analysis.state.result
+    LaunchedEffect(result) {
+        // Vazia ou só emoji não é um resultado.
+        if (result is Analysis.Alert || result is Analysis.NoAlert) sawResult = true
+    }
+    // Ir para o fundo acaba a utilização: ao voltar vê-se o início e pergunta-se noutra ocasião.
+    // Rodar o ecrã e escolher o contacto (que abre outra janela) não contam.
+    val activity = LocalActivity.current
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        if (!pickingContact && activity?.isChangingConfigurations != true) {
+            askMoment = AskMoment.NONE
+            sawResult = false
+            helper.dismissSaved()
+        }
+    }
+    fun arriveHome() {
+        if (sawResult) askMoment = AskMoment.AFTER_RESULT
+        sawResult = false
+    }
+
     fun goHome() {
+        arriveHome()
         // Mudar de ecrã cala a leitura em voz alta.
         speaker.stop()
         // Ao voltar a "Isto é burla?" o ecrã está limpo: a mensagem anterior não fica à vista
@@ -128,6 +161,7 @@ fun GuardApp(
         val leaving = navigation.screen
         navigation.back()
         if (navigation.screen == Screen.HOME) {
+            arriveHome()
             analysis.clear()
             arena.clear()
         } else if (leaving == Screen.ARENA) {
@@ -152,16 +186,14 @@ fun GuardApp(
     // No início, voltar sai da app, como é habitual.
     BackHandler(enabled = navigation.screen != Screen.HOME, onBack = ::goBack)
 
-    // As duas perguntas aparecem no início, só depois da primeira mensagem verificada: primeiro a
-    // pessoa vê para que serve a app. Nunca por cima do resultado.
     // Primeiro "Quem o ajuda?", uma só vez e só a quem não tem familiar guardado; depois a de
-    // guardar mensagens. Até haver resposta a esta, nada é guardado.
+    // guardar mensagens, que nunca vem junto do exemplo e até ter resposta não guarda nada.
     // Antes delas, uma só vez, o exemplo. Com o guia a meio não: a pessoa pode estar aflita.
     val offersTutorial = navigation.screen == Screen.HOME && tutorial.asks && guide.isFirst
     val asksHelper = navigation.screen == Screen.HOME && !offersTutorial &&
-        collector.checkedMessage && helper.asks
+        askMoment != AskMoment.NONE && (helper.asks || helper.savedName != null)
     val asksConsent = navigation.screen == Screen.HOME && !offersTutorial && !asksHelper &&
-        collector.asksConsent
+        askMoment == AskMoment.AFTER_RESULT && collector.asksConsent
 
     // A app muda de ecrã sem abrir janelas novas: sem este nome o TalkBack não o anunciava. Vai
     // em cada ecrã, e não no que os envolve, para o Android o tratar como um painel novo.
@@ -223,6 +255,7 @@ fun GuardApp(
                                 speech = speaker.state,
                                 onListen = speaker::speak,
                                 onStopListening = speaker::stop,
+                                onPicking = { pickingContact = it },
                             )
                         } else if (asksConsent) {
                             ConsentScreen(
@@ -381,7 +414,10 @@ fun GuardApp(
                             textSize = textSize,
                             onTextSize = onTextSize,
                             onExit = ::stepBack,
-                            onStart = ::goHome,
+                            onStart = {
+                                goHome()
+                                askMoment = AskMoment.AFTER_EXAMPLE
+                            },
                             speech = speaker.state,
                             onListen = speaker::speak,
                             onStopListening = speaker::stop,

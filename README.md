@@ -11,6 +11,7 @@ Avançados de Computação.
 **Para avaliar**
 
 - O APK descarrega-se na [página de versões](https://github.com/Rodrigo-Esteves13/The_Guard/releases).
+  O APK publicado aí não guarda nem envia mensagens.
   Também se compila com `.\gradlew.bat assembleRelease` (antes, [Preparar](#preparar)).
 - Três comandos: `.\gradlew.bat test`, `.\gradlew.bat assembleDebug` e
   `.\gradlew.bat installRelease` (com um telemóvel ou emulador ligado).
@@ -87,7 +88,7 @@ export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk"
 sh gradlew test
 ```
 
-Na versão 0.3.0 são 642 testes: 215 no `core` e 427 na `app`.
+Na versão 0.3.0 são 657 testes: 215 no `core` e 442 na `app`.
 
 #### Testes que abrem ecrãs
 
@@ -139,6 +140,9 @@ Para instalar o que se compilou, com um telemóvel ligado (depuração USB ativa
 .\gradlew.bat installRelease
 ```
 
+Se o telemóvel já tiver a versão descarregada da página e a assinatura for outra, é preciso
+desinstalá-la primeiro.
+
 Ou copiar `app-release.apk` para o telemóvel e abri-lo.
 
 ### Instalar no telemóvel de um familiar
@@ -150,10 +154,10 @@ O telemóvel precisa de Android 8.0 ou superior.
    que o abriu. Depois de instalar, voltar a tirar essa permissão.
 2. Abrir "O Segurança" pelo ícone. Na primeira abertura a app pergunta "Vamos experimentar uma
    vez?": carregar em "Experimentar" e fazer o exemplo com a pessoa (não envia nem guarda nada).
+   Ao carregar em "Começar", a app pergunta "Quem o ajuda?": escolher com a pessoa quem deve ser
+   contactado. A segunda pessoa só se escolhe depois da primeira, em "Definições e língua".
 3. Copiar com a pessoa uma mensagem de ensaio (ver o passo 5) e carregar em "Já copiei:
-   verificar". Ao voltar ao início, a app pergunta "Quem o ajuda?": escolher com a pessoa quem
-   deve ser contactado. A segunda pessoa só se escolhe depois da primeira, em "Definições e
-   língua".
+   verificar". Se o exemplo foi saltado, ao voltar ao início a app pergunta então "Quem o ajuda?".
 4. Numa versão com base de dados, a app pergunta a seguir se pode guardar as mensagens: convém
    decidir ali, com a pessoa.
 5. Mostrar como se copia uma mensagem (no início, "Como é que copio?"), e experimentar o treino em
@@ -246,10 +250,12 @@ guardada, e o ecrã diz-o.
   A pessoa escolhe a quem; a app não envia nada sozinha. Com um familiar guardado, há também
   "Enviar SMS a" seguido do nome: abre a app de mensagens para esse número, com o mesmo texto,
   sem permissões (a pessoa carrega em enviar). Sem app de mensagens, diz o que fazer.
-- **Quem o ajuda?:** no início, quando a pessoa volta depois do primeiro resultado, uma só vez:
-  pede para escolher uma pessoa de confiança, de preferência com ela ao lado ("Escolher agora", o
-  mesmo seletor das definições) ou "Mais tarde". Depois de uma das duas não volta a aparecer, e não
-  aparece a quem já tem familiar guardado. Nunca aparece por cima do resultado.
+- **Quem o ajuda?:** no início, ao voltar de um resultado na mesma utilização ou ao carregar em
+  "Começar" no fim do exemplo: "Escolha uma pessoa de confiança, para lhe ligar com um toque. Ninguém é avisado.", com "Escolher
+  agora" (o mesmo seletor das definições) ou "Mais tarde". Depois de escolher, mostra quem ficou e
+  "Continuar". Depois de uma das duas respostas não volta a aparecer, e não aparece a quem já tem
+  familiar guardado. Nunca aparece ao abrir a app, nem quando ela volta do fundo, nem por cima do
+  resultado.
   Trocar o familiar nas definições pergunta primeiro.
 - **Segunda pessoa (opcional):** com a primeira guardada, as definições mostram por baixo "Segunda
   pessoa", "Para ligar quando o primeiro familiar não atender". Escolher, trocar e apagar funcionam como na
@@ -275,7 +281,8 @@ guardada, e o ecrã diz-o.
 - **Já caí numa burla:** começa por "O que aconteceu?" e mostra só os passos que fazem falta (de 5
   a 8), um de cada vez. A app lembra a resposta e o passo, mesmo depois de fechada. Há botões para
   abrir o marcador e ligar ao banco, para marcar a Linha Internet Segura (800 219 090) e para abrir
-  a Queixa Eletrónica.
+  a Queixa Eletrónica. No passo de pedir ajuda, quem não quer falar com a família tem também o
+  botão da Linha Internet Segura.
 - **Controlo remoto:** se o telemóvel tem uma aplicação de controlo à distância conhecida
   (AnyDesk, TeamViewer QuickSupport ou Host, AirDroid e as suas versões de apoio e empresa,
   Splashtop SOS, Zoho Assist, RustDesk), há um aviso no início, no resultado de uma mensagem que
@@ -288,9 +295,9 @@ guardada, e o ecrã diz-o.
   Bayes vem já treinado num ficheiro de contagens de palavras (ver abaixo).
 - **Link na mensagem:** com alerta ou sem ele, o resultado tem uma caixa vermelha a pedir para
   não carregar no link. O endereço não é aberto, mostrado à parte nem avaliado.
-- **Definições e língua:** o familiar a quem ligar, português ou inglês, a velocidade da voz, se
-  as mensagens são guardadas (quando há base de dados), como são tratados os dados e informação
-  sobre a app.
+- **Definições e língua:** por esta ordem, o tamanho da letra, a voz, o familiar a quem ligar, o
+  aspeto, português ou inglês, se as mensagens são guardadas (quando há base de dados), como são
+  tratados os dados e informação sobre a app.
 
 ### Aspeto
 
@@ -662,8 +669,13 @@ ou emulador com a app instalada. Os casos de análise começam em "Isto é burla
 | Familiar guardado | Em "Definições e língua", "Escolher um familiar"; depois analisar uma burla | No fundo do alerta há "Ligar a" com o nome, que abre o marcador |
 | Enviar a um familiar | Com um resultado, carregar em "Enviar a um familiar" | Abre a partilha; o texto leva o resultado e a mensagem sem os links e os códigos que a app reconhece (`OutgoingShareTest`) |
 | Quem o ajuda? | Instalar de novo, verificar uma mensagem e voltar ao início | Aparece "Quem o ajuda?" com "Escolher agora" e "Mais tarde"; nunca por cima do resultado (`FirstResultTest`) |
+| Abrir a app | Verificar uma mensagem, fechar a app sem voltar ao início e abrir outra vez | Mostra o início com "Já copiei: verificar", sem perguntas (`FirstResultTest`) |
+| Voltar no exemplo | A meio do exemplo, usar o voltar do telemóvel; no primeiro passo, "Quero maior" e "Mais pequena" | Recua um passo e no primeiro sai; a letra volta ao que era (`TutorialTest`) |
+| Sem sinais e família | Analisar "Olá mãe, já saí do trabalho e vou a caminho." e carregar em "É mesmo da família?" | Abre a verificação; voltar encontra o resultado (`ResultHelpTest`) |
+| Letra grande no resultado | Letra no máximo, verificar uma mensagem | Uma linha com o início da mensagem por cima do veredito; o TalkBack não a lê (`ResultHelpTest`) |
+| Sem falar com a família | No guia, passo "Peça ajuda a alguém de confiança" | Há o botão da Linha Internet Segura, que abre o marcador (`ResultHelpTest`) |
 | Mais tarde | Em "Quem o ajuda?", carregar em "Mais tarde"; fechar e abrir a app | Mostra o início e o passo não volta; o familiar continua nas definições (`HelperViewModelTest`) |
-| Escolher agora | Em "Quem o ajuda?", "Escolher agora" e escolher um contacto com número | Guarda-o, mostra o início e o passo não volta; "Ligar a" já leva o nome |
+| Escolher agora | Em "Quem o ajuda?", "Escolher agora" e escolher um contacto com número | Guarda-o, mostra "Guardado:" com o nome e "Continuar", e o passo não volta; "Ligar a" já leva o nome |
 | Já tem familiar | Com um familiar guardado nas definições antes da primeira mensagem, verificar e voltar ao início | Não aparece "Quem o ajuda?" |
 | Enviar SMS | Com familiar guardado, num resultado, carregar em "Enviar SMS a" e o nome | Abre a app de mensagens para o número guardado, com o texto da partilha escrito e por enviar (`OutgoingSmsTest`) |
 | Segunda pessoa | Com um familiar guardado, em "Definições e língua", "Segunda pessoa", "Escolher a segunda pessoa" e um contacto com outro número | Fica guardada; no alerta há "Ligar a" com o nome dela no conteúdo e "Enviar SMS a" para cada uma (`SecondPersonScreenTest`) |
@@ -768,6 +780,8 @@ o botão de ligar e os ecrãs, só em parte (ver "Testes que abrem ecrãs").
   ser cumprida à mão. O aviso sobre os dados ainda não tem o contacto do responsável
   (`owner_contact` em `strings.xml`).
 - Os dados são fictícios e poucos, e os de desenvolvimento foram escritos por uma só pessoa.
+- Em 2027 o Android vai limitar as apps instaladas fora da loja, sem data para Portugal
+  (https://developer.android.com/developer-verification).
 - Só são lidos os primeiros 5000 caracteres de uma mensagem.
 - Depois de o Android fechar a app a meio, a resposta "Já confirmei: é verdadeira" não é registada
   (nada é enviado sem autorização).
@@ -780,7 +794,7 @@ Cloud Firestore, no plano gratuito. Serve para juntar exemplos para melhorar a d
 altera o resultado das análises**, e as mensagens recolhidas não entram na avaliação das duas
 abordagens, que usa só os ficheiros de `data/`.
 
-- **Consentimento:** depois da primeira mensagem verificada, a app pergunta "Podemos guardar as
+- **Consentimento:** ao voltar ao início depois de verificar uma mensagem, a app pergunta "Podemos guardar as
   suas mensagens?", com "Como tratamos os seus dados" por baixo. Até haver um "sim" nada é enviado. Nas definições pode mudar-se; escolher "Não guardar" apaga da
   base de dados o que aquele telemóvel enviou, quando a app tiver internet. Se a app for
   desinstalada ou os dados limpos antes disso, os documentos ficam.
@@ -909,7 +923,7 @@ conjuntos (o texto é comparado sem contar maiúsculas nem espaços). Com um err
 
 | O que se afirma | Como confirmar |
 |---|---|
-| Os testes passam | `.\gradlew.bat test` (215 no `core` e 427 na app a 26/12/2026, 0 falhas) |
+| Os testes passam | `.\gradlew.bat test` (215 no `core` e 442 na app a 26/12/2026, 0 falhas) |
 | A app compila e não tem erros de análise estática | `.\gradlew.bat assembleDebug lintDebug` |
 | O modelo da app corresponde ao desenvolvimento | `.\gradlew.bat :core:checkModel` |
 | Os números do teste | `resultados/teste.txt`; repetir num clone no commit `64d1fba` (ver "Confirmar o resultado final") |

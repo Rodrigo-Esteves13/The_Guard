@@ -77,7 +77,9 @@
 
     <!-- Primeiro arranque: "Quem o ajuda?" -->
     <string name="helper_title">Quem o ajuda?</string>
-    <string name="helper_body">Escolha uma pessoa de confiança, de preferência com ela ao seu lado.</string>
+    <string name="helper_body">Escolha uma pessoa de confiança, para lhe ligar com um toque. Ninguém é avisado.</string>
+    <string name="helper_saved">Guardado: %1$s</string>
+    <string name="helper_continue">Continuar</string>
     <string name="helper_note">Fica só neste telemóvel. Pode mudar quando quiser, em Definições.</string>
     <string name="helper_choose">Escolher agora</string>
     <string name="helper_later">Mais tarde</string>
@@ -327,6 +329,7 @@
     <string name="guide_call_bank_hint">Marque o número do verso do cartão, nunca o da mensagem.</string>
     <string name="guide_help_title">Peça ajuda a alguém de confiança</string>
     <string name="guide_help_body">Não tenha vergonha: estas burlas enganam qualquer pessoa.\n\nUm familiar pode ajudar no que falta.</string>
+    <string name="guide_help_no_family">Se prefere não falar com a família, ligue para a Linha Internet Segura.</string>
     <string name="guide_device_title">Se instalou uma aplicação</string>
     <string name="guide_device_body">Não escreva palavras-passe nesse telemóvel ou computador.\n\nLeve-o a uma loja ou a um técnico que já conheça.\n\nNão aceite ajuda de quem lhe ligar a oferecer-se.</string>
     <string name="guide_remote_title">Controlo remoto neste telemóvel</string>
@@ -462,7 +465,7 @@
     <string name="tutorial_copy">Copiar</string>
     <string name="tutorial_verify">Já está copiada. Carregue em «Já copiei: verificar».</string>
     <string name="tutorial_warned">A app avisava assim:</string>
-    <string name="tutorial_done">É só isto. Quando receber uma mensagem estranha, copie-a, volte aqui e carregue em «Já copiei: verificar».</string>
+    <string name="tutorial_done">É só isto. Quando receber uma mensagem estranha, copie-a, volte aqui e carregue em «Já copiei: verificar». Se o aviso vermelho não aparecer, confirme na mesma.</string>
     <string name="tutorial_start">Começar</string>
     <string name="tutorial_again">Experimentar outra vez</string>
     <string name="tutorial_exit">Sair do exemplo</string>
@@ -474,6 +477,7 @@
     <string name="tutorial_letters_sample">Os conselhos aparecem com este tamanho.</string>
     <string name="tutorial_letters_yes">Sim, leio bem</string>
     <string name="tutorial_letters_bigger">Quero maior</string>
+    <string name="tutorial_letters_smaller">Mais pequena</string>
     <string name="settings_read_result">Ler o resultado:</string>
     <string name="settings_read_on_press">Só quando eu carregar</string>
     <string name="settings_read_always">Sempre, em voz alta</string>

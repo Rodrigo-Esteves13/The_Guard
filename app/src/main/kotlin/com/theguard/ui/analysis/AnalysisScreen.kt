@@ -5,7 +5,9 @@ import android.view.accessibility.AccessibilityManager
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -63,6 +65,8 @@ import com.theguard.ui.theme.GuardTheme
 import kotlinx.coroutines.launch
 
 private const val ANALYZED_MAX_LINES = 20
+
+private val CheckedLineGap = 4.dp
 
 // "Colar mensagem" é o botão mais importante do ecrã vazio: um pouco mais alto do que os outros.
 private val PasteMinHeight = 80.dp
@@ -272,6 +276,11 @@ fun AnalysisScreen(
         }
         // Numa só coluna, sem espaço entre os dois: o erro da chamada só ocupa lugar quando há.
         Column {
+            // Só uma linha, colada ao cartão: cada ponto a mais empurrava as ordens para fora.
+            if (!checkedFirst && answered && state.message.isNotBlank()) {
+                CheckedLine(state.message)
+                Spacer(Modifier.height(CheckedLineGap))
+            }
             if (hasAlert) {
                 CallProblemText(callProblem.value, PaddingValues(bottom = ItemSpacing))
             }

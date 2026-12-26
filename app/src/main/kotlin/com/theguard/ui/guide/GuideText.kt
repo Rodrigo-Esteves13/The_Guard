@@ -82,6 +82,11 @@ internal fun guideSpeech(
         add(Line.Resource(R.string.guide_remote_title))
         add(remoteAppsLine(remoteApps))
     }
+    if (step == ScamStep.ASK_FOR_HELP) {
+        add(Line.Resource(R.string.guide_help_no_family))
+        add(Line.Resource(R.string.guide_call_helpline))
+        add(Line.Resource(R.string.guide_helpline_hint))
+    }
     // Os dois contactos, com o nome de cada botão: a frase sozinha não diz de que linha é.
     if (step == ScamStep.REPORT) {
         add(Line.Resource(R.string.guide_call_helpline))

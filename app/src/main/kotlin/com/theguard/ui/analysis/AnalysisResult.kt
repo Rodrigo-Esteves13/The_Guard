@@ -30,6 +30,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.theguard.R
 import com.theguard.core.detect.Analysis
@@ -46,6 +47,7 @@ import com.theguard.ui.theme.AlertColors
 import com.theguard.ui.theme.alertColors
 
 private val CardSpacing = 12.dp
+private val CompactPadding = 8.dp
 private val VerdictIconSize = 64.dp
 private val BulletSize = 10.dp
 private val LinkBorder = 3.dp
@@ -56,12 +58,13 @@ private const val DIVIDER_ALPHA = 0.25f
 /**
  * Zona por baixo dos botões: o problema ao obter o texto e o resultado da análise.
  * Nenhum texto aqui é clicável, para ninguém abrir um link que venha numa mensagem. Os únicos
- * botões são os da app: ouvir, "Já paguei ou carreguei no link" (com alerta ou sem ele) e, num
- * alerta de falso familiar, "É mesmo da família?".
+ * botões são os da app: ouvir, "Já paguei ou carreguei no link" (com alerta ou sem ele) e
+ * "É mesmo da família?" (sem alerta e no alerta de falso familiar).
  *
  * @param listen o botão de ouvir, posto logo a seguir ao veredito (e às três ordens do alerta),
  * para se ver sem deslocar o ecrã.
- * @param onFamilyCheck abre "É mesmo da família?" quando o conselho o oferece.
+ * @param onFamilyCheck abre "É mesmo da família?" sem alerta, e no alerta quando o conselho o
+ * oferece.
  * @param onAlreadyActed abre o guia "Já caí numa burla" a partir da resposta.
  * @param remoteWarning o aviso das aplicações de controlo à distância, posto no alerta logo a
  * seguir ao botão de ouvir e, sem alerta, a seguir à caixa do link: o Naive Bayes pode não dar
@@ -85,7 +88,8 @@ internal fun AnalysisFeedback(
         when (result) {
             is Analysis.Alert ->
                 AlertCard(result, listen, onFamilyCheck, onAlreadyActed, realStep, remoteWarning)
-            is Analysis.NoAlert -> NoAlertCard(result, listen, onAlreadyActed, remoteWarning)
+            is Analysis.NoAlert ->
+                NoAlertCard(result, listen, onFamilyCheck, onAlreadyActed, remoteWarning)
             is Analysis.Unreadable -> UnreadableCard(result.reason, listen)
             null -> Unit
         }
@@ -115,6 +119,9 @@ private fun AlertCard(
     val colors = alertColors()
     val advice = alertAdvice(result.signals)
     val reasons = shownSignals(result.signals, result.notes)
+    // Com a letra grande, menos margem em cima e em baixo da faixa: a faixa e as três ordens têm
+    // de caber sem deslocar.
+    val top = if (hasRoomForDecoration()) CardInnerPadding else CompactPadding
     Card(
         colors = CardDefaults.cardColors(
             containerColor = colors.body,
@@ -127,13 +134,13 @@ private fun AlertCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(colors.band)
-                .padding(CardInnerPadding),
+                .padding(horizontal = CardInnerPadding, vertical = top),
         ) {
             CompositionLocalProvider(LocalContentColor provides colors.onBand) {
                 CardTitle(R.string.result_alert_title, icon = R.drawable.ic_warning)
             }
         }
-        CardBody {
+        CardBody(top = top) {
             // O que fazer vem primeiro: é o mais importante e fica visível sem deslocar.
             Text(
                 text = stringResource(R.string.result_alert_now),
@@ -175,6 +182,7 @@ private fun AlertCard(
 private fun NoAlertCard(
     result: Analysis.NoAlert,
     listen: @Composable () -> Unit,
+    onFamilyCheck: () -> Unit,
     onAlreadyActed: () -> Unit,
     remoteWarning: @Composable () -> Unit,
 ) {
@@ -194,6 +202,12 @@ private fun NoAlertCard(
         LinkWarning(result.notes)
         remoteWarning()
         BodyText(R.string.result_no_alert_explanation)
+        // Um "Olá mãe" sem sinais continua a poder ser um falso familiar.
+        BigTonalButton(
+            text = R.string.family_check_title,
+            onClick = onFamilyCheck,
+            icon = R.drawable.ic_family,
+        )
         // Uma burla pode escapar à app: quem já pagou tem de ter o atalho também aqui.
         AlreadyActedButton(onAlreadyActed)
         if (weak.isNotEmpty()) {
@@ -285,14 +299,19 @@ internal fun ResultCard(
         shape = MaterialTheme.shapes.large,
         modifier = modifier.fillMaxWidth(),
     ) {
-        CardBody(content)
+        CardBody(content = content)
     }
 }
 
 @Composable
-private fun CardBody(content: @Composable () -> Unit) {
+private fun CardBody(top: Dp = CardInnerPadding, content: @Composable () -> Unit) {
     Column(
-        modifier = Modifier.padding(CardInnerPadding),
+        modifier = Modifier.padding(
+            start = CardInnerPadding,
+            top = top,
+            end = CardInnerPadding,
+            bottom = CardInnerPadding,
+        ),
         verticalArrangement = Arrangement.spacedBy(CardSpacing),
     ) {
         content()

@@ -23,9 +23,9 @@ enum class HelperProblem {
 }
 
 /**
- * O passo "Quem o ajuda?": escolher agora, ou deixar para mais tarde. Aparece no início depois do
- * primeiro resultado. Depois de uma das duas respostas não volta a aparecer. O familiar escolhido
- * guarda-se no mesmo sítio que o das Definições.
+ * O passo "Quem o ajuda?": escolher agora, ou deixar para mais tarde. Aparece no início, ao voltar
+ * de um resultado ou no fim do exemplo (ver `GuardApp`). Depois de uma das duas respostas não volta
+ * a aparecer. O familiar escolhido guarda-se no mesmo sítio que o das Definições.
  */
 class HelperViewModel(
     private val relatives: RelativeStore,
@@ -43,9 +43,19 @@ class HelperViewModel(
     var problem: HelperProblem? by mutableStateOf(null)
         private set
 
+    /** O nome que acabou de ficar guardado, para o confirmar antes de sair do passo, ou nulo. */
+    var savedName: String? by mutableStateOf(null)
+        private set
+
+    /** "Continuar", ou a app saiu do ecrã: a confirmação já não se mostra. */
+    fun dismissSaved() {
+        savedName = null
+    }
+
     /** O contacto escolhido na lista. Sem número, o passo fica e diz porquê. */
     fun chosen(contact: PickedContact?) {
         if (saveRelative(contact, relatives) == null) {
+            savedName = relatives.load()?.name
             answer()
         } else {
             problem = HelperProblem.NO_NUMBER

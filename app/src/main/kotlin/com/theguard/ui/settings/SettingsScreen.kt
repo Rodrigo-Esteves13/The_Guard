@@ -26,7 +26,7 @@ import com.theguard.ui.consent.PrivacyNotice
 import com.theguard.ui.theme.GuardTheme
 
 /**
- * Definições, por esta ordem: o familiar a quem ligar, a língua, o aspeto, o tamanho da letra, a voz, se as mensagens são
+ * Definições, por esta ordem: o tamanho da letra, a voz, o familiar a quem ligar, o aspeto, a língua, se as mensagens são
  * guardadas, informação sobre a app e, no fim, a comparação das duas abordagens. Cada escolha é
  * uma opção grande, e a que está escolhida tem um visto.
  *
@@ -57,29 +57,6 @@ fun SettingsScreen(
 ) {
     GuardScreen(modifier = modifier, onBack = onBack) {
         ScreenHeader(title = R.string.settings_title, icon = R.drawable.ic_settings)
-        RelativeSettings()
-        ContentCard {
-            SectionTitle(R.string.settings_language)
-            Choices {
-                Choice(R.string.language_portuguese, language == AppLanguage.PORTUGUESE) {
-                    onLanguage(AppLanguage.PORTUGUESE)
-                }
-                Choice(R.string.language_english, language == AppLanguage.ENGLISH) {
-                    onLanguage(AppLanguage.ENGLISH)
-                }
-            }
-        }
-        ContentCard {
-            SectionTitle(R.string.settings_appearance)
-            Choices {
-                Choice(R.string.appearance_light, appearance == AppAppearance.LIGHT) {
-                    onAppearance(AppAppearance.LIGHT)
-                }
-                Choice(R.string.appearance_dark, appearance == AppAppearance.DARK) {
-                    onAppearance(AppAppearance.DARK)
-                }
-            }
-        }
         ContentCard {
             SectionTitle(R.string.settings_text_size)
             Choices {
@@ -95,6 +72,29 @@ fun SettingsScreen(
             }
         }
         VoiceSettings(voiceSlow, onVoiceSlow, onTryVoice, speech, voiceAuto, onVoiceAuto)
+        RelativeSettings()
+        ContentCard {
+            SectionTitle(R.string.settings_appearance)
+            Choices {
+                Choice(R.string.appearance_light, appearance == AppAppearance.LIGHT) {
+                    onAppearance(AppAppearance.LIGHT)
+                }
+                Choice(R.string.appearance_dark, appearance == AppAppearance.DARK) {
+                    onAppearance(AppAppearance.DARK)
+                }
+            }
+        }
+        ContentCard {
+            SectionTitle(R.string.settings_language)
+            Choices {
+                Choice(R.string.language_portuguese, language == AppLanguage.PORTUGUESE) {
+                    onLanguage(AppLanguage.PORTUGUESE)
+                }
+                Choice(R.string.language_english, language == AppLanguage.ENGLISH) {
+                    onLanguage(AppLanguage.ENGLISH)
+                }
+            }
+        }
         if (canCollect) {
             ContentCard {
                 SectionTitle(R.string.settings_messages)

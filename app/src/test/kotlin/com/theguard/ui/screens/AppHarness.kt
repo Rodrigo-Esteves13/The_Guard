@@ -1,10 +1,23 @@
 package com.theguard.ui.screens
 
+import android.app.Activity
 import android.app.Application
 import android.content.ClipData
 import android.content.ClipboardManager
 import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.activity.result.ActivityResultRegistry
+import androidx.activity.result.ActivityResultRegistryOwner
+import androidx.activity.result.contract.ActivityResultContract
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.junit4.StateRestorationTester
+import androidx.core.app.ActivityOptionsCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -77,16 +90,56 @@ internal class AppUnderTest(
 
     private var backs: OnBackPressedDispatcher? = null
 
+    private val lifecycle = AppLifecycle()
+    private var launched: Int? = null
+
+    /** Regista o que se abriu à espera de resposta (os contactos), sem abrir nada. */
+    private val results = object : ActivityResultRegistry() {
+        override fun <I, O> onLaunch(
+            requestCode: Int,
+            contract: ActivityResultContract<I, O>,
+            input: I,
+            options: ActivityOptionsCompat?,
+        ) {
+            launched = requestCode
+        }
+    }
+
+    private val resultsOwner = object : ActivityResultRegistryOwner {
+        override val activityResultRegistry = results
+    }
+
+    /** A app sai do ecrã: botão de início, outra app, ou a janela dos contactos por cima. */
+    fun leave() = move(Lifecycle.Event.ON_STOP)
+
+    fun comeBack() = move(Lifecycle.Event.ON_START)
+
+    private fun move(event: Lifecycle.Event) {
+        compose.runOnUiThread { lifecycle.registry.handleLifecycleEvent(event) }
+        compose.waitForIdle()
+    }
+
+    /** A pessoa fecha a lista de contactos sem escolher ninguém. */
+    fun cancelContacts() {
+        val request = checkNotNull(launched) { "os contactos nao foram abertos" }
+        compose.runOnUiThread { results.dispatchResult(request, Activity.RESULT_CANCELED, null) }
+        compose.waitForIdle()
+    }
+
     /** O voltar do telemóvel. */
     fun pressBack() {
         compose.runOnUiThread { backs?.onBackPressed() }
         compose.waitForIdle()
     }
 
-    fun open() {
-        compose.setContent {
+    /** @param restoration para refazer o ecrã como ao rodar o telemóvel. */
+    fun open(restoration: StateRestorationTester? = null) {
+        val content: @Composable () -> Unit = {
             backs = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
-            GuardTheme(textSize = textSize) {
+            CompositionLocalProvider(
+                LocalLifecycleOwner provides lifecycle,
+                LocalActivityResultRegistryOwner provides resultsOwner,
+            ) { GuardTheme(textSize = textSize) {
                 GuardApp(
                     navigation = navigation,
                     analysis = analysis,
@@ -100,8 +153,9 @@ internal class AppUnderTest(
                     textSize = textSize,
                     onTextSize = { textSize = it },
                 )
-            }
+            } }
         }
+        if (restoration == null) compose.setContent(content) else restoration.setContent(content)
     }
 
     /** Desloca até ao botão com este texto e carrega nele. */
@@ -109,6 +163,13 @@ internal class AppUnderTest(
         compose.onNodeWithText(string(text, *args)).performScrollTo().performClick()
         compose.waitForIdle()
     }
+}
+
+/** Um ciclo de vida que o teste comanda, já no ecrã. */
+private class AppLifecycle : LifecycleOwner {
+    val registry = LifecycleRegistry.createUnsafe(this).apply { currentState = Lifecycle.State.RESUMED }
+
+    override val lifecycle: Lifecycle get() = registry
 }
 
 /** A resposta a "Vamos experimentar uma vez?", em memória. */

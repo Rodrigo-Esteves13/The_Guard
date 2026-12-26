@@ -36,16 +36,9 @@ private val Spacing = 8.dp
 @Composable
 fun ReportButtons(modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    var noPhone by rememberSaveable { mutableStateOf(false) }
     var noBrowser by rememberSaveable { mutableStateOf(false) }
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing)) {
-        BigTonalButton(
-            text = R.string.guide_call_helpline,
-            onClick = { noPhone = !openDialer(context, INTERNET_SAFE_HELPLINE) },
-            icon = R.drawable.ic_phone,
-        )
-        Hint(R.string.guide_helpline_hint)
-        Problem(if (noPhone) R.string.call_problem_no_phone else null)
+        HelplineButton()
 
         BigTonalButton(
             text = R.string.guide_report_online,
@@ -53,6 +46,22 @@ fun ReportButtons(modifier: Modifier = Modifier) {
         )
         Hint(R.string.guide_report_online_hint)
         Problem(if (noBrowser) R.string.guide_report_online_problem else null)
+    }
+}
+
+/** A Linha Internet Segura: o botão, a nota do horário e, se o telemóvel não marcar, o porquê. */
+@Composable
+fun HelplineButton() {
+    val context = LocalContext.current
+    var noPhone by rememberSaveable { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing)) {
+        BigTonalButton(
+            text = R.string.guide_call_helpline,
+            onClick = { noPhone = !openDialer(context, INTERNET_SAFE_HELPLINE) },
+            icon = R.drawable.ic_phone,
+        )
+        Hint(R.string.guide_helpline_hint)
+        Problem(if (noPhone) R.string.call_problem_no_phone else null)
     }
 }
 

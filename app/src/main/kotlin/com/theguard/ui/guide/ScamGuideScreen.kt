@@ -216,7 +216,15 @@ private fun StepScreen(
         ListenControls(spoken, speech, onListen, onStopListening)
         StepContent(step, number, total, apps)
         when (step) {
-            ScamStep.ASK_FOR_HELP -> familyCall()
+            ScamStep.ASK_FOR_HELP -> {
+                familyCall()
+                // Quem não quer contar à família tem a quem ligar neste mesmo passo.
+                Text(
+                    text = stringResource(R.string.guide_help_no_family),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                HelplineButton()
+            }
             ScamStep.REPORT -> ReportButtons()
             else -> Unit
         }

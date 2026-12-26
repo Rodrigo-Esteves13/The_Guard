@@ -100,6 +100,37 @@ class TutorialTest {
     }
 
     @Test
+    fun `mais pequena desfaz o tamanho e nao aparece no normal`() {
+        val app = AppUnderTest(screen.compose)
+        app.navigation.open(Screen.TUTORIAL)
+        app.open()
+        assertEquals(0, count(R.string.tutorial_letters_smaller))
+
+        app.click(R.string.tutorial_letters_bigger)
+        app.click(R.string.tutorial_letters_smaller)
+
+        assertEquals(TextSize.NORMAL, app.textSize)
+        assertEquals(0, count(R.string.tutorial_letters_smaller))
+    }
+
+    @Test
+    fun `voltar do telemovel recua um passo e no primeiro sai`() {
+        val app = AppUnderTest(screen.compose).apply { open() }
+        app.click(R.string.home_howto_open)
+        app.click(R.string.tutorial_open)
+        app.click(R.string.tutorial_letters_yes)
+        hold()
+
+        app.pressBack()
+        assertEquals(1, count(R.string.tutorial_press))
+        app.pressBack()
+        assertEquals(1, count(R.string.tutorial_letters))
+        app.pressBack()
+
+        assertEquals(Screen.HOME, app.navigation.screen)
+    }
+
+    @Test
     fun `quem so toca le como premir e a segunda vez pode pedir ajuda`() {
         val app = AppUnderTest(screen.compose)
         app.navigation.open(Screen.TUTORIAL)

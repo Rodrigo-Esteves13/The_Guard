@@ -22,6 +22,7 @@ import com.theguard.ui.common.BigTonalButton
 import com.theguard.ui.common.GuardScreen
 import com.theguard.ui.common.ListenControls
 import com.theguard.ui.common.announced
+import com.theguard.ui.common.spokenPane
 
 /** O que se lê em voz alta, pela ordem do ecrã. */
 internal val HelperSpeech = listOf(
@@ -31,11 +32,14 @@ internal val HelperSpeech = listOf(
 )
 
 /**
- * "Quem o ajuda?": o passo do primeiro arranque, antes do início. Explica numa frase para que
- * serve e deixa escolher agora (o mesmo seletor de contactos das Definições) ou mais tarde.
+ * "Quem o ajuda?": explica numa frase para que serve e deixa escolher agora (o mesmo seletor de
+ * contactos das Definições) ou mais tarde. Depois de escolher, confirma o nome antes de sair.
  *
  * Os dois botões vêm logo a seguir ao texto principal: com a letra grande, ficavam fora do ecrã
  * e não havia como sair daqui.
+ *
+ * @param onPicking verdadeiro enquanto a lista de contactos está aberta. Ela para a app, e isso não
+ * pode contar como a pessoa a ter deixado.
  */
 @Composable
 fun HelperScreen(
@@ -44,9 +48,11 @@ fun HelperScreen(
     speech: SpeechState = SpeechState.IDLE,
     onListen: (String) -> Unit = {},
     onStopListening: () -> Unit = {},
+    onPicking: (Boolean) -> Unit = {},
 ) {
     val context = LocalContext.current
     val picker = rememberLauncherForActivityResult(PickPhoneNumber()) { contact ->
+        onPicking(false)
         // Nulo: voltou atrás sem escolher.
         if (contact != null) helper.chosen(readPickedContact(context, contact))
     }
@@ -56,12 +62,33 @@ fun HelperScreen(
             style = MaterialTheme.typography.headlineMedium,
             modifier = Modifier.semantics { heading() },
         )
+        val name = helper.savedName
+        if (name != null) {
+            val saved = stringResource(R.string.helper_saved, name)
+            Text(
+                text = saved,
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.spokenPane(saved),
+            )
+            BigButton(
+                text = R.string.helper_continue,
+                onClick = {
+                    onStopListening()
+                    helper.dismissSaved()
+                },
+            )
+            return@GuardScreen
+        }
         BodyText(R.string.helper_body)
         BigButton(
             text = R.string.helper_choose,
             onClick = {
                 onStopListening()
-                if (!picker.openContacts()) helper.contactsUnavailable()
+                onPicking(true)
+                if (!picker.openContacts()) {
+                    onPicking(false)
+                    helper.contactsUnavailable()
+                }
             },
             icon = R.drawable.ic_family,
         )

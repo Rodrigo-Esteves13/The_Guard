@@ -70,9 +70,9 @@ class SpokenGuidesTest {
     fun `cada passo le textos diferentes`() {
         val titlesAndBodies = ScamStep.entries.flatMap { guideSpeech(it, 1, total).drop(1) }
 
-        // Mais cinco: a frase do botão "Ligar ao banco" e os dois botões do passo da queixa,
-        // cada um com a sua frase.
-        assertEquals(2 * total + 5, titlesAndBodies.distinct().size)
+        // Mais seis: a frase do botão "Ligar ao banco", a de quem não quer falar com a família e os
+        // dois botões do passo da queixa, cada um com a sua frase.
+        assertEquals(2 * total + 6, titlesAndBodies.distinct().size)
     }
 
     @Test

@@ -1,13 +1,18 @@
 package com.theguard.ui.screens
 
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.junit4.StateRestorationTester
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import com.theguard.R
 import com.theguard.collect.Collector
 import com.theguard.collect.Feedback
 import com.theguard.collect.Sample
 import com.theguard.collect.SampleSink
 import com.theguard.family.HelperPromptStore
+import com.theguard.family.PickedContact
 import com.theguard.family.SavedRelative
 import com.theguard.navigation.Screen
 import com.theguard.share.SharedInput
@@ -44,7 +49,7 @@ private object AvailableSink : SampleSink {
     override fun resume() = Unit
 }
 
-/** "Quem o ajuda?" só aparece no início, depois do primeiro resultado. */
+/** "Quem o ajuda?" nunca aparece ao abrir a app: só ao voltar de um resultado ou após o exemplo. */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = NARROW_PORTUGUESE)
 class FirstResultTest {
@@ -123,6 +128,138 @@ class FirstResultTest {
         app.click(R.string.back_home)
 
         assertHelper(false)
+    }
+
+    /** Volta ao início com "Quem o ajuda?" no ecrã. */
+    private fun AppUnderTest.verifyAndReturn() {
+        copy(SCAM)
+        click(R.string.home_verify)
+        click(R.string.back_home)
+    }
+
+    private fun withCheckedMessage() = Collector(
+        MemoryCollection().apply { markMessageChecked() },
+        AvailableSink,
+    )
+
+    @Test
+    fun `abrir a app com uma mensagem ja verificada mostra o inicio`() {
+        AppUnderTest(screen.compose, answers = FreshPrompt(), collector = withCheckedMessage()).open()
+
+        assertHelper(false)
+        screen.compose.onNodeWithText(string(R.string.consent_question)).assertDoesNotExist()
+        screen.compose.onNodeWithText(string(R.string.home_verify)).assertExists()
+    }
+
+    @Test
+    fun `ir para o fundo com a pergunta por responder mostra o inicio e pergunta depois`() {
+        val app = AppUnderTest(screen.compose, answers = FreshPrompt()).apply { open() }
+        app.verifyAndReturn()
+        assertHelper(true)
+
+        app.leave()
+        app.comeBack()
+        assertHelper(false)
+
+        app.verifyAndReturn()
+        assertHelper(true)
+    }
+
+    @Test
+    fun `um resultado deixado no ecra quando a app saiu nao conta`() {
+        val app = AppUnderTest(screen.compose, answers = FreshPrompt()).apply { open() }
+        copy(SCAM)
+        app.click(R.string.home_verify)
+
+        app.leave()
+        app.comeBack()
+        app.click(R.string.back_home)
+
+        assertHelper(false)
+    }
+
+    @Test
+    fun `rodar o ecra nao tira a pergunta`() {
+        val restoration = StateRestorationTester(screen.compose)
+        val app = AppUnderTest(screen.compose, answers = FreshPrompt()).apply { open(restoration) }
+        app.verifyAndReturn()
+
+        restoration.emulateSavedInstanceStateRestore()
+
+        assertHelper(true)
+    }
+
+    @Test
+    fun `cancelar os contactos volta a pergunta`() {
+        val app = AppUnderTest(screen.compose, answers = FreshPrompt()).apply { open() }
+        app.verifyAndReturn()
+
+        app.click(R.string.helper_choose)
+        app.leave()
+        app.comeBack()
+        app.cancelContacts()
+
+        assertHelper(true)
+        // A lista já fechou: sair da app volta a contar.
+        app.leave()
+        app.comeBack()
+        assertHelper(false)
+    }
+
+    @Test
+    fun `depois de escolher diz quem ficou e Continuar segue para a outra pergunta`() {
+        val app = AppUnderTest(
+            screen.compose,
+            answers = FreshPrompt(),
+            collector = Collector(MemoryCollection(), AvailableSink),
+        ).apply { open() }
+        app.verifyAndReturn()
+
+        screen.compose.runOnUiThread { app.helper.chosen(PickedContact("Rui", "910000000")) }
+        screen.compose.waitForIdle()
+
+        screen.compose.onNodeWithText(string(R.string.helper_saved, "Rui")).assertExists()
+        screen.compose.onNodeWithText(string(R.string.consent_question)).assertDoesNotExist()
+        app.click(R.string.helper_continue)
+        assertHelper(false)
+        screen.compose.onNodeWithText(string(R.string.consent_question)).assertExists()
+    }
+
+    @Test
+    fun `no fim do exemplo pergunta quem ajuda e nunca pergunta por guardar`() {
+        val app = AppUnderTest(screen.compose, answers = FreshPrompt(), collector = withCheckedMessage())
+        app.navigation.open(Screen.TUTORIAL)
+        app.open()
+
+        app.finishExample()
+        assertHelper(true)
+        app.click(R.string.helper_later)
+
+        screen.compose.onNodeWithText(string(R.string.consent_question)).assertDoesNotExist()
+        screen.compose.onNodeWithText(string(R.string.home_verify)).assertExists()
+    }
+
+    @Test
+    fun `no fim do exemplo nao pergunta a quem ja tem familiar`() {
+        val relatives = MemoryRelatives().apply { save(SavedRelative("Rui", "910000000")) }
+        val app = AppUnderTest(screen.compose, relatives = relatives, answers = FreshPrompt())
+        app.navigation.open(Screen.TUTORIAL)
+        app.open()
+
+        app.finishExample()
+
+        assertHelper(false)
+    }
+
+    private fun AppUnderTest.finishExample() {
+        click(R.string.tutorial_letters_yes)
+        screen.compose.onNodeWithText(string(R.string.scam_family_example))
+            .performScrollTo()
+            .performTouchInput { longClick() }
+        screen.compose.waitForIdle()
+        click(R.string.tutorial_copy)
+        click(R.string.home_verify)
+        click(R.string.tutorial_start)
     }
 
     @Test

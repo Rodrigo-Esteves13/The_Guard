@@ -1,5 +1,6 @@
 package com.theguard.ui.tutorial
 
+import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -110,6 +111,11 @@ fun TutorialScreen(
         taps = 0
     }
 
+    // O voltar do telemóvel recua um passo; no primeiro, sai do exemplo como o resto da app.
+    BackHandler(enabled = step != TutorialStep.LETTERS) {
+        go(TutorialStep.entries[step.ordinal - 1])
+    }
+
     GuardScreen(modifier = modifier, scrollState = scrollState, header = { ExampleBand() }) {
         if (step != TutorialStep.RESULT) {
             val spoken = textsOf(step).map { stringResource(it) }.joinToString("\n")
@@ -132,6 +138,16 @@ fun TutorialScreen(
                         onClick = {
                             onStopListening()
                             onTextSize(next)
+                        },
+                    )
+                }
+                // Quem aumentou a mais tem como voltar atrás aqui mesmo.
+                if (textSize != TextSize.NORMAL) {
+                    BigTonalButton(
+                        R.string.tutorial_letters_smaller,
+                        onClick = {
+                            onStopListening()
+                            onTextSize(TextSize.entries[textSize.ordinal - 1])
                         },
                     )
                 }

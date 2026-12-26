@@ -334,7 +334,7 @@
     <string name="scams_note">A new scam may look different from these. If a message worries you, check it before you reply.</string>
     <string name="scams_footer">Did you already do what the message asked?</string>
     <string name="training_title">Practise</string>
-    <string name="training_position">Message %1$d of %2$d</string>
+    <string name="training_position">%1$d of %2$d</string>
     <string name="training_suspect">I\'m suspicious</string>
     <string name="training_looks_normal">Looks normal</string>
     <string name="training_scam_suspected">You were right to be suspicious. This one was a scam.</string>
@@ -343,7 +343,10 @@
     <string name="training_real_trusted">This one was a real message.</string>
     <string name="training_sign">What to notice</string>
     <string name="training_action">What to do</string>
-    <string name="training_next">Next</string>
+    <string name="training_next">See another message</string>
+    <string name="training_finish">Finish practising</string>
+    <string name="training_new">New message</string>
+    <string name="training_question">What do you think of this message?</string>
     <string name="training_end">You reached the end. When in doubt, stop and check another way.</string>
     <string name="training_again">Practise again</string>
     <string name="training_family_message">Dad, my phone fell in the water and I have no access to the bank. Can you transfer 380€ today to pay for the repair and a bill? I will pay you back tomorrow without fail.</string>

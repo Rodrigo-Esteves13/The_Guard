@@ -76,7 +76,10 @@ class TrainingTest {
             // A leitura diz o mesmo que o ecrã.
             app.click(R.string.speech_listen)
             assertTrue(app.voice.spoken.last().startsWith(string(reply(training, suspects))))
-            app.click(R.string.training_next)
+            val last = index == Training.messages.lastIndex
+            assertEquals(if (last) 0 else 1, count(R.string.training_next))
+            assertEquals(if (last) 1 else 0, count(R.string.training_finish))
+            app.click(if (last) R.string.training_finish else R.string.training_next)
         }
 
         assertEquals(1, count(R.string.training_end))
@@ -100,6 +103,23 @@ class TrainingTest {
         app.click(R.string.training_next)
         app.click(R.string.training_suspect)
         assertEquals(1, count(R.string.training_real_suspected))
+    }
+
+    @Test
+    fun `ao avancar aparecem nova mensagem e o numero, e a explicacao sai`() {
+        val app = AppUnderTest(screen.compose)
+        app.navigation.open(Screen.TRAINING)
+        app.open()
+        assertEquals(0, count(R.string.training_new))
+        assertEquals(1, count(R.string.training_question))
+
+        app.click(R.string.training_suspect)
+        app.click(R.string.training_next)
+
+        assertEquals(1, count(R.string.training_new))
+        assertEquals(1, count(R.string.training_position, 2, Training.messages.size))
+        assertEquals(1, count(R.string.training_question))
+        replies.forEach { assertEquals(0, count(it)) }
     }
 
     @Test

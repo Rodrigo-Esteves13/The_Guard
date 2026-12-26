@@ -1,5 +1,6 @@
 package com.theguard.ui.training
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -36,6 +37,9 @@ import com.theguard.ui.theme.GuardTheme
 /**
  * Modo treino: seis mensagens, uma a uma. A pessoa diz se desconfia e a app explica o que era.
  *
+ * O título da explicação depende do que a pessoa respondeu, sem dizer certo nem errado. A resposta
+ * só fica no ecrã.
+ *
  * Não há tempo contado nem pontuação, e nada é guardado nem enviado: estas mensagens não passam
  * pelo detetor nem pela recolha.
  *
@@ -50,9 +54,10 @@ fun TrainingScreen(
     onListen: (String) -> Unit = {},
     onStopListening: () -> Unit = {},
 ) {
-    // Em que mensagem se vai e se já se respondeu a ela. Mantêm-se ao rodar o telemóvel.
+    // Em que mensagem se vai, se já se respondeu a ela e o quê. Mantêm-se ao rodar o telemóvel.
     var index by rememberSaveable { mutableIntStateOf(0) }
     var answered by rememberSaveable { mutableStateOf(false) }
+    var suspected by rememberSaveable { mutableStateOf(false) }
     val current = Training.messages.getOrNull(index)
     val scrollState = rememberScrollState()
     val explanation = remember { BringIntoViewRequester() }
@@ -68,6 +73,11 @@ fun TrainingScreen(
         onStopListening()
         index = newIndex
         answered = newAnswered
+    }
+
+    fun answer(suspects: Boolean) {
+        suspected = suspects
+        change(index, true)
     }
 
     GuardScreen(
@@ -96,14 +106,14 @@ fun TrainingScreen(
                 val message = stringResource(current.message)
                 ListenControls(message, speech, onListen, onStopListening)
                 // Os dois iguais: a app não empurra para nenhuma das respostas.
-                BigButton(R.string.training_suspect, onClick = { change(index, true) })
-                BigButton(R.string.training_looks_normal, onClick = { change(index, true) })
+                BigButton(R.string.training_suspect, onClick = { answer(true) })
+                BigButton(R.string.training_looks_normal, onClick = { answer(false) })
             } else {
                 Column(modifier = Modifier.bringIntoViewRequester(explanation).announced()) {
-                    Explanation(current)
+                    Explanation(current, replyTo(current, suspected))
                 }
                 val spoken = listOf(
-                    stringResource(verdictOf(current)),
+                    stringResource(replyTo(current, suspected)),
                     stringResource(R.string.training_sign),
                     stringResource(current.sign),
                     stringResource(R.string.training_action),
@@ -129,15 +139,21 @@ private fun MessageCard(training: TrainingMessage) {
     }
 }
 
-private fun verdictOf(training: TrainingMessage): Int =
-    if (training.isScam) R.string.training_was_scam else R.string.training_was_real
+/** O que se diz a quem respondeu: o que a mensagem era, sem certo nem errado. */
+@StringRes
+private fun replyTo(training: TrainingMessage, suspected: Boolean): Int = when {
+    training.isScam && suspected -> R.string.training_scam_suspected
+    training.isScam -> R.string.training_scam_trusted
+    suspected -> R.string.training_real_suspected
+    else -> R.string.training_real_trusted
+}
 
 /** O que era, o sinal a reparar e o que fazer. Sem certo nem errado. */
 @Composable
-private fun Explanation(training: TrainingMessage) {
+private fun Explanation(training: TrainingMessage, @StringRes reply: Int) {
     ContentCard {
         Text(
-            text = stringResource(verdictOf(training)),
+            text = stringResource(reply),
             style = MaterialTheme.typography.headlineSmall,
             modifier = Modifier.semantics { heading() },
         )

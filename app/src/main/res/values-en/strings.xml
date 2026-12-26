@@ -334,8 +334,10 @@
     <string name="training_position">Message %1$d of %2$d</string>
     <string name="training_suspect">I\'m suspicious</string>
     <string name="training_looks_normal">Looks normal</string>
-    <string name="training_was_scam">This one was a scam.</string>
-    <string name="training_was_real">This one was a real message.</string>
+    <string name="training_scam_suspected">You were right to be suspicious. This one was a scam.</string>
+    <string name="training_scam_trusted">This one was a scam. Next time, notice this sign.</string>
+    <string name="training_real_suspected">This one was real. Being suspicious and checking does no harm.</string>
+    <string name="training_real_trusted">This one was a real message.</string>
     <string name="training_sign">What to notice</string>
     <string name="training_action">What to do</string>
     <string name="training_next">Next</string>

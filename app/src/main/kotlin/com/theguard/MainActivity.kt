@@ -10,8 +10,12 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.theguard.appearance.AppAppearance
 import com.theguard.appearance.AppearanceSetting
+import com.theguard.appearance.TextSizeSetting
 import com.theguard.arena.loadBundledArena
 import com.theguard.collect.collectorFor
 import com.theguard.detect.chosenDetector
@@ -87,8 +91,10 @@ class MainActivity : ComponentActivity() {
         if (isNewShare(recreated = savedInstanceState != null, intentFlags = intent.flags)) {
             handleShare(intent)
         }
+        // Muda logo no ecrã, sem recriar a janela.
+        var textSize by mutableStateOf(TextSizeSetting.read(this))
         setContent {
-            GuardTheme(appearance) {
+            GuardTheme(appearance, textSize) {
                 GuardApp(
                     navigation = navigation,
                     analysis = viewModel,
@@ -101,6 +107,11 @@ class MainActivity : ComponentActivity() {
                     onLanguage = { LanguageSetting.choose(this, it) },
                     appearance = appearance,
                     onAppearance = { AppearanceSetting.choose(this, it) },
+                    textSize = textSize,
+                    onTextSize = {
+                        textSize = it
+                        TextSizeSetting.save(this, it)
+                    },
                 )
             }
         }

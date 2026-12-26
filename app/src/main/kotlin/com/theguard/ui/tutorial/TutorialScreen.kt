@@ -25,6 +25,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -32,6 +33,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.theguard.R
+import com.theguard.appearance.MAX_FONT_SCALE
+import com.theguard.appearance.TextSize
 import com.theguard.speech.SpeechState
 import com.theguard.ui.analysis.CardTitle
 import com.theguard.ui.common.BigButton
@@ -52,10 +55,11 @@ private const val TAPS_FOR_HINT = 1
 private const val TAPS_FOR_HELP = 2
 
 /** Os passos do exemplo, um por ecrã. */
-internal enum class TutorialStep { PRESS, CHOOSE, VERIFY, RESULT }
+internal enum class TutorialStep { LETTERS, PRESS, CHOOSE, VERIFY, RESULT }
 
 /** O que se diz em cada passo, no ecrã e em voz alta. */
 private fun textsOf(step: TutorialStep): List<Int> = when (step) {
+    TutorialStep.LETTERS -> listOf(R.string.tutorial_letters, R.string.tutorial_letters_sample)
     TutorialStep.PRESS -> listOf(R.string.tutorial_press)
     TutorialStep.CHOOSE -> listOf(R.string.tutorial_choose)
     TutorialStep.VERIFY -> listOf(R.string.tutorial_verify)
@@ -72,6 +76,7 @@ private fun textsOf(step: TutorialStep): List<Int> = when (step) {
  * transferência (a pessoa pode lá ter uma mensagem verdadeira), não passa pelo detetor nem pela
  * recolha e não guarda nada.
  *
+ * @param textSize o tamanho da letra escolhido; o primeiro passo deixa aumentá-lo.
  * @param onExit "Sair do exemplo".
  * @param onStart "Começar", no fim.
  */
@@ -83,8 +88,10 @@ fun TutorialScreen(
     speech: SpeechState = SpeechState.IDLE,
     onListen: (String) -> Unit = {},
     onStopListening: () -> Unit = {},
+    textSize: TextSize = TextSize.NORMAL,
+    onTextSize: (TextSize) -> Unit = {},
 ) {
-    var step by rememberSaveable { mutableStateOf(TutorialStep.PRESS) }
+    var step by rememberSaveable { mutableStateOf(TutorialStep.LETTERS) }
     var taps by rememberSaveable { mutableIntStateOf(0) }
     val scrollState = rememberScrollState()
     LaunchedEffect(step) { scrollState.animateScrollTo(0) }
@@ -103,6 +110,26 @@ fun TutorialScreen(
             ListenControls(spoken, speech, onListen, onStopListening)
         }
         when (step) {
+            TutorialStep.LETTERS -> {
+                // No tamanho do texto normal, que é o que mais muda com a escolha.
+                Text(
+                    text = stringResource(R.string.tutorial_letters_sample),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                BigButton(R.string.tutorial_letters_yes, onClick = { go(TutorialStep.PRESS) })
+                // No máximo já não há para onde aumentar.
+                val next = TextSize.entries.getOrNull(textSize.ordinal + 1)
+                if (next != null && LocalDensity.current.fontScale < MAX_FONT_SCALE) {
+                    BigTonalButton(
+                        R.string.tutorial_letters_bigger,
+                        onClick = {
+                            onStopListening()
+                            onTextSize(next)
+                        },
+                    )
+                }
+            }
+
             TutorialStep.PRESS -> {
                 Bubble(onTap = { taps++ }, onLongPress = { go(TutorialStep.CHOOSE) })
                 Column(modifier = Modifier.announced()) {
@@ -136,7 +163,7 @@ fun TutorialScreen(
                     style = MaterialTheme.typography.titleLarge,
                 )
                 BigButton(R.string.tutorial_start, onClick = onStart)
-                BigTonalButton(R.string.tutorial_again, onClick = { go(TutorialStep.PRESS) })
+                BigTonalButton(R.string.tutorial_again, onClick = { go(TutorialStep.LETTERS) })
             }
         }
         // No fim, "Começar" já sai do exemplo.

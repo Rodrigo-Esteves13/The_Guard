@@ -10,7 +10,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -32,26 +34,30 @@ fun ConfirmDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    // Uma janela nova volta à letra do telemóvel: leva a da app.
+    val density = LocalDensity.current
     Dialog(onDismissRequest = onDismiss) {
-        Surface(
-            shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        ) {
-            Column(
-                modifier = Modifier
-                    .verticalScroll(rememberScrollState())
-                    .padding(DialogPadding),
-                verticalArrangement = Arrangement.spacedBy(ItemSpacing),
+        CompositionLocalProvider(LocalDensity provides density) {
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
             ) {
-                Text(text = stringResource(question), style = MaterialTheme.typography.titleLarge)
-                BigButton(R.string.confirm_no, onClick = onDismiss)
-                BigTonalButton(
-                    confirm,
-                    onClick = {
-                        onDismiss()
-                        onConfirm()
-                    },
-                )
+                Column(
+                    modifier = Modifier
+                        .verticalScroll(rememberScrollState())
+                        .padding(DialogPadding),
+                    verticalArrangement = Arrangement.spacedBy(ItemSpacing),
+                ) {
+                    Text(text = stringResource(question), style = MaterialTheme.typography.titleLarge)
+                    BigButton(R.string.confirm_no, onClick = onDismiss)
+                    BigTonalButton(
+                        confirm,
+                        onClick = {
+                            onDismiss()
+                            onConfirm()
+                        },
+                    )
+                }
             }
         }
     }

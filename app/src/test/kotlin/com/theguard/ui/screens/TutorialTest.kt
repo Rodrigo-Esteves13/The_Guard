@@ -9,6 +9,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import com.theguard.R
+import com.theguard.appearance.TextSize
 import com.theguard.collect.Collector
 import com.theguard.collect.NoDatabase
 import com.theguard.core.detect.Analysis
@@ -66,6 +67,7 @@ class TutorialTest {
         app.click(R.string.tutorial_try)
         assertTrue(store.isAnswered())
         assertEquals(1, count(R.string.tutorial_example))
+        app.click(R.string.tutorial_letters_yes)
         hold()
         assertEquals(1, count(R.string.tutorial_choose))
         app.click(R.string.tutorial_copy)
@@ -83,10 +85,26 @@ class TutorialTest {
     }
 
     @Test
+    fun `quero maior aumenta logo ate ao maximo`() {
+        val app = AppUnderTest(screen.compose)
+        app.navigation.open(Screen.TUTORIAL)
+        app.open()
+
+        app.click(R.string.tutorial_letters_bigger)
+        assertEquals(TextSize.LARGER, app.textSize)
+        app.click(R.string.tutorial_letters_bigger)
+
+        assertEquals(TextSize.LARGEST, app.textSize)
+        assertEquals(1, count(R.string.tutorial_letters))
+        assertEquals(0, count(R.string.tutorial_letters_bigger))
+    }
+
+    @Test
     fun `quem so toca le como premir e a segunda vez pode pedir ajuda`() {
         val app = AppUnderTest(screen.compose)
         app.navigation.open(Screen.TUTORIAL)
         app.open()
+        app.click(R.string.tutorial_letters_yes)
 
         app.click(R.string.scam_family_example)
         assertEquals(1, count(R.string.tutorial_hold))

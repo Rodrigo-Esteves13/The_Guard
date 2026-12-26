@@ -11,6 +11,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.theguard.appearance.AppAppearance
+import com.theguard.appearance.TextSize
 import com.theguard.R
 import com.theguard.collect.Consent
 import com.theguard.language.AppLanguage
@@ -25,7 +26,7 @@ import com.theguard.ui.consent.PrivacyNotice
 import com.theguard.ui.theme.GuardTheme
 
 /**
- * Definições, por esta ordem: o familiar a quem ligar, a língua, o aspeto, a voz, se as mensagens são
+ * Definições, por esta ordem: o familiar a quem ligar, a língua, o aspeto, o tamanho da letra, a voz, se as mensagens são
  * guardadas, informação sobre a app e, no fim, a comparação das duas abordagens. Cada escolha é
  * uma opção grande, e a que está escolhida tem um visto.
  *
@@ -49,6 +50,8 @@ fun SettingsScreen(
     onAppearance: (AppAppearance) -> Unit = {},
     onOpenArena: () -> Unit = {},
     speech: SpeechState = SpeechState.IDLE,
+    textSize: TextSize = TextSize.NORMAL,
+    onTextSize: (TextSize) -> Unit = {},
 ) {
     GuardScreen(modifier = modifier, onBack = onBack) {
         ScreenHeader(title = R.string.settings_title, icon = R.drawable.ic_settings)
@@ -72,6 +75,20 @@ fun SettingsScreen(
                 }
                 Choice(R.string.appearance_dark, appearance == AppAppearance.DARK) {
                     onAppearance(AppAppearance.DARK)
+                }
+            }
+        }
+        ContentCard {
+            SectionTitle(R.string.settings_text_size)
+            Choices {
+                Choice(R.string.text_size_normal, textSize == TextSize.NORMAL) {
+                    onTextSize(TextSize.NORMAL)
+                }
+                Choice(R.string.text_size_larger, textSize == TextSize.LARGER) {
+                    onTextSize(TextSize.LARGER)
+                }
+                Choice(R.string.text_size_largest, textSize == TextSize.LARGEST) {
+                    onTextSize(TextSize.LARGEST)
                 }
             }
         }

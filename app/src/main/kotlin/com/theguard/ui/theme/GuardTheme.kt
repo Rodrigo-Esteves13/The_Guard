@@ -7,12 +7,16 @@ import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.theguard.appearance.AppAppearance
+import com.theguard.appearance.TextSize
+import com.theguard.appearance.fontScaleFor
 
 // A app é para quem vê pior: o texto parte bem maior do que o normal e continua a crescer com a
 // definição do telemóvel. Tamanho da letra e altura da linha, do mais pequeno ao maior.
@@ -33,9 +37,15 @@ private val LocalDark = staticCompositionLocalOf { false }
 /**
  * Cores, letras e formas da app. É clara por omissão, mesmo com o telemóvel em modo escuro: letra
  * escura em fundo claro lê-se melhor (decisão 0029).
+ *
+ * @param textSize o tamanho da letra escolhido na app, que se soma ao do telemóvel.
  */
 @Composable
-fun GuardTheme(appearance: AppAppearance = AppAppearance.LIGHT, content: @Composable () -> Unit) {
+fun GuardTheme(
+    appearance: AppAppearance = AppAppearance.LIGHT,
+    textSize: TextSize = TextSize.NORMAL,
+    content: @Composable () -> Unit,
+) {
     val dark = appearance == AppAppearance.DARK
     val colors = if (dark) DarkColors else LightColors
     val typography = guardTypography()
@@ -45,7 +55,9 @@ fun GuardTheme(appearance: AppAppearance = AppAppearance.LIGHT, content: @Compos
         medium = MediumCorner,
         large = LargeCorner,
     )
-    CompositionLocalProvider(LocalDark provides dark) {
+    val phone = LocalDensity.current
+    val density = Density(phone.density, fontScaleFor(phone.fontScale, textSize))
+    CompositionLocalProvider(LocalDark provides dark, LocalDensity provides density) {
         MaterialTheme(colorScheme = colors, typography = typography, shapes = shapes, content = content)
     }
 }

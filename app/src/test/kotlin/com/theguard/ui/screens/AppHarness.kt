@@ -6,6 +6,9 @@ import android.content.ClipboardManager
 import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.theguard.appearance.TextSize
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.onNodeWithText
@@ -65,6 +68,8 @@ internal class AppUnderTest(
         onAnalyzed = collector::onAnalyzed,
     )
     val voice = SilentEngine()
+    var textSize by mutableStateOf(TextSize.NORMAL)
+        private set
     val helper = HelperViewModel(relatives, answers)
     private val guide = ScamGuide(progress)
     private val speaker = Speaker(voice)
@@ -81,7 +86,7 @@ internal class AppUnderTest(
     fun open() {
         compose.setContent {
             backs = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
-            GuardTheme {
+            GuardTheme(textSize = textSize) {
                 GuardApp(
                     navigation = navigation,
                     analysis = analysis,
@@ -92,6 +97,8 @@ internal class AppUnderTest(
                     helper = helper,
                     tutorial = tutorial,
                     onLanguage = {},
+                    textSize = textSize,
+                    onTextSize = { textSize = it },
                 )
             }
         }

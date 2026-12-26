@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.theguard.appearance.AppAppearance
+import com.theguard.appearance.TextSize
 import com.theguard.R
 import com.theguard.collect.Collector
 import com.theguard.collect.Consent
@@ -108,6 +109,8 @@ fun GuardApp(
     onLanguage: (AppLanguage) -> Unit,
     appearance: AppAppearance = AppAppearance.LIGHT,
     onAppearance: (AppAppearance) -> Unit = {},
+    textSize: TextSize = TextSize.NORMAL,
+    onTextSize: (TextSize) -> Unit = {},
 ) {
     fun goHome() {
         // Mudar de ecrã cala a leitura em voz alta.
@@ -268,6 +271,8 @@ fun GuardApp(
                             onLanguage = onLanguage,
                             appearance = appearance,
                             onAppearance = onAppearance,
+                            textSize = textSize,
+                            onTextSize = onTextSize,
                             canCollect = collector.available,
                             consent = collector.consent,
                             onConsent = collector::choose,
@@ -369,6 +374,8 @@ fun GuardApp(
 
                         Screen.TUTORIAL -> TutorialScreen(
                             modifier = pane,
+                            textSize = textSize,
+                            onTextSize = onTextSize,
                             onExit = ::stepBack,
                             onStart = ::goHome,
                             speech = speaker.state,

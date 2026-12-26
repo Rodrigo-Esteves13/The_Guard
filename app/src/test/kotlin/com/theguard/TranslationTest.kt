@@ -13,8 +13,8 @@ class TranslationTest {
     // %1$s, %2$d e semelhantes: os espaços que a app preenche.
     private val placeholder = Regex("""%\d+\$[sd]""")
 
-    // Nomes próprios, iguais nas duas línguas.
-    private val sameInBothLanguages = setOf("arena_bayes_title")
+    // Nomes próprios e palavras que se escrevem da mesma forma nas duas línguas.
+    private val sameInBothLanguages = setOf("arena_bayes_title", "text_size_normal")
 
     private fun placeholders(text: String): List<String> =
         placeholder.findAll(text).map { it.value }.sorted().toList()

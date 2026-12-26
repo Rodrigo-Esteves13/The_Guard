@@ -465,4 +465,12 @@
     <string name="tutorial_start">Começar</string>
     <string name="tutorial_again">Experimentar outra vez</string>
     <string name="tutorial_exit">Sair do exemplo</string>
+    <string name="settings_text_size">Tamanho da letra</string>
+    <string name="text_size_normal">Normal</string>
+    <string name="text_size_larger">Maior</string>
+    <string name="text_size_largest">Muito maior</string>
+    <string name="tutorial_letters">Lê bem estas letras?</string>
+    <string name="tutorial_letters_sample">Os conselhos aparecem com este tamanho.</string>
+    <string name="tutorial_letters_yes">Sim, leio bem</string>
+    <string name="tutorial_letters_bigger">Quero maior</string>
 </resources>

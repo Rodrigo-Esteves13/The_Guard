@@ -593,9 +593,9 @@ isto é, de mensagens que não tinha visto no treino.
 - São 100 mensagens e três autores: cada mensagem vale 2 pontos percentuais. Com outros autores
   os números seriam outros.
 - O desenvolvimento foi escrito por uma só pessoa.
-- A IA viu as mensagens de teste antes de haver regras, ao copiá-las para `data/teste/` a 29/11
-  (está no registo de uso de IA do autor, que não está neste repositório). As regras foram escritas depois, só com o desenvolvimento, mas
-  o teste não ficou perfeitamente isolado.
+- As mensagens de teste foram vistas antes de haver regras, ao serem copiadas para `data/teste/` a
+  29/11. As regras foram escritas depois, só com o desenvolvimento, mas o teste não ficou
+  perfeitamente isolado.
 - Antes de congelar o teste, seis mensagens quase iguais às de desenvolvimento foram reescritas
   pelos autores. Isto torna o teste mais exigente.
 - Os tempos são do computador, não do telemóvel.
@@ -799,8 +799,8 @@ o botão de ligar e os ecrãs, só em parte (ver "Testes que abrem ecrãs").
   teste). Na app já não decidem, mas um motivo só aparece se a regra o encontrar.
 - A comparação é desigual: as regras foram afinadas com as mensagens de desenvolvimento e o
   Naive Bayes não.
-- O teste tem 100 mensagens de três autores, e a IA viu-as antes de haver regras (ver "Resultados
-  no conjunto de teste").
+- O teste tem 100 mensagens de três autores, vistas antes de haver regras (ver "Resultados no
+  conjunto de teste").
 - O passo 3 da regra de decisão olha só para os falsos alarmes. Uma abordagem com 15 burlas a
   menos e 6 falsos alarmes a menos ganharia. A regra fica como foi escrita, antes do teste.
 - A limpeza do texto antes de o guardar não apanha tudo (ver "Base de dados"). Se a app for

@@ -87,7 +87,7 @@ export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk"
 sh gradlew test
 ```
 
-Na versão 0.3.0 são 628 testes: 215 no `core` e 413 na `app`.
+Na versão 0.3.0 são 642 testes: 215 no `core` e 427 na `app`.
 
 #### Testes que abrem ecrãs
 
@@ -100,6 +100,8 @@ no APK). Estão em `app/src/test/kotlin/com/theguard/ui/screens/`:
 | `AnalysisScreenTest` | Um alerta mostra o aviso e os motivos; «sem sinais» pede para confirmar por outro canal e nunca diz «seguro» |
 | `FamilyCheckFlowTest` | «É mesmo da família?» mantém a pergunta depois de ir ao guia e voltar (a app inteira, com armazéns em memória) |
 | `KnownScamsScreenTest` | Abrir um cartão muda o estado dito ao TalkBack («Fechado» para «Aberto») e só um fica aberto |
+| `SpokenVerdictTest` | O veredito, as três ordens e o último passo do exemplo vão no nome de um painel, que o TalkBack diz |
+| `PartTwoTest` | A ajuda do exemplo ao fim de dez segundos, o "nada copiado" que sai ao deixar o início e a pré-visualização sem caracteres invisíveis |
 | `TutorialTest` | O exemplo do princípio ao fim: não toca na área de transferência nem guarda nada; a oferta aparece uma vez e não a quem chega por partilha; a mensagem do exemplo dá alerta |
 | `TextSizeTest` | A letra escolhida soma-se à do telemóvel e não passa do dobro |
 | `AutoReadTest` | A leitura automática está desligada por omissão, não repete nem lê a mensagem e cala-se com o TalkBack |
@@ -146,7 +148,8 @@ O telemóvel precisa de Android 8.0 ou superior.
 
 1. Abrir o APK e, quando o Android pedir, permitir a instalação de apps desconhecidas à aplicação
    que o abriu. Depois de instalar, voltar a tirar essa permissão.
-2. Abrir "O Segurança" pelo ícone.
+2. Abrir "O Segurança" pelo ícone. Na primeira abertura a app pergunta "Vamos experimentar uma
+   vez?": carregar em "Experimentar" e fazer o exemplo com a pessoa (não envia nem guarda nada).
 3. Copiar com a pessoa uma mensagem de ensaio (ver o passo 5) e carregar em "Já copiei:
    verificar". Ao voltar ao início, a app pergunta "Quem o ajuda?": escolher com a pessoa quem
    deve ser contactado. A segunda pessoa só se escolhe depois da primeira, em "Definições e
@@ -177,6 +180,7 @@ primeira análise a app pergunta se pode guardar as mensagens: escolher "Não gu
 
 | Passo | Fazer | Resultado |
 |---|---|---|
+| 0 | Abrir pelo ícone numa instalação nova, "Experimentar", "Sim, leio bem", premir a mensagem a fingir, "Copiar", "Já copiei: verificar", "Começar" | Acaba com "A app avisava assim:" e o alerta de exemplo |
 | 1 | Partilhar de uma app de notas, ou colar: "Olá, quero ficar com o sofá. Para receber o dinheiro, tem de carregar em aceitar na aplicação MB WAY ainda hoje." | "Cuidado: pode ser burla", com dois motivos (o do MB WAY e o da pressa) e o conselho "Não aceite o pedido. Para receber dinheiro não tem de aceitar nada." |
 | 2 | "Ouvir em voz alta" | Lê o resultado, não a mensagem |
 | 3 | Analisar "Levas o pão para o jantar?" | "Sem sinais detetados" |
@@ -207,7 +211,7 @@ guardada, e o ecrã diz-o.
 - **Experimentar com um exemplo:** na primeira abertura pelo ícone a app pergunta "Vamos
   experimentar uma vez?" (uma só vez; nunca a quem chega por uma partilha nem com o guia a meio).
   Pergunta se as letras se leem bem, pede para premir uma mensagem a fingir e escolher "Copiar",
-  e para carregar no botão azul. Não toca na área de transferência, não passa pelo detetor e não
+  e para carregar em "Já copiei: verificar". Não toca na área de transferência, não passa pelo detetor e não
   guarda nada. Volta a abrir-se em "Aprender e treinar" e em "Como é que copio?".
 - **Tamanho da letra:** nas definições, "Normal", "Maior" ou "Muito maior". Soma-se ao do
   telemóvel e o total não passa do dobro da letra normal.
@@ -336,8 +340,8 @@ superior não aparece na miniatura dos ecrãs recentes. Sem consentimento (ou se
 a mensagem fica só em memória. Só sai do telemóvel se a pessoa carregar em "Enviar a um familiar"
 e escolher a quem, ou em "Enviar SMS a" e a enviar na app de mensagens: vai sem os links, emails, códigos e palavras-passe que a app reconhece, mas os
 nomes e os telefones ficam. A app não lê a lista de contactos: o Android só entrega o contacto que
-a pessoa escolher. No telemóvel fica o passo do guia "Já caí numa burla", a língua e a velocidade
-da voz, o familiar ou os dois familiares guardados nas definições (nome e número), a indicação de que já se verificou uma
+a pessoa escolher. No telemóvel fica o passo do guia "Já caí numa burla", a língua, o aspeto, o tamanho
+da letra, a velocidade da voz e a leitura automática, as perguntas do início já respondidas, o familiar ou os dois familiares guardados nas definições (nome e número), a indicação de que já se verificou uma
 mensagem (sem o texto), a resposta sobre guardar mensagens e, para quem disse que sim, o que está
 descrito em "Base de dados". Nada disto vai para cópias de segurança. As aplicações de controlo remoto são procuradas só pelos nove identificadores
 da lista, declarados um a um no manifesto, e o resultado não é guardado; a app não vê as outras
@@ -905,7 +909,7 @@ conjuntos (o texto é comparado sem contar maiúsculas nem espaços). Com um err
 
 | O que se afirma | Como confirmar |
 |---|---|
-| Os testes passam | `.\gradlew.bat test` (215 no `core` e 385 na app a 24/12/2026, 0 falhas) |
+| Os testes passam | `.\gradlew.bat test` (215 no `core` e 427 na app a 26/12/2026, 0 falhas) |
 | A app compila e não tem erros de análise estática | `.\gradlew.bat assembleDebug lintDebug` |
 | O modelo da app corresponde ao desenvolvimento | `.\gradlew.bat :core:checkModel` |
 | Os números do teste | `resultados/teste.txt`; repetir num clone no commit `64d1fba` (ver "Confirmar o resultado final") |

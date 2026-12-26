@@ -40,7 +40,7 @@
     <string name="result_alert_advice">Before you reply or pay, check using a number you already had. Never use the one in the message.</string>
     <string name="result_advice_family">If the message says it is from a relative, call their old number, the one you had already saved. Do not use the new number or the one in the message.</string>
     <string name="result_advice_blackmail">Do not pay. Talk to a relative or the police now.</string>
-    <string name="result_advice_remote">Do not install anything. If you already did, turn off Wi-Fi and mobile data and call your bank.</string>
+    <string name="result_advice_remote">Do not install anything. If you already did, turn off Wi-Fi and mobile data and call your bank on the number printed on your card.</string>
     <string name="result_advice_code">Do not give the code to anyone, not even to someone who says they are from the bank.</string>
     <string name="result_advice_mbway">Do not accept the request. You do not have to accept anything to receive money.</string>
     <string name="result_advice_general_words">The app found no clear sign and may be wrong. Before you reply or pay, confirm using a number you already had.</string>
@@ -56,7 +56,7 @@
     <string name="result_real_think">I think this message is genuine</string>
     <string name="result_real_how">Confirm before you reply: call the person or the company on the number you already had, never the one in the message.</string>
     <string name="result_real_confirmed">I have checked: it is genuine</string>
-    <string name="result_real_thanks">Thank you. If you become suspicious later, stop and call your bank.</string>
+    <string name="result_real_thanks">Thank you. If you become suspicious later, stop and call your bank on the number printed on your card.</string>
     <string name="result_report_title">Do you want to report it?</string>
     <string name="result_report_body">If it is a scam, you can report it even if you did not pay. It may help the police. Do not delete the message: it is the evidence.</string>
     <string name="result_share">Send to a relative</string>

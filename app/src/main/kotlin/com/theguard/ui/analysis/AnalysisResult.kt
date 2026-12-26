@@ -356,7 +356,7 @@ internal fun lineText(line: Line): String = when (line) {
 
 /** Um motivo por linha, com um ponto à frente. O texto que passa de linha fica alinhado. */
 @Composable
-internal fun SignalList(signals: List<Signal>) {
+internal fun SignalList(signals: List<Signal>, forms: Map<String, String> = emptyMap()) {
     // O ponto fica a meio da primeira linha, mesmo com a letra grande.
     val line = with(LocalDensity.current) { MaterialTheme.typography.bodyLarge.lineHeight.toDp() }
     val bulletTop = ((line - BulletSize) / 2).coerceAtLeast(0.dp)
@@ -369,7 +369,7 @@ internal fun SignalList(signals: List<Signal>) {
                     .background(LocalContentColor.current, CircleShape),
             )
             Text(
-                text = lineText(signalLine(signal)),
+                text = lineText(signalLine(signal, forms)),
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.weight(1f),
             )

@@ -43,7 +43,7 @@
     <string name="result_alert_advice">Antes de responder ou pagar, confirme por um número que já tinha. Nunca use o da mensagem.</string>
     <string name="result_advice_family">Se a mensagem diz ser de um familiar, ligue para o número antigo dele, que já tinha guardado. Não use o número novo nem o da mensagem.</string>
     <string name="result_advice_blackmail">Não pague. Fale já com um familiar ou com a polícia.</string>
-    <string name="result_advice_remote">Não instale nada. Se já instalou, desligue o Wi-Fi e os dados móveis e ligue ao banco.</string>
+    <string name="result_advice_remote">Não instale nada. Se já instalou, desligue o Wi-Fi e os dados móveis e ligue ao banco pelo número que está no seu cartão.</string>
     <string name="result_advice_code">Não diga o código a ninguém, nem a quem diga ser do banco.</string>
     <string name="result_advice_mbway">Não aceite o pedido. Para receber dinheiro não tem de aceitar nada.</string>
     <string name="result_advice_general_words">A app não encontrou um sinal claro e pode estar enganada. Antes de responder ou pagar, confirme por um número que já tinha.</string>
@@ -62,7 +62,7 @@
     <string name="result_real_think">Acho que esta mensagem é verdadeira</string>
     <string name="result_real_how">Confirme antes de responder: ligue à pessoa ou à empresa para o número que já tinha, nunca para o da mensagem.</string>
     <string name="result_real_confirmed">Já confirmei: é verdadeira</string>
-    <string name="result_real_thanks">Obrigado. Se depois desconfiar, pare e ligue ao seu banco.</string>
+    <string name="result_real_thanks">Obrigado. Se depois desconfiar, pare e ligue ao seu banco pelo número que está no seu cartão.</string>
     <string name="result_report_title">Quer fazer queixa?</string>
     <string name="result_report_body">Se for burla, pode fazer queixa mesmo sem ter pago. Pode ajudar a polícia. Não apague a mensagem: é a prova.</string>
     <string name="result_share">Enviar a um familiar</string>

@@ -50,6 +50,7 @@ internal fun ArenaFeedback(
     problem: ArenaProblem?,
     result: SideBySide?,
     modifier: Modifier = Modifier,
+    forms: Map<String, String> = emptyMap(),
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(ItemSpacing)) {
         Column(
@@ -71,6 +72,7 @@ internal fun ArenaFeedback(
                 about = R.string.arena_bayes_about,
                 analysis = result.bayes,
                 evaluated = result.bayesEvaluated,
+                forms = forms,
             )
         }
     }
@@ -125,6 +127,7 @@ private fun ApproachCard(
     @StringRes about: Int,
     analysis: Analysis,
     evaluated: Boolean = true,
+    forms: Map<String, String> = emptyMap(),
 ) {
     // O TalkBack lê o cartão de uma vez.
     val oneBlock = Modifier.semantics(mergeDescendants = true) {}
@@ -136,7 +139,7 @@ private fun ApproachCard(
         ) {
             CardHeader(title, R.string.arena_verdict_alert)
             SectionTitle(R.string.result_reasons_title)
-            SignalList(analysis.signals)
+            SignalList(analysis.signals, forms)
             NoteList(analysis.notes)
             About(about)
         }
@@ -149,7 +152,7 @@ private fun ApproachCard(
             CardHeader(title, verdict)
             if (analysis.weakSignals.isNotEmpty()) {
                 SectionTitle(R.string.result_weak_signals_title)
-                SignalList(analysis.weakSignals)
+                SignalList(analysis.weakSignals, forms)
             }
             NoteList(analysis.notes)
             About(about)

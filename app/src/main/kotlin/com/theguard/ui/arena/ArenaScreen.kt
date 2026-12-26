@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.theguard.R
+import com.theguard.ui.analysis.originalForms
 import com.theguard.core.detect.Analysis
 import com.theguard.core.detect.Signal
 import com.theguard.core.detect.SideBySide
@@ -105,6 +106,8 @@ fun ArenaScreen(
                 problem = state.problem,
                 result = state.result,
                 modifier = Modifier.fillMaxWidth(),
+                // Para os motivos mostrarem as palavras com os acentos que a mensagem tem.
+                forms = remember(state.message) { originalForms(state.message) },
             )
         }
         if (state.result != null) {

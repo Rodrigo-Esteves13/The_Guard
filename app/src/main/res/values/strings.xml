@@ -457,8 +457,9 @@
     <string name="tutorial_try">Experimentar</string>
     <string name="tutorial_skip">Agora não</string>
     <string name="tutorial_example">Exemplo</string>
-    <string name="tutorial_press">Carregue na mensagem com o dedo e não largue.</string>
-    <string name="tutorial_hold">Deixe o dedo quieto em cima da mensagem, até aparecer «Copiar».</string>
+    <string name="tutorial_press">Ponha o dedo em cima da mensagem e deixe-o ficar.</string>
+    <string name="tutorial_holding">Isso, não largue…</string>
+    <string name="tutorial_released">Largou cedo. Ponha o dedo outra vez e deixe-o ficar.</string>
     <string name="tutorial_hold_talkback">Toque duas vezes e, na segunda, não largue.</string>
     <string name="tutorial_show_me">Não consigo, mostre-me</string>
     <string name="tutorial_choose">Agora escolha «Copiar».</string>

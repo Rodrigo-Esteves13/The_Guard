@@ -1,6 +1,12 @@
 package com.theguard.ui.screens
 
 import android.app.Application
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import com.theguard.ui.tutorial.TutorialScreen
+import com.theguard.ui.theme.GuardTheme
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.junit4.StateRestorationTester
+import androidx.compose.ui.geometry.Offset
 import android.content.ClipboardManager
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithText
@@ -44,7 +50,7 @@ class TutorialTest {
     private fun hold() {
         screen.compose.onNodeWithText(string(R.string.scam_family_example))
             .performScrollTo()
-            .performTouchInput { longClick() }
+            .performTouchInput { longClick(durationMillis = 1_500) }
         screen.compose.waitForIdle()
     }
 
@@ -130,22 +136,90 @@ class TutorialTest {
         assertEquals(Screen.HOME, app.navigation.screen)
     }
 
-    @Test
-    fun `quem so toca le como premir e a segunda vez pode pedir ajuda`() {
+    private fun openPress(): AppUnderTest {
         val app = AppUnderTest(screen.compose)
         app.navigation.open(Screen.TUTORIAL)
         app.open()
         app.click(R.string.tutorial_letters_yes)
+        return app
+    }
 
-        app.click(R.string.scam_family_example)
-        assertEquals(1, count(R.string.tutorial_hold))
-        assertEquals(0, count(R.string.tutorial_show_me))
-        app.click(R.string.scam_family_example)
+    private fun bubble() = screen.compose.onNodeWithText(
+        string(R.string.scam_family_example),
+        substring = true,
+    )
+
+    @Test
+    fun `largar cedo diz logo o que faltou, e nao consigo esta la desde o inicio`() {
+        val app = openPress()
+        assertEquals(1, count(R.string.tutorial_show_me))
+        assertEquals(0, count(R.string.tutorial_released))
+
+        bubble().performScrollTo().performTouchInput { longClick(durationMillis = 600) }
+        screen.compose.waitForIdle()
+
+        assertEquals(1, count(R.string.tutorial_released))
+        assertEquals(0, count(R.string.tutorial_press))
         app.click(R.string.tutorial_show_me)
-
         assertEquals(1, count(R.string.tutorial_choose))
         app.click(R.string.tutorial_exit)
         assertEquals(Screen.HOME, app.navigation.screen)
+    }
+
+    @Test
+    fun `com o dedo em cima diz para nao largar e um tremor nao conta como falha`() {
+        openPress()
+        screen.compose.mainClock.autoAdvance = false
+        bubble().performTouchInput {
+            down(center)
+            moveBy(Offset(30f, 30f))
+        }
+        screen.compose.mainClock.advanceTimeBy(300)
+        assertEquals(1, count(R.string.tutorial_holding))
+
+        screen.compose.mainClock.advanceTimeBy(1_000)
+        screen.compose.mainClock.autoAdvance = true
+        screen.compose.waitForIdle()
+
+        assertEquals(1, count(R.string.tutorial_choose))
+        assertEquals(0, count(R.string.tutorial_released))
+    }
+
+    @Test
+    fun `ao pousar o dedo a frase sai, e a mensagem nunca muda de sitio`() {
+        openPress()
+        bubble().performScrollTo()
+        fun top() = screen.compose.onNodeWithText(
+            string(R.string.scam_family_example),
+            substring = true,
+            useUnmergedTree = true,
+        ).getUnclippedBoundsInRoot().top
+        val atStart = top()
+
+        bubble().performTouchInput { longClick(durationMillis = 600) }
+        screen.compose.waitForIdle()
+        assertEquals(1, count(R.string.tutorial_released))
+        assertEquals(atStart, top())
+
+        screen.compose.mainClock.autoAdvance = false
+        bubble().performTouchInput { down(center) }
+        screen.compose.mainClock.advanceTimeBy(300)
+        assertEquals(1, count(R.string.tutorial_holding))
+        assertEquals(0, count(R.string.tutorial_released))
+        assertEquals(atStart, top())
+    }
+
+    @Test
+    fun `rodar o telemovel nao perde o passo`() {
+        val restoration = StateRestorationTester(screen.compose)
+        restoration.setContent { GuardTheme { TutorialScreen(onExit = {}, onStart = {}) } }
+        screen.compose.onNodeWithText(string(R.string.tutorial_letters_yes))
+            .performScrollTo()
+            .performClick()
+
+        restoration.emulateSavedInstanceStateRestore()
+
+        assertEquals(1, count(R.string.tutorial_press))
     }
 
     @Test

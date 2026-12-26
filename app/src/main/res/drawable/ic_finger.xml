@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mão por baixo e indicador a apontar para cima, a tocar. A ponta fica em (21, 3). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M17,7C17,4.5 18.8,3 21,3C23.2,3 25,4.5 25,7L25,21C26,19 30,19 31,22C32,20.5 36,21 36.5,24C38,22.5 41,23.5 41,27L41,34C41,41 36,46 29,46L26,46C22,46 19,44 17,41L9,31C7.5,29 9,26.5 11.5,26.5C13,26.5 14.5,27.5 17,30Z" />
+</vector>

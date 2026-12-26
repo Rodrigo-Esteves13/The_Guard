@@ -255,7 +255,7 @@ class FirstResultTest {
         click(R.string.tutorial_letters_yes)
         screen.compose.onNodeWithText(string(R.string.scam_family_example))
             .performScrollTo()
-            .performTouchInput { longClick() }
+            .performTouchInput { longClick(durationMillis = 1_500) }
         screen.compose.waitForIdle()
         click(R.string.tutorial_copy)
         click(R.string.home_verify)

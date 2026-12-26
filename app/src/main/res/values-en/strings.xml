@@ -419,8 +419,9 @@
     <string name="tutorial_try">Try it</string>
     <string name="tutorial_skip">Not now</string>
     <string name="tutorial_example">Example</string>
-    <string name="tutorial_press">Press on the message and hold your finger there.</string>
-    <string name="tutorial_hold">Keep your finger still on the message until “Copy” appears.</string>
+    <string name="tutorial_press">Put your finger on the message and keep it there.</string>
+    <string name="tutorial_holding">That\'s it, do not let go…</string>
+    <string name="tutorial_released">You let go too soon. Put your finger back and keep it there.</string>
     <string name="tutorial_hold_talkback">Tap twice and hold your finger down the second time.</string>
     <string name="tutorial_show_me">I cannot, show me</string>
     <string name="tutorial_choose">Now choose “Copy”.</string>

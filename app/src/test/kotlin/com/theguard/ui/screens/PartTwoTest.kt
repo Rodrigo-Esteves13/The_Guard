@@ -28,20 +28,6 @@ class PartTwoTest {
     }
 
     @Test
-    fun `sem tocar, a ajuda do exemplo aparece ao fim de dez segundos`() {
-        val app = AppUnderTest(screen.compose)
-        app.navigation.open(Screen.TUTORIAL)
-        app.open()
-        app.click(R.string.tutorial_letters_yes)
-        assertEquals(0, count(R.string.tutorial_show_me))
-
-        screen.compose.mainClock.advanceTimeBy(10_500)
-
-        assertEquals(1, count(R.string.tutorial_show_me))
-        assertEquals(1, count(R.string.tutorial_hold))
-    }
-
-    @Test
     fun `ir a outra ajuda e voltar esquece o nada copiado`() {
         val app = AppUnderTest(screen.compose).apply { open() }
         app.click(R.string.home_verify)

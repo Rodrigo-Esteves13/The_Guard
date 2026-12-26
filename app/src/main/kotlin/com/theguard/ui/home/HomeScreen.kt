@@ -41,6 +41,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import com.theguard.R
 import com.theguard.guide.ScamStep
 import com.theguard.navigation.Screen
+import com.theguard.speech.SpeechState
 import com.theguard.ui.common.BigTonalButton
 import com.theguard.ui.common.GuardScreen
 import com.theguard.ui.common.HowToCard
@@ -79,6 +80,7 @@ private data class Resume(val step: Int, val total: Int)
  * @param question a pergunta sobre uma mensagem verificada antes, quando há uma.
  * @param remoteWarning o aviso de uma aplicação de controlo à distância instalada. Fica por cima
  * de tudo o que se carrega: quem está a ser controlado tem de o ver logo.
+ * @param onListen pede para ler o texto dado: os passos de como copiar.
  */
 @Composable
 fun HomeScreen(
@@ -91,6 +93,9 @@ fun HomeScreen(
     @StringRes privacy: Int = R.string.home_privacy,
     question: @Composable () -> Unit = {},
     remoteWarning: @Composable () -> Unit = {},
+    speech: SpeechState = SpeechState.IDLE,
+    onListen: (String) -> Unit = {},
+    onStopListening: () -> Unit = {},
 ) {
     val context = LocalContext.current
     var nothingCopied by rememberSaveable { mutableStateOf(false) }
@@ -148,7 +153,7 @@ fun HomeScreen(
             icon = R.drawable.ic_question,
         )
         if (showHowTo) {
-            HowToCard(lastStep = R.string.home_howto_step_4)
+            HowToCard(R.string.home_howto_step_4, speech, onListen, onStopListening)
         }
         if (nothingCopied) {
             BigTonalButton(

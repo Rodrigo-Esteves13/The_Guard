@@ -202,7 +202,7 @@ fun AnalysisScreen(
                 icon = R.drawable.ic_question,
             )
             if (showHowTo) {
-                HowToCard(lastStep = R.string.howto_step_4)
+                HowToCard(R.string.howto_step_4, speech, onListen, onStopListening)
             }
         }
         if (!answered && !showField) {

@@ -221,6 +221,9 @@ fun GuardApp(
                                     navigation.open(Screen.ANALYSIS)
                                 },
                                 modifier = pane,
+                                speech = speaker.state,
+                                onListen = speaker::speak,
+                                onStopListening = speaker::stop,
                                 privacy = privacyText(collector),
                                 remoteWarning = { RemoteAppsWarning(apps) },
                                 question = {

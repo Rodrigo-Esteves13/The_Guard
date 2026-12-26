@@ -26,7 +26,7 @@
     <string name="howto_title">How to bring the message here</string>
     <string name="howto_step_1">1. Open the message you received.</string>
     <string name="howto_step_2">2. Press on it and hold your finger there until a menu appears.</string>
-    <string name="howto_step_3">3. Choose “Copy”.</string>
+    <string name="howto_step_3">3. Choose “Copy”. In WhatsApp it may be just a drawing of two squares, at the top of the screen.</string>
     <string name="howto_step_4">4. Come back here and tap “Paste message”.</string>
     <string name="howto_share">If the menu shows “Share”, you can also choose “The Guard”.</string>
 

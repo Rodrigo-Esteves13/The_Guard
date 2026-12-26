@@ -39,6 +39,7 @@ import com.theguard.core.detect.UnreadableReason
 import com.theguard.ui.common.BigButton
 import com.theguard.ui.common.BigTonalButton
 import com.theguard.ui.common.CardInnerPadding
+import com.theguard.ui.common.announced
 import com.theguard.ui.common.hasRoomForDecoration
 import com.theguard.ui.guide.ReportButtons
 import com.theguard.ui.theme.AlertColors
@@ -237,12 +238,15 @@ internal data class RealStep(
 private fun RealMessageStep(step: RealStep) {
     if (!step.howShown) {
         BigTonalButton(text = R.string.result_real_think, onClick = step.onThinks)
-        return
     }
-    BodyText(R.string.result_real_how)
-    if (step.thanked) {
-        BodyText(R.string.result_real_thanks)
-    } else {
+    // Aparece num resultado já aberto: a zona tem de existir antes do texto para ser lida.
+    Column(modifier = Modifier.announced()) {
+        if (step.howShown) {
+            BodyText(R.string.result_real_how)
+            if (step.thanked) BodyText(R.string.result_real_thanks)
+        }
+    }
+    if (step.howShown && !step.thanked) {
         BigTonalButton(text = R.string.result_real_confirmed, onClick = step.onConfirmed)
     }
 }

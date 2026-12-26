@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.theguard.appearance.AppAppearance
 import com.theguard.appearance.AppearanceSetting
+import com.theguard.appearance.TextSize
 import com.theguard.appearance.TextSizeSetting
 import com.theguard.arena.loadBundledArena
 import com.theguard.collect.collectorFor
@@ -67,6 +68,8 @@ class MainActivity : ComponentActivity() {
     private val tutorialViewModel: TutorialViewModel by viewModels {
         TutorialViewModel.factory(PreferencesTutorialStore(applicationContext))
     }
+    // Muda logo no ecrã, sem recriar a janela.
+    private var textSize by mutableStateOf(TextSize.NORMAL)
     private lateinit var speaker: Speaker
     private lateinit var scamGuide: ScamGuide
 
@@ -91,8 +94,6 @@ class MainActivity : ComponentActivity() {
         if (isNewShare(recreated = savedInstanceState != null, intentFlags = intent.flags)) {
             handleShare(intent)
         }
-        // Muda logo no ecrã, sem recriar a janela.
-        var textSize by mutableStateOf(TextSizeSetting.read(this))
         setContent {
             GuardTheme(appearance, textSize) {
                 GuardApp(
@@ -119,6 +120,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        // Também outra janela da app pode ter mudado o tamanho da letra.
+        textSize = TextSizeSetting.read(this)
         // Uma partilha abre outra janela da app, que pode ter avançado o guia.
         scamGuide.reload()
     }

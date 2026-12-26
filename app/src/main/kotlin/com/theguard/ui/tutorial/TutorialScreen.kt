@@ -19,12 +19,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -37,14 +40,17 @@ import com.theguard.appearance.MAX_FONT_SCALE
 import com.theguard.appearance.TextSize
 import com.theguard.speech.SpeechState
 import com.theguard.ui.analysis.CardTitle
+import com.theguard.ui.analysis.isScreenReaderOn
 import com.theguard.ui.common.BigButton
 import com.theguard.ui.common.BigTonalButton
 import com.theguard.ui.common.GuardScreen
 import com.theguard.ui.common.ListenControls
 import com.theguard.ui.common.announced
+import com.theguard.ui.common.spokenPane
 import com.theguard.ui.home.VerifyButton
 import com.theguard.ui.theme.GuardTheme
 import com.theguard.ui.theme.alertColors
+import kotlinx.coroutines.delay
 
 private val BubblePadding = 20.dp
 private val BandPadding = 12.dp
@@ -53,6 +59,7 @@ private val MenuBorder = 2.dp
 // Toques curtos na mensagem até se dizer como premir, e até se oferecer avançar sem o fazer.
 private const val TAPS_FOR_HINT = 1
 private const val TAPS_FOR_HELP = 2
+private const val HELP_AFTER_MS = 10_000L
 
 /** Os passos do exemplo, um por ecrã. */
 internal enum class TutorialStep { LETTERS, PRESS, CHOOSE, VERIFY, RESULT }
@@ -105,8 +112,8 @@ fun TutorialScreen(
 
     GuardScreen(modifier = modifier, scrollState = scrollState, header = { ExampleBand() }) {
         if (step != TutorialStep.RESULT) {
-            Instruction(textsOf(step).first())
             val spoken = textsOf(step).map { stringResource(it) }.joinToString("\n")
+            key(step) { Instruction(textsOf(step).first(), spoken) }
             ListenControls(spoken, speech, onListen, onStopListening)
         }
         when (step) {
@@ -131,18 +138,31 @@ fun TutorialScreen(
             }
 
             TutorialStep.PRESS -> {
-                Bubble(onTap = { taps++ }, onLongPress = { go(TutorialStep.CHOOSE) })
+                // Quem treme arrasta o dedo, e isso não conta como toque: ao fim de um tempo no
+                // passo a ajuda aparece na mesma.
+                var waited by remember { mutableStateOf(false) }
+                LaunchedEffect(Unit) {
+                    delay(HELP_AFTER_MS)
+                    waited = true
+                }
+                val hold = if (isScreenReaderOn(LocalContext.current)) {
+                    R.string.tutorial_hold_talkback
+                } else {
+                    R.string.tutorial_hold
+                }
+                // Por cima da mensagem: com a letra grande, por baixo ficava fora do ecrã.
                 Column(modifier = Modifier.announced()) {
-                    if (taps >= TAPS_FOR_HINT) {
+                    if (taps >= TAPS_FOR_HINT || waited) {
                         Text(
-                            text = stringResource(R.string.tutorial_hold),
+                            text = stringResource(hold),
                             style = MaterialTheme.typography.titleLarge,
                         )
                     }
                 }
-                if (taps >= TAPS_FOR_HELP) {
+                if (taps >= TAPS_FOR_HELP || waited) {
                     BigTonalButton(R.string.tutorial_show_me, onClick = { go(TutorialStep.CHOOSE) })
                 }
+                Bubble(onTap = { taps++ }, onLongPress = { go(TutorialStep.CHOOSE) })
             }
 
             TutorialStep.CHOOSE -> {
@@ -154,8 +174,8 @@ fun TutorialScreen(
             TutorialStep.VERIFY -> VerifyButton(onClick = { go(TutorialStep.RESULT) })
 
             TutorialStep.RESULT -> {
-                Instruction(R.string.tutorial_warned)
                 val spoken = textsOf(step).map { stringResource(it) }.joinToString("\n")
+                Instruction(R.string.tutorial_warned, spoken)
                 ListenControls(spoken, speech, onListen, onStopListening)
                 ExampleAlert()
                 Text(
@@ -190,11 +210,11 @@ private fun ExampleBand() {
 }
 
 @Composable
-private fun Instruction(@StringRes text: Int) {
+private fun Instruction(@StringRes text: Int, pane: String) {
     Text(
         text = stringResource(text),
         style = MaterialTheme.typography.headlineSmall,
-        modifier = Modifier.announced(),
+        modifier = Modifier.spokenPane(pane),
     )
 }
 

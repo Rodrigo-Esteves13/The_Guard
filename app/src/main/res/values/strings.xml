@@ -148,11 +148,11 @@
     <string name="home_guide_resume">Parou no passo %1$d de %2$d.</string>
     <string name="home_headline">Recebeu uma mensagem estranha?</string>
     <string name="home_step_1">Copie a mensagem.</string>
-    <string name="home_step_2">Volte aqui e carregue no botão azul.</string>
+    <string name="home_step_2">Volte aqui e carregue em «Já copiei: verificar».</string>
     <string name="home_verify">Já copiei: verificar</string>
     <string name="home_howto_open">Como é que copio?</string>
     <string name="home_howto_step_4">4. Volte aqui e carregue em «Já copiei: verificar».</string>
-    <string name="home_nothing_copied">Ainda não há nada copiado. Copie primeiro a mensagem e volte a carregar no botão azul. Em baixo está como se faz.</string>
+    <string name="home_nothing_copied">Ainda não há nada copiado. Copie primeiro a mensagem e volte a carregar em «Já copiei: verificar». Em baixo está como se faz.</string>
     <string name="home_other">Outras ajudas</string>
     <!-- A frase certa depende de haver base de dados e do que a pessoa escolheu. -->
     <string name="home_privacy">A app não usa a internet nem guarda as mensagens.</string>
@@ -456,12 +456,13 @@
     <string name="tutorial_example">Exemplo</string>
     <string name="tutorial_press">Carregue na mensagem com o dedo e não largue.</string>
     <string name="tutorial_hold">Deixe o dedo quieto em cima da mensagem, até aparecer «Copiar».</string>
+    <string name="tutorial_hold_talkback">Toque duas vezes e, na segunda, não largue.</string>
     <string name="tutorial_show_me">Não consigo, mostre-me</string>
     <string name="tutorial_choose">Agora escolha «Copiar».</string>
     <string name="tutorial_copy">Copiar</string>
-    <string name="tutorial_verify">Já está copiada. Carregue no botão azul.</string>
+    <string name="tutorial_verify">Já está copiada. Carregue em «Já copiei: verificar».</string>
     <string name="tutorial_warned">A app avisava assim:</string>
-    <string name="tutorial_done">É só isto. Quando receber uma mensagem estranha, copie-a, volte aqui e carregue no botão azul.</string>
+    <string name="tutorial_done">É só isto. Quando receber uma mensagem estranha, copie-a, volte aqui e carregue em «Já copiei: verificar».</string>
     <string name="tutorial_start">Começar</string>
     <string name="tutorial_again">Experimentar outra vez</string>
     <string name="tutorial_exit">Sair do exemplo</string>

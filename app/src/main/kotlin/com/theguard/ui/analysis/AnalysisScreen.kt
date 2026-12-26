@@ -2,6 +2,7 @@ package com.theguard.ui.analysis
 
 import android.content.Context
 import android.view.accessibility.AccessibilityManager
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,7 +55,9 @@ import com.theguard.ui.common.ScreenHeader
 import com.theguard.ui.common.SubmitButton
 import com.theguard.ui.common.announced
 import com.theguard.ui.common.isKeyboardOpen
+import com.theguard.ui.common.hasRoomForDecoration
 import com.theguard.ui.common.readClipboardText
+import com.theguard.ui.common.spokenPane
 import com.theguard.ui.family.CallProblemText
 import com.theguard.ui.theme.GuardTheme
 import kotlinx.coroutines.launch
@@ -157,6 +161,10 @@ fun AnalysisScreen(
 
     // Copiou outra mensagem depois desta análise: o resultado no ecrã não é o dela.
     val copiedAnother = rememberCopiedSince(state.analyzedAt)
+    // O botão que então aparece está no topo.
+    LaunchedEffect(copiedAnother) {
+        if (copiedAnother) scrollState.animateScrollTo(0)
+    }
 
     // Fecha o teclado, faz a ação e pede para mostrar o resultado.
     fun runAndShowResult(action: () -> Unit) {
@@ -248,14 +256,18 @@ fun AnalysisScreen(
         }
         // Por cima de tudo, para o resultado antigo não passar pelo da mensagem nova.
         if (answered && copiedAnother) {
-            BigButton(
-                text = R.string.analysis_check_new,
-                onClick = { runAndShowResult { onPaste(readClipboardText(context)) } },
-                icon = R.drawable.ic_paste,
-            )
+            Box(modifier = Modifier.spokenPane(stringResource(R.string.analysis_check_new))) {
+                BigButton(
+                    text = R.string.analysis_check_new,
+                    onClick = { runAndShowResult { onPaste(readClipboardText(context)) } },
+                    icon = R.drawable.ic_paste,
+                )
+            }
         }
         // Qual foi a mensagem verificada. Fora da zona anunciada e da leitura em voz alta.
-        if (answered && state.message.isNotBlank()) {
+        // Com a letra grande fica depois do cartão, para o veredito estar no topo.
+        val checkedFirst = hasRoomForDecoration()
+        if (checkedFirst && answered && state.message.isNotBlank()) {
             CheckedMessage(state.message)
         }
         // Numa só coluna, sem espaço entre os dois: o erro da chamada só ocupa lugar quando há.
@@ -280,30 +292,47 @@ fun AnalysisScreen(
                         onReadHandled()
                     }
                 }
-                AnalysisFeedback(
-                    problem = state.problem,
-                    result = state.result,
-                    modifier = Modifier.announced(),
-                    // Dentro do cartão, logo a seguir ao veredito: vê-se sem deslocar o ecrã.
-                    listen = {
-                        spoken?.let { ListenControls(it, speech, onListen, onStopListening) }
-                    },
-                    onFamilyCheck = onFamilyCheck,
-                    onAlreadyActed = onAlreadyActed,
-                    realStep = RealStep(
-                        howShown = state.realHowShown,
-                        thanked = state.realThanked,
-                        onThinks = onThinksReal,
-                        onConfirmed = onConfirmedReal,
-                    ),
-                    remoteWarning = {
-                        // Sem bloco à parte: entra no que o TalkBack anuncia com o resultado.
-                        if (mentionsRemoteAccess(state.result)) {
-                            RemoteAppsWarning(remoteApps, ownBlock = false)
-                        }
-                    },
-                )
+                // O veredito é dito pelo nome do painel; a zona anunciada fica para o aviso de que
+                // não há texto, que aparece num ecrã já aberto.
+                val pane = state.result?.let { result ->
+                    paneTexts(result).map { stringResource(it) }.joinToString("\n")
+                }
+                val paneModifier = if (pane == null) Modifier else Modifier.spokenPane(pane)
+                key(state.answerId) {
+                    Box(modifier = paneModifier.fillMaxWidth()) {
+                        AnalysisFeedback(
+                            problem = state.problem,
+                            result = state.result,
+                            modifier = if (state.problem != null) {
+                                Modifier.announced()
+                            } else {
+                                Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}
+                            },
+                            // Dentro do cartão, logo a seguir ao veredito: vê-se sem deslocar o ecrã.
+                            listen = {
+                                spoken?.let { ListenControls(it, speech, onListen, onStopListening) }
+                            },
+                            onFamilyCheck = onFamilyCheck,
+                            onAlreadyActed = onAlreadyActed,
+                            realStep = RealStep(
+                                howShown = state.realHowShown,
+                                thanked = state.realThanked,
+                                onThinks = onThinksReal,
+                                onConfirmed = onConfirmedReal,
+                            ),
+                            remoteWarning = {
+                                // Sem bloco à parte: entra no que o TalkBack anuncia com o resultado.
+                                if (mentionsRemoteAccess(state.result)) {
+                                    RemoteAppsWarning(remoteApps, ownBlock = false)
+                                }
+                            },
+                        )
+                    }
+                }
             }
+        }
+        if (!checkedFirst && answered && state.message.isNotBlank()) {
+            CheckedMessage(state.message)
         }
         // Com alerta, o botão de ligar está preso no fundo do ecrã (quickCall).
         if (!hasAlert) {
@@ -342,7 +371,7 @@ fun AnalysisScreen(
 }
 
 /** O TalkBack (ou outro leitor com exploração por toque) está ligado. */
-private fun isScreenReaderOn(context: Context): Boolean {
+internal fun isScreenReaderOn(context: Context): Boolean {
     val manager = context.getSystemService(AccessibilityManager::class.java) ?: return false
     return manager.isEnabled && manager.isTouchExplorationEnabled
 }

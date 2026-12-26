@@ -215,3 +215,17 @@ internal fun joinForSpeech(lines: List<String>): String =
     lines.map { it.trim() }
         .filter { it.isNotEmpty() }
         .joinToString(" ") { if (it.last() in SENTENCE_ENDS) it else "$it." }
+
+/** O que o TalkBack diz quando o resultado aparece: o veredito e o que fazer. */
+internal fun paneTexts(result: Analysis): List<Int> = when (result) {
+    is Analysis.Alert -> listOf(R.string.result_alert_title, R.string.result_alert_now)
+    is Analysis.NoAlert -> listOf(
+        noAlertTitle(result),
+        if (showsNoAlertNow(result)) {
+            R.string.result_no_alert_now
+        } else {
+            R.string.result_no_alert_explanation
+        },
+    )
+    is Analysis.Unreadable -> listOf(unreadableTitle(result.reason), unreadableHelp(result.reason))
+}

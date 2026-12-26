@@ -121,6 +121,12 @@ fun HomeScreen(
         }
     }
 
+    // Sair do início para outro ecrã também esquece o "nada copiado".
+    fun open(screen: Screen) {
+        nothingCopied = false
+        onOpen(screen)
+    }
+
     GuardScreen(modifier = modifier) {
         // Com a letra muito grande o nome sai, para o botão azul caber no primeiro ecrã.
         if (hasRoomForDecoration()) {
@@ -154,7 +160,7 @@ fun HomeScreen(
         )
         if (showHowTo) {
             HowToCard(R.string.home_howto_step_4, speech, onListen, onStopListening)
-            BigTonalButton(R.string.tutorial_open, onClick = { onOpen(Screen.TUTORIAL) })
+            BigTonalButton(R.string.tutorial_open, onClick = { open(Screen.TUTORIAL) })
         }
         if (nothingCopied) {
             BigTonalButton(
@@ -168,7 +174,7 @@ fun HomeScreen(
             )
         }
         question()
-        OtherHelp(resumeStep?.let { Resume(it, totalSteps) }, onOpen)
+        OtherHelp(resumeStep?.let { Resume(it, totalSteps) }, ::open)
         Text(
             text = stringResource(privacy),
             style = MaterialTheme.typography.bodyLarge,

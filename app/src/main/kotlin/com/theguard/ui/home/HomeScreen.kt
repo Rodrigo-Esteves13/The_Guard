@@ -81,6 +81,7 @@ private data class Resume(val step: Int, val total: Int)
  * @param remoteWarning o aviso de uma aplicação de controlo à distância instalada. Fica por cima
  * de tudo o que se carrega: quem está a ser controlado tem de o ver logo.
  * @param onListen pede para ler o texto dado: os passos de como copiar.
+ * @param pendingIncidents avisos por resolver; nulo se ainda não houve nenhum aviso.
  */
 @Composable
 fun HomeScreen(
@@ -96,6 +97,7 @@ fun HomeScreen(
     speech: SpeechState = SpeechState.IDLE,
     onListen: (String) -> Unit = {},
     onStopListening: () -> Unit = {},
+    pendingIncidents: Int? = null,
 ) {
     val context = LocalContext.current
     var nothingCopied by rememberSaveable { mutableStateOf(false) }
@@ -174,7 +176,7 @@ fun HomeScreen(
             )
         }
         question()
-        OtherHelp(resumeStep?.let { Resume(it, totalSteps) }, ::open)
+        OtherHelp(resumeStep?.let { Resume(it, totalSteps) }, pendingIncidents, ::open)
         Text(
             text = stringResource(privacy),
             style = MaterialTheme.typography.bodyLarge,
@@ -241,7 +243,7 @@ internal fun VerifyButton(onClick: () -> Unit) {
 
 /** As outras ajudas, em linhas altas separadas por traços. */
 @Composable
-private fun OtherHelp(resume: Resume?, onOpen: (Screen) -> Unit) {
+private fun OtherHelp(resume: Resume?, pendingIncidents: Int?, onOpen: (Screen) -> Unit) {
     Column(modifier = Modifier.padding(top = SectionSpacing)) {
         Text(
             text = stringResource(R.string.home_other),
@@ -252,6 +254,14 @@ private fun OtherHelp(resume: Resume?, onOpen: (Screen) -> Unit) {
                 .semantics { heading() },
         )
         HorizontalDivider()
+        if (pendingIncidents != null) {
+            val note = if (pendingIncidents == 0) {
+                stringResource(R.string.home_incidents_done)
+            } else {
+                stringResource(R.string.home_incidents_pending, pendingIncidents)
+            }
+            HelpRow(R.string.incidents_title, { onOpen(Screen.INCIDENTS) }, note = note)
+        }
         HelpRow(R.string.family_check_title, { onOpen(Screen.FAMILY_CHECK) })
         HelpRow(R.string.guide_title, { onOpen(Screen.SCAM_GUIDE) }, resume)
         HelpRow(R.string.scams_title, { onOpen(Screen.KNOWN_SCAMS) })
@@ -260,7 +270,12 @@ private fun OtherHelp(resume: Resume?, onOpen: (Screen) -> Unit) {
 }
 
 @Composable
-private fun HelpRow(@StringRes title: Int, onClick: () -> Unit, resume: Resume? = null) {
+private fun HelpRow(
+    @StringRes title: Int,
+    onClick: () -> Unit,
+    resume: Resume? = null,
+    note: String? = null,
+) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(StepSpacing),
@@ -273,6 +288,7 @@ private fun HelpRow(@StringRes title: Int, onClick: () -> Unit, resume: Resume? 
         Column(modifier = Modifier.weight(1f)) {
             Text(text = stringResource(title), style = MaterialTheme.typography.titleLarge)
             resume?.let { ResumeProgress(it) }
+            note?.let { Text(text = it, style = MaterialTheme.typography.bodyLarge) }
         }
         // Só desenho: diz que a linha abre outro ecrã.
         Text(

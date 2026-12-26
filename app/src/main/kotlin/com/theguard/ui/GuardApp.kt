@@ -32,6 +32,8 @@ import com.theguard.collect.Consent
 import com.theguard.core.detect.Analysis
 import com.theguard.guide.ScamGuide
 import com.theguard.guide.ScamStep
+import com.theguard.incidents.IncidentLog
+import com.theguard.incidents.Resolution
 import com.theguard.language.AppLanguage
 import com.theguard.navigation.BackAction
 import com.theguard.navigation.NavigationViewModel
@@ -57,6 +59,7 @@ import com.theguard.ui.helper.HelperScreen
 import com.theguard.ui.helper.HelperViewModel
 import com.theguard.ui.home.FeedbackCard
 import com.theguard.ui.home.HomeScreen
+import com.theguard.ui.incidents.IncidentsScreen
 import com.theguard.ui.scams.KnownScamsScreen
 import com.theguard.ui.training.TrainingScreen
 import com.theguard.ui.tutorial.TutorialOffer
@@ -88,6 +91,7 @@ private fun titleOf(screen: Screen): Int = when (screen) {
     Screen.TRAINING -> R.string.training_title
     Screen.TUTORIAL -> R.string.tutorial_title
     Screen.SETTINGS -> R.string.settings_title
+    Screen.INCIDENTS -> R.string.incidents_title
 }
 
 /** A frase do fim do ecrã de início, que tem de ser verdade em cada caso. */
@@ -112,6 +116,7 @@ fun GuardApp(
     collector: Collector,
     helper: HelperViewModel,
     tutorial: TutorialViewModel,
+    incidents: IncidentLog,
     onLanguage: (AppLanguage) -> Unit,
     appearance: AppAppearance = AppAppearance.LIGHT,
     onAppearance: (AppAppearance) -> Unit = {},
@@ -288,6 +293,12 @@ fun GuardApp(
                                 onStopListening = speaker::stop,
                                 privacy = privacyText(collector),
                                 remoteWarning = { RemoteAppsWarning(apps) },
+                                // Só aparece depois do primeiro aviso.
+                                pendingIncidents = if (incidents.incidents.isEmpty()) {
+                                    null
+                                } else {
+                                    incidents.pendingCount
+                                },
                                 question = {
                                     FeedbackCard(
                                         snippet = collector.question?.snippet,
@@ -407,6 +418,29 @@ fun GuardApp(
                             onOpenGuide = { navigation.open(Screen.SCAM_GUIDE) },
                             onTrain = { navigation.open(Screen.TRAINING) },
                             onTutorial = { navigation.open(Screen.TUTORIAL) },
+                        )
+
+                        Screen.INCIDENTS -> IncidentsScreen(
+                            modifier = pane,
+                            incidents = incidents.incidents,
+                            onResolve = { id, resolution ->
+                                speaker.stop()
+                                incidents.resolve(id, resolution)
+                                // Voltar do guia regressa aos avisos.
+                                if (resolution == Resolution.ACTED) {
+                                    navigation.open(Screen.SCAM_GUIDE)
+                                }
+                            },
+                            onShared = incidents::markShared,
+                            onReopen = { id ->
+                                speaker.stop()
+                                incidents.reopen(id)
+                            },
+                            onClear = incidents::clear,
+                            onBack = ::goHome,
+                            speech = speaker.state,
+                            onListen = speaker::speak,
+                            onStopListening = speaker::stop,
                         )
 
                         Screen.TUTORIAL -> TutorialScreen(

@@ -24,6 +24,7 @@ import com.theguard.family.PreferencesHelperPromptStore
 import com.theguard.family.PreferencesRelativeStore
 import com.theguard.guide.PreferencesProgressStore
 import com.theguard.guide.ScamGuide
+import com.theguard.incidents.incidentLogFor
 import com.theguard.language.LanguageSetting
 import com.theguard.navigation.NavigationViewModel
 import com.theguard.share.SharedInput
@@ -51,7 +52,11 @@ class MainActivity : ComponentActivity() {
         val app = applicationContext
         AnalysisViewModel.factory(
             loadDetector = { chosenDetector(app) },
-            onAnalyzed = collectorFor(app)::onAnalyzed,
+            // O registo de avisos fica só com a hora e as regras; a recolha só com autorização.
+            onAnalyzed = { message, result ->
+                incidentLogFor(app).onAnalyzed(message, result)
+                collectorFor(app).onAnalyzed(message, result)
+            },
             onAnswered = collectorFor(app)::answerNow,
         )
     }
@@ -105,6 +110,7 @@ class MainActivity : ComponentActivity() {
                     collector = collector,
                     helper = helperViewModel,
                     tutorial = tutorialViewModel,
+                    incidents = incidentLogFor(applicationContext),
                     onLanguage = { LanguageSetting.choose(this, it) },
                     appearance = appearance,
                     onAppearance = { AppearanceSetting.choose(this, it) },

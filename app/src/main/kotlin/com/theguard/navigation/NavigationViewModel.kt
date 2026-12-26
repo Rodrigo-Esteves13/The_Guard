@@ -14,6 +14,7 @@ enum class Screen {
     KNOWN_SCAMS,
     TRAINING,
     TUTORIAL,
+    INCIDENTS,
     SETTINGS,
 }
 

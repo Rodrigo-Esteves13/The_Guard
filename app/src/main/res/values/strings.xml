@@ -486,4 +486,28 @@
     <string name="settings_read_on_press">Só quando eu carregar</string>
     <string name="settings_read_always">Sempre, em voz alta</string>
     <string name="settings_read_warning">Quem estiver por perto também ouve.</string>
+    <!-- Registo de avisos (decisão 0032) -->
+    <string name="home_incidents_pending">Por resolver: %1$d</string>
+    <string name="home_incidents_done">Todos resolvidos</string>
+    <string name="incidents_title">Avisos recebidos</string>
+    <string name="incidents_intro">Fica registado quando a app lhe disse «Cuidado». A mensagem não é guardada.</string>
+    <string name="incidents_empty">Não há avisos registados.</string>
+    <string name="incidents_item">Aviso de %1$s</string>
+    <string name="incidents_pending">Por resolver</string>
+    <string name="incidents_scam">Resolvido: era burla</string>
+    <string name="incidents_genuine">Resolvido: era verdadeira, confirmei</string>
+    <string name="incidents_acted">Resolvido: já paguei ou dei dados</string>
+    <string name="incidents_answer_scam">Era burla</string>
+    <string name="incidents_answer_genuine">Era verdadeira, confirmei</string>
+    <string name="incidents_answer_acted">Já paguei ou dei dados</string>
+    <string name="incidents_change">Mudar resposta</string>
+    <string name="incidents_shared">Partilha aberta</string>
+    <string name="incidents_share">Enviar resumo à família</string>
+    <string name="incidents_share_problem">Não foi possível abrir a partilha neste telemóvel.</string>
+    <string name="incidents_clear">Apagar registo</string>
+    <string name="incidents_clear_question">Apagar todos os avisos registados?</string>
+    <string name="incidents_clear_yes">Sim, apagar</string>
+    <string name="summary_intro">Avisos que a app O Segurança me deu. Total: %1$d. Por resolver: %2$d.</string>
+    <string name="summary_item">%1$d. %2$s. %3$s.</string>
+    <string name="summary_end">Fim da lista. Total: %1$d.</string>
 </resources>

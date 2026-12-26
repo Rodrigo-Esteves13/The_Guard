@@ -35,6 +35,8 @@ import com.theguard.family.HelperPromptStore
 import com.theguard.family.RelativeStore
 import com.theguard.guide.ProgressStore
 import com.theguard.guide.ScamGuide
+import com.theguard.incidents.IncidentLog
+import com.theguard.incidents.MemoryIncidents
 import com.theguard.navigation.NavigationViewModel
 import com.theguard.speech.SpeechEngine
 import com.theguard.speech.Speaker
@@ -73,12 +75,16 @@ internal class AppUnderTest(
     answers: HelperPromptStore = AnsweredPrompt(),
     val collector: Collector = Collector(MemoryCollection(), NoDatabase),
     offer: TutorialStore = MemoryTutorial(answered = true),
+    val incidents: IncidentLog = IncidentLog(MemoryIncidents()),
 ) {
     val tutorial = TutorialViewModel(offer)
     val navigation = NavigationViewModel()
     val analysis = AnalysisViewModel(
         MessageAnalyzer(appDetector()),
-        onAnalyzed = collector::onAnalyzed,
+        onAnalyzed = { message, result ->
+            incidents.onAnalyzed(message, result)
+            collector.onAnalyzed(message, result)
+        },
     )
     val voice = SilentEngine()
     var textSize by mutableStateOf(TextSize.NORMAL)
@@ -149,6 +155,7 @@ internal class AppUnderTest(
                     collector = collector,
                     helper = helper,
                     tutorial = tutorial,
+                    incidents = incidents,
                     onLanguage = {},
                     textSize = textSize,
                     onTextSize = { textSize = it },

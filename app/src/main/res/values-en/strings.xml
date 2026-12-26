@@ -448,4 +448,28 @@
     <string name="settings_read_on_press">Only when I press</string>
     <string name="settings_read_always">Always</string>
     <string name="settings_read_warning">People nearby will hear it too.</string>
+    <!-- Registo de avisos (decisão 0032) -->
+    <string name="home_incidents_pending">To sort out: %1$d</string>
+    <string name="home_incidents_done">All sorted out</string>
+    <string name="incidents_title">Warnings received</string>
+    <string name="incidents_intro">A note is kept when the app warned you. The message is not stored.</string>
+    <string name="incidents_empty">There are no warnings recorded.</string>
+    <string name="incidents_item">Warning of %1$s</string>
+    <string name="incidents_pending">To sort out</string>
+    <string name="incidents_scam">Sorted out: it was a scam</string>
+    <string name="incidents_genuine">Sorted out: it was genuine, I checked</string>
+    <string name="incidents_acted">Sorted out: I had paid or given details</string>
+    <string name="incidents_answer_scam">It was a scam</string>
+    <string name="incidents_answer_genuine">It was genuine, I checked</string>
+    <string name="incidents_answer_acted">I already paid or gave details</string>
+    <string name="incidents_change">Change answer</string>
+    <string name="incidents_shared">Sharing opened</string>
+    <string name="incidents_share">Send summary to family</string>
+    <string name="incidents_share_problem">Sharing could not be opened on this phone.</string>
+    <string name="incidents_clear">Delete the record</string>
+    <string name="incidents_clear_question">Delete all recorded warnings?</string>
+    <string name="incidents_clear_yes">Yes, delete</string>
+    <string name="summary_intro">Warnings the app O Segurança gave me. Total: %1$d. To sort out: %2$d.</string>
+    <string name="summary_item">%1$d) %2$s. %3$s.</string>
+    <string name="summary_end">End of the list. Total: %1$d.</string>
 </resources>

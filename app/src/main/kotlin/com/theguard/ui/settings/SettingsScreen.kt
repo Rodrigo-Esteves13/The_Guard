@@ -52,6 +52,8 @@ fun SettingsScreen(
     speech: SpeechState = SpeechState.IDLE,
     textSize: TextSize = TextSize.NORMAL,
     onTextSize: (TextSize) -> Unit = {},
+    voiceAuto: Boolean = false,
+    onVoiceAuto: (Boolean) -> Unit = {},
 ) {
     GuardScreen(modifier = modifier, onBack = onBack) {
         ScreenHeader(title = R.string.settings_title, icon = R.drawable.ic_settings)
@@ -92,7 +94,7 @@ fun SettingsScreen(
                 }
             }
         }
-        VoiceSettings(voiceSlow, onVoiceSlow, onTryVoice, speech)
+        VoiceSettings(voiceSlow, onVoiceSlow, onTryVoice, speech, voiceAuto, onVoiceAuto)
         if (canCollect) {
             ContentCard {
                 SectionTitle(R.string.settings_messages)

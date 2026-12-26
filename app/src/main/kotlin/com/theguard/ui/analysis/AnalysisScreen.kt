@@ -1,5 +1,7 @@
 package com.theguard.ui.analysis
 
+import android.content.Context
+import android.view.accessibility.AccessibilityManager
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -81,6 +83,9 @@ private val PasteMinHeight = 80.dp
  * @param onConfirmedReal "Já confirmei: é verdadeira": a resposta segue para a recolha.
  * @param remoteApps as aplicações de controlo à distância instaladas. No alerta de uma mensagem
  * que fala nisso aparecem num aviso, que também é lido em voz alta.
+ * @param autoRead "Sempre, em voz alta": lê cada resposta nova, com o mesmo texto do botão. Com o
+ * TalkBack não lê, para não falarem duas vozes.
+ * @param onReadHandled a resposta nova já foi vista.
  */
 @Composable
 fun AnalysisScreen(
@@ -102,6 +107,8 @@ fun AnalysisScreen(
     onThinksReal: () -> Unit = {},
     onConfirmedReal: () -> Unit = {},
     remoteApps: List<String> = emptyList(),
+    autoRead: Boolean = false,
+    onReadHandled: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
@@ -266,6 +273,13 @@ fun AnalysisScreen(
                     val lines = spokenLines(result, state.problem, remoteApps)
                     joinForSpeech(lines.map { line -> lineText(line) })
                 }
+                // Depois do efeito que cala a leitura anterior, declarado mais acima.
+                if (state.readPending && answered && spoken != null) {
+                    LaunchedEffect(state.answerId) {
+                        if (autoRead && !isScreenReaderOn(context)) onListen(spoken)
+                        onReadHandled()
+                    }
+                }
                 AnalysisFeedback(
                     problem = state.problem,
                     result = state.result,
@@ -325,6 +339,12 @@ fun AnalysisScreen(
             }
         }
     }
+}
+
+/** O TalkBack (ou outro leitor com exploração por toque) está ligado. */
+private fun isScreenReaderOn(context: Context): Boolean {
+    val manager = context.getSystemService(AccessibilityManager::class.java) ?: return false
+    return manager.isEnabled && manager.isTouchExplorationEnabled
 }
 
 /**

@@ -12,13 +12,15 @@ import com.theguard.ui.common.BigTonalButton
 import com.theguard.ui.common.ContentCard
 import com.theguard.ui.common.announced
 
-/** A velocidade da voz, com um botão para a ouvir antes de decidir. */
+/** A velocidade da voz, com um botão para a ouvir, e se o resultado se lê sozinho. */
 @Composable
 internal fun VoiceSettings(
     slow: Boolean,
     onSlow: (Boolean) -> Unit,
     onTry: (String) -> Unit,
     speech: SpeechState,
+    auto: Boolean,
+    onAuto: (Boolean) -> Unit,
 ) {
     ContentCard {
         SectionTitle(R.string.settings_voice)
@@ -41,5 +43,11 @@ internal fun VoiceSettings(
                 BodyText(R.string.speech_unavailable)
             }
         }
+        BodyText(R.string.settings_read_result)
+        Choices {
+            Choice(R.string.settings_read_on_press, !auto) { onAuto(false) }
+            Choice(R.string.settings_read_always, auto) { onAuto(true) }
+        }
+        BodyText(R.string.settings_read_warning)
     }
 }

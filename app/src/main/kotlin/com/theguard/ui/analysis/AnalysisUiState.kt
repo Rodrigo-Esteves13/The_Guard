@@ -27,6 +27,8 @@ enum class InputProblem {
  * @property writing a pessoa pediu no início para escrever: o campo aparece logo.
  * @property analyzedAt quando se fez a análise, em milissegundos: serve para saber se já se copiou
  * outra coisa depois. Nulo sem resposta.
+ * @property readPending a resposta acabou de sair e o ecrã ainda não a viu: é quando se pode ler
+ * sozinha. Falso num resultado reposto, para não se repetir.
  */
 data class AnalysisUiState(
     val message: String = "",
@@ -38,4 +40,5 @@ data class AnalysisUiState(
     val sampleId: String? = null,
     val writing: Boolean = false,
     val analyzedAt: Long? = null,
+    val readPending: Boolean = false,
 )

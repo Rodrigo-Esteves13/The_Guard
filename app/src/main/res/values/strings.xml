@@ -473,4 +473,8 @@
     <string name="tutorial_letters_sample">Os conselhos aparecem com este tamanho.</string>
     <string name="tutorial_letters_yes">Sim, leio bem</string>
     <string name="tutorial_letters_bigger">Quero maior</string>
+    <string name="settings_read_result">Ler o resultado:</string>
+    <string name="settings_read_on_press">Só quando eu carregar</string>
+    <string name="settings_read_always">Sempre, em voz alta</string>
+    <string name="settings_read_warning">Quem estiver por perto também ouve.</string>
 </resources>

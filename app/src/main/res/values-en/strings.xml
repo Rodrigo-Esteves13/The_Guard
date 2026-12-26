@@ -435,4 +435,8 @@
     <string name="tutorial_letters_sample">The advice is shown in this size.</string>
     <string name="tutorial_letters_yes">Yes, I can</string>
     <string name="tutorial_letters_bigger">Make them bigger</string>
+    <string name="settings_read_result">Read the result aloud:</string>
+    <string name="settings_read_on_press">Only when I press</string>
+    <string name="settings_read_always">Always</string>
+    <string name="settings_read_warning">People nearby will hear it too.</string>
 </resources>

@@ -54,10 +54,16 @@ class AnalysisViewModel(
             problem = null,
             answerId = ++analyses,
             analyzedAt = now(),
+            readPending = true,
             realHowShown = false,
             realThanked = false,
             sampleId = onAnalyzed(state.message, result),
         )
+    }
+
+    /** O ecrã já viu a resposta nova: não se volta a ler sozinha, ao rodar ou ao voltar. */
+    fun readHandled() {
+        state = state.copy(readPending = false)
     }
 
     /** "Acho que esta mensagem é verdadeira": mostra como confirmar. Só num alerta. */

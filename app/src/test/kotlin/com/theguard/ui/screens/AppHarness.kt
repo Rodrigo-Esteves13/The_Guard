@@ -72,7 +72,7 @@ internal class AppUnderTest(
         private set
     val helper = HelperViewModel(relatives, answers)
     private val guide = ScamGuide(progress)
-    private val speaker = Speaker(voice)
+    val speaker = Speaker(voice)
     private val arena = ArenaViewModel { error("a arena nao se abre nestes testes") }
 
     private var backs: OnBackPressedDispatcher? = null

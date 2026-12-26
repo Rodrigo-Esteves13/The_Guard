@@ -278,6 +278,8 @@ fun GuardApp(
                             onConsent = collector::choose,
                             onBack = ::goHome,
                             voiceSlow = speaker.slow,
+                            voiceAuto = speaker.autoRead,
+                            onVoiceAuto = speaker::chooseAutoRead,
                             onVoiceSlow = speaker::chooseSlow,
                             onTryVoice = speaker::speak,
                             speech = speaker.state,
@@ -316,6 +318,8 @@ fun GuardApp(
                                 onThinksReal = analysis::thinksReal,
                                 onConfirmedReal = analysis::confirmedReal,
                                 remoteApps = apps,
+                                autoRead = speaker.autoRead,
+                                onReadHandled = analysis::readHandled,
                             )
                         }
 

@@ -30,6 +30,10 @@ class Speaker(
     var slow: Boolean by mutableStateOf(preferences.isSlow())
         private set
 
+    /** Se o resultado de uma análise se lê sem carregar em "Ouvir em voz alta". */
+    var autoRead: Boolean by mutableStateOf(preferences.isAutoRead())
+        private set
+
     // Nulo enquanto a voz ainda se prepara.
     private var ready: Boolean? = null
 
@@ -51,6 +55,11 @@ class Speaker(
         preferences.saveSlow(slow)
         this.slow = slow
         engine.setSlow(slow)
+    }
+
+    fun chooseAutoRead(auto: Boolean) {
+        preferences.saveAutoRead(auto)
+        autoRead = auto
     }
 
     fun speak(text: String) {

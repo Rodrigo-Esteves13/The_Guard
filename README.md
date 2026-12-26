@@ -87,6 +87,8 @@ export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk"
 sh gradlew test
 ```
 
+Na versão 0.2.1 são 613 testes: 215 no `core` e 398 na `app`.
+
 #### Testes que abrem ecrãs
 
 O mesmo `.\gradlew.bat test` abre ecrãs da app na JVM, sem emulador nem telemóvel, com o
@@ -98,6 +100,10 @@ no APK). Estão em `app/src/test/kotlin/com/theguard/ui/screens/`:
 | `AnalysisScreenTest` | Um alerta mostra o aviso e os motivos; «sem sinais» pede para confirmar por outro canal e nunca diz «seguro» |
 | `FamilyCheckFlowTest` | «É mesmo da família?» mantém a pergunta depois de ir ao guia e voltar (a app inteira, com armazéns em memória) |
 | `KnownScamsScreenTest` | Abrir um cartão muda o estado dito ao TalkBack («Fechado» para «Aberto») e só um fica aberto |
+| `NewCopyScreenTest` | O botão para verificar a mensagem nova só aparece com texto copiado depois da análise (não com uma imagem), e a hora volta com o resultado guardado |
+| `NothingCopiedTest` | Sair da app apaga o aviso de "nada copiado" e deixa a ajuda aberta |
+| `HowToListenTest` | A ajuda para copiar ouve-se nos dois ecrãs e fechá-la cala a leitura |
+| `TrainingTest` | O treino do princípio ao fim: cada resposta tem o seu título, igual no ecrã e na voz, e mantém-se ao rodar |
 | `ReadableButtonsTest` | Em 320 dp e com a letra no dobro, tudo o que se carrega tem 48 dp ou mais, cabe na largura, e o botão principal vê-se |
 | `SecondPersonScreenTest` | Com zero, uma e duas pessoas guardadas: os botões de ligar e os SMS (sem o link nem o código), o "Não" ao apagar e alvos de 48 dp com a letra no dobro |
 
@@ -190,6 +196,11 @@ guardada, e o ecrã diz-o.
 - **Verificar o que copiou:** copiar o texto da mensagem, abrir a app e carregar em "Já copiei:
   verificar". A área de transferência só é lida nesse toque (ou em "Colar mensagem"). Por cima do
   resultado aparece o início da mensagem verificada, porque pode estar copiado um texto antigo.
+- **Copiar outra com um resultado no ecrã:** se se copiar outro texto depois da análise, ao voltar
+  à app aparece no topo "Copiou outra mensagem? Verificar a nova". Para o saber, a app vê só o tipo
+  e a hora da cópia; o texto só é lido no toque.
+- **Como copiar:** "Como é que copio?" (no início) e "Como é que copio a mensagem?" abrem os
+  passos, que se podem ouvir. Sair para copiar apaga o aviso "Ainda não há nada copiado".
 - **Escrever:** no início, com nada copiado, "Já copiei: verificar" e depois "Prefiro escrever";
   ou, com um resultado no ecrã, "Verificar outra mensagem" e "Prefiro escrever". Escreve-se no
   campo e carrega-se em "Analisar".
@@ -197,7 +208,7 @@ guardada, e o ecrã diz-o.
   Abre logo a análise. Nem todas as apps de mensagens oferecem "Partilhar" para texto.
 - **Ouvir:** com um resultado no ecrã, em "É mesmo da família?", num passo de "Já caí numa
   burla", na pergunta "O que aconteceu?" ou na pergunta sobre guardar mensagens, carregar em
-  "Ouvir em voz alta". Lê textos da app que estão no ecrã, nunca a mensagem recebida. Usa a voz do
+  "Ouvir em voz alta". A ajuda para copiar e o treino também têm este botão. Lê textos da app que estão no ecrã, nunca a mensagem recebida. Usa a voz do
   telemóvel na língua da interface; nas definições pode pedir-se que leia mais devagar e há um
   botão para experimentar a voz. Sem voz, a app avisa e o texto continua no ecrã.
 - **O resultado:** o veredito aparece primeiro. Com alerta, diz o que não fazer, dá um conselho
@@ -235,7 +246,8 @@ guardada, e o ecrã diz-o.
   contas nem aviso automático.
 - **Aprender e treinar:** ecrã fixo, sem internet. "Treinar" mostra seis mensagens do conjunto de
   desenvolvimento, quatro burlas e duas verdadeiras: a pessoa escolhe "Desconfio" ou "Parece
-  normal" e a app diz o que era, o sinal e o que fazer, sem pontuação e sem guardar nada
+  normal" e a app diz o que era (o título muda com a resposta, sem "certo" nem "errado"), o sinal
+  e o que fazer, sem pontuação e sem guardar nada
   (`training/Training.kt`). Por baixo, "Burlas que andam por aí", com oito tipos de burla por mensagem
   comuns em Portugal (olá pai, MB WAY, encomenda retida, banco, reembolso, fatura em atraso, falso
   apoio técnico, investimento). Cada cartão abre e fecha (um de cada vez) e diz como aparece, um
@@ -616,6 +628,10 @@ ou emulador com a app instalada. Os casos de análise começam em "Isto é burla
 | Só emoji | Analisar só com emoji | Diz que não há palavras |
 | Muito longa | Colar um texto com mais de 5000 caracteres | Analisa o início e avisa; sem alerta, o título é "Não consegui avaliar tudo" |
 | Nada copiado | No início, "Já copiei: verificar" sem texto copiado | Fica no início, diz o que fazer e mostra como se copia (`HomeScreenTest`) |
+| Copiar outra mensagem | Com um resultado no ecrã, ir a outra app, copiar um texto e voltar | No topo aparece "Copiou outra mensagem? Verificar a nova"; carregar analisa a nova |
+| Aviso depois de sair | No início, "Já copiei: verificar" sem nada copiado, sair da app e voltar | O aviso já não está; a ajuda continua aberta (`NothingCopiedTest`) |
+| Ouvir a ajuda | Abrir "Como é que copio?" e carregar em "Ouvir em voz alta" | Lê os passos; fechar a ajuda cala (`HowToListenTest`) |
+| Resposta no treino | Em "Treinar", responder "Parece normal" à primeira mensagem | "Esta era uma burla. Da próxima vez, repare neste sinal." (`TrainingTest`) |
 | Partilha repetida | Partilhar duas mensagens seguidas | Mostra sempre a última |
 | Rotação | Rodar o ecrã com um resultado visível | O resultado mantém-se |
 | App fechada pelo sistema | Num alerta, abrir o marcador, fechar a app com `adb shell am kill com.theguard` (ou o sistema) e voltar | O mesmo ecrã, com o resultado e o aviso de que a mensagem não fica guardada (`AnalysisViewModelTest`, `SavedResultTest`); sem resultado, o ecrã vazio |

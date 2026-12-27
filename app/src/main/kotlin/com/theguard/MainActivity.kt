@@ -18,6 +18,7 @@ import com.theguard.appearance.AppearanceSetting
 import com.theguard.appearance.TextSize
 import com.theguard.appearance.TextSizeSetting
 import com.theguard.arena.loadBundledArena
+import com.theguard.clipboard.FreshCopy
 import com.theguard.collect.collectorFor
 import com.theguard.detect.chosenDetector
 import com.theguard.family.PreferencesHelperPromptStore
@@ -27,6 +28,7 @@ import com.theguard.guide.ScamGuide
 import com.theguard.incidents.incidentLogFor
 import com.theguard.language.LanguageSetting
 import com.theguard.navigation.NavigationViewModel
+import com.theguard.navigation.checksCopies
 import com.theguard.share.SharedInput
 import com.theguard.share.isNewShare
 import com.theguard.share.readSharedInput
@@ -58,6 +60,8 @@ class MainActivity : ComponentActivity() {
                 collectorFor(app).onAnalyzed(message, result)
             },
             onAnswered = collectorFor(app)::answerNow,
+            // Verificada sem a pessoa carregar em nada: fica o aviso, mas nunca vai para a recolha.
+            onAutoAnalyzed = { message, result -> incidentLogFor(app).onAnalyzed(message, result) },
         )
     }
     private val arenaViewModel: ArenaViewModel by viewModels {
@@ -77,6 +81,7 @@ class MainActivity : ComponentActivity() {
     private var textSize by mutableStateOf(TextSize.NORMAL)
     private lateinit var speaker: Speaker
     private lateinit var scamGuide: ScamGuide
+    private val freshCopy by lazy { FreshCopy(applicationContext) }
 
     /** Antes do Android 13, a língua escolhida é aplicada aqui. */
     override fun attachBaseContext(newBase: Context) {
@@ -111,6 +116,7 @@ class MainActivity : ComponentActivity() {
                     helper = helperViewModel,
                     tutorial = tutorialViewModel,
                     incidents = incidentLogFor(applicationContext),
+                    copies = freshCopy,
                     onLanguage = { LanguageSetting.choose(this, it) },
                     appearance = appearance,
                     onAppearance = { AppearanceSetting.choose(this, it) },
@@ -140,6 +146,27 @@ class MainActivity : ComponentActivity() {
         super.onSaveInstanceState(outState)
         outState.putStringArrayList(KEY_PATH, navigation.savedPath())
         viewModel.savedResult()?.let { outState.putString(KEY_RESULT, it) }
+    }
+
+    /**
+     * A pessoa voltou com uma mensagem acabada de copiar: a resposta aparece sem carregar em nada.
+     * É aqui, e não ao abrir, porque desde o Android 10 só a janela em foco vê o que está copiado.
+     */
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (!hasFocus || !checksCopies(navigation.screen, viewModel.isTyping)) return
+        val message = freshCopy.take() ?: return
+        // "Enviar a um familiar" também deixa copiar: o texto da própria app não é uma mensagem recebida.
+        if (message.startsWith(getString(R.string.share_intro))) return
+        speaker.stop()
+        viewModel.onCopied(message)
+        openAnalysis(SharedInput.Text(message))
+    }
+
+    /** O que se copiou até sair da app já não é novidade quando se voltar. */
+    override fun onPause() {
+        freshCopy.skip()
+        super.onPause()
     }
 
     /** Fora do ecrã a app cala-se. */
@@ -185,10 +212,17 @@ class MainActivity : ComponentActivity() {
 
     private fun handleShare(intent: Intent) {
         val input = sharedInputFrom(intent)
+        if (input == SharedInput.None) return
+        // O que se partilhou ganha ao que possa estar copiado.
+        freshCopy.skip()
         viewModel.onShared(input)
-        if (input != SharedInput.None) tutorialViewModel.onShare()
-        // Uma partilha vai para a análise: o que estava na arena não fica em memória.
-        if (input != SharedInput.None) arenaViewModel.clear()
+        openAnalysis(input)
+    }
+
+    /** Uma mensagem trazida de outra app vai para a análise: o que estava na arena não fica em memória. */
+    private fun openAnalysis(input: SharedInput) {
+        tutorialViewModel.onShare()
+        arenaViewModel.clear()
         navigation.onShared(input)
     }
 

@@ -23,12 +23,15 @@ import com.theguard.ui.common.limitInput
  * Na app é a recolha, que só guarda alguma coisa se a pessoa tiver dito que sim.
  * @param onAnswered recebe a resposta da pessoa sobre a análise atual (hoje só "não é burla", depois
  * de ela confirmar por outro canal). Na app é a recolha, que só regista com autorização.
+ * @param onAutoAnalyzed recebe as análises que a app fez sozinha ([onCopied]). A pessoa não pediu para
+ * verificar aquele texto, por isso não segue para a recolha.
  * @param now a hora atual em milissegundos, a mesma que o Android usa para a hora de uma cópia.
  */
 class AnalysisViewModel(
     private val analyzer: MessageAnalyzer,
     private val onAnalyzed: (String, Analysis) -> String? = { _, _ -> null },
     private val onAnswered: (String?, Feedback) -> Unit = { _, _ -> },
+    private val onAutoAnalyzed: (String, Analysis) -> Unit = { _, _ -> },
     private val now: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
 
@@ -36,6 +39,9 @@ class AnalysisViewModel(
         private set
 
     private var analyses = 0
+
+    /** Há texto no campo ainda sem resposta: a pessoa está a escrever ou a corrigir. */
+    val isTyping: Boolean get() = state.message.isNotBlank() && state.result == null
 
     /** O texto mudou: o resultado e o problema anteriores deixam de valer. */
     fun onMessageChange(text: String) {
@@ -47,7 +53,18 @@ class AnalysisViewModel(
         state = AnalysisUiState(writing = true)
     }
 
-    fun analyze() {
+    fun analyze() = analyze(onAnalyzed)
+
+    /** A mensagem que a pessoa acabou de copiar noutra app, verificada ao voltar. */
+    fun onCopied(text: String) {
+        onMessageChange(text)
+        analyze { message, result ->
+            onAutoAnalyzed(message, result)
+            null
+        }
+    }
+
+    private fun analyze(report: (String, Analysis) -> String?) {
         val result = analyzer.analyze(state.message)
         state = state.copy(
             result = result,
@@ -57,7 +74,7 @@ class AnalysisViewModel(
             readPending = true,
             realHowShown = false,
             realThanked = false,
-            sampleId = onAnalyzed(state.message, result),
+            sampleId = report(state.message, result),
         )
     }
 
@@ -150,10 +167,16 @@ class AnalysisViewModel(
             loadDetector: () -> Detector,
             onAnalyzed: (String, Analysis) -> String?,
             onAnswered: (String?, Feedback) -> Unit,
+            onAutoAnalyzed: (String, Analysis) -> Unit,
         ): ViewModelProvider.Factory =
             viewModelFactory {
                 initializer {
-                    AnalysisViewModel(MessageAnalyzer(loadDetector()), onAnalyzed, onAnswered)
+                    AnalysisViewModel(
+                        MessageAnalyzer(loadDetector()),
+                        onAnalyzed,
+                        onAnswered,
+                        onAutoAnalyzed,
+                    )
                 }
             }
     }

@@ -72,8 +72,7 @@ class FirstResultTest {
         val app = AppUnderTest(screen.compose, answers = FreshPrompt()).apply { open() }
         assertHelper(false)
 
-        copy(SCAM)
-        app.click(R.string.home_verify)
+        app.verify(SCAM)
         assertHelper(false)
 
         app.click(R.string.back_home)
@@ -81,9 +80,21 @@ class FirstResultTest {
 
         app.click(R.string.helper_later)
         assertHelper(false)
-        app.click(R.string.home_verify)
+        app.verify(SCAM)
         app.click(R.string.back_home)
         assertHelper(false)
+    }
+
+    @Test
+    fun `quem traz outra mensagem copiada ve o botao de a verificar, e nao a pergunta`() {
+        val app = AppUnderTest(screen.compose, answers = FreshPrompt()).apply { open() }
+        app.verify(SCAM)
+        copy("Levas o pao para o jantar?")
+
+        app.click(R.string.back_home)
+
+        assertHelper(false)
+        screen.compose.onNodeWithText(string(R.string.home_verify)).assertExists()
     }
 
     @Test
@@ -123,8 +134,7 @@ class FirstResultTest {
         app.open()
         relatives.save(SavedRelative("Rui", "910000000"))
 
-        copy(SCAM)
-        app.click(R.string.home_verify)
+        app.verify(SCAM)
         app.click(R.string.back_home)
 
         assertHelper(false)
@@ -132,8 +142,7 @@ class FirstResultTest {
 
     /** Volta ao início com "Quem o ajuda?" no ecrã. */
     private fun AppUnderTest.verifyAndReturn() {
-        copy(SCAM)
-        click(R.string.home_verify)
+        verify(SCAM)
         click(R.string.back_home)
     }
 
@@ -148,7 +157,7 @@ class FirstResultTest {
 
         assertHelper(false)
         screen.compose.onNodeWithText(string(R.string.consent_question)).assertDoesNotExist()
-        screen.compose.onNodeWithText(string(R.string.home_verify)).assertExists()
+        screen.compose.onNodeWithText(string(R.string.home_headline)).assertExists()
     }
 
     @Test
@@ -168,8 +177,7 @@ class FirstResultTest {
     @Test
     fun `um resultado deixado no ecra quando a app saiu nao conta`() {
         val app = AppUnderTest(screen.compose, answers = FreshPrompt()).apply { open() }
-        copy(SCAM)
-        app.click(R.string.home_verify)
+        app.verify(SCAM)
 
         app.leave()
         app.comeBack()
@@ -236,7 +244,7 @@ class FirstResultTest {
         app.click(R.string.helper_later)
 
         screen.compose.onNodeWithText(string(R.string.consent_question)).assertDoesNotExist()
-        screen.compose.onNodeWithText(string(R.string.home_verify)).assertExists()
+        screen.compose.onNodeWithText(string(R.string.home_headline)).assertExists()
     }
 
     @Test
@@ -258,7 +266,7 @@ class FirstResultTest {
             .performTouchInput { longClick(durationMillis = 1_500) }
         screen.compose.waitForIdle()
         click(R.string.tutorial_copy)
-        click(R.string.home_verify)
+        click(R.string.tutorial_open_app)
         click(R.string.tutorial_start)
     }
 
@@ -266,8 +274,7 @@ class FirstResultTest {
     fun `uma mensagem so com emoji nao conta como primeiro resultado`() {
         val app = AppUnderTest(screen.compose, answers = FreshPrompt()).apply { open() }
 
-        copy("\uD83D\uDE00\uD83D\uDE00")
-        app.click(R.string.home_verify)
+        app.verify("\uD83D\uDE00\uD83D\uDE00")
         app.click(R.string.back_home)
 
         assertHelper(false)

@@ -3,7 +3,9 @@ package com.theguard.ui.screens
 import android.app.Activity
 import android.app.Application
 import android.content.ClipData
+import android.content.ClipDescription
 import android.content.ClipboardManager
+import android.view.View
 import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
@@ -15,15 +17,19 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.StateRestorationTester
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.core.app.ActivityOptionsCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.test.core.app.ApplicationProvider
+import com.theguard.R
 import com.theguard.appearance.TextSize
+import com.theguard.clipboard.FreshCopy
 import com.theguard.collect.Collector
 import com.theguard.collect.NoDatabase
 import com.theguard.core.detect.MessageAnalyzer
@@ -44,6 +50,8 @@ import com.theguard.ui.analysis.AnalysisViewModel
 import com.theguard.ui.arena.ArenaViewModel
 import com.theguard.ui.helper.HelperViewModel
 import com.theguard.ui.theme.GuardTheme
+import org.robolectric.util.ReflectionHelpers
+import org.robolectric.util.ReflectionHelpers.ClassParameter
 
 /** Uma voz que não fala: guarda só o que lhe pediram para ler. */
 internal class SilentEngine : SpeechEngine {
@@ -91,6 +99,8 @@ internal class AppUnderTest(
     private val arena = ArenaViewModel { error("a arena nao se abre nestes testes") }
 
     private var backs: OnBackPressedDispatcher? = null
+    private var view: View? = null
+    val copies = FreshCopy(ApplicationProvider.getApplicationContext<Application>())
 
     private val lifecycle = AppLifecycle()
     private var launched: Int? = null
@@ -137,6 +147,7 @@ internal class AppUnderTest(
     /** @param restoration para refazer o ecrã como ao rodar o telemóvel. */
     fun open(restoration: StateRestorationTester? = null) {
         val content: @Composable () -> Unit = {
+            view = LocalView.current
             backs = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
             CompositionLocalProvider(
                 LocalLifecycleOwner provides lifecycle,
@@ -152,6 +163,7 @@ internal class AppUnderTest(
                     helper = helper,
                     tutorial = tutorial,
                     incidents = incidents,
+                    copies = copies,
                     onLanguage = {},
                     textSize = textSize,
                     onTextSize = { textSize = it },
@@ -159,6 +171,38 @@ internal class AppUnderTest(
             } }
         }
         if (restoration == null) compose.setContent(content) else restoration.setContent(content)
+        returnFocus()
+    }
+
+    /** A pessoa copia noutra app e volta: a janela ganha o foco, que é quando se vê o que há copiado. */
+    fun copyAndReturn(text: String, ago: Long = 0) {
+        copy(text, ago)
+        returnFocus()
+    }
+
+    fun returnFocus() {
+        compose.runOnUiThread {
+            ReflectionHelpers.callInstanceMethod<Unit>(
+                checkNotNull(view).viewTreeObserver,
+                "dispatchOnWindowFocusChange",
+                ClassParameter.from(Boolean::class.javaPrimitiveType, true),
+            )
+        }
+        compose.waitForIdle()
+    }
+
+    /** Copia, volta ao início e carrega em "Verificar agora". */
+    fun verify(text: String) {
+        copyAndReturn(text)
+        click(R.string.home_verify)
+    }
+
+    /** Abre "Outras ajudas", se ainda não está aberta, e carrega nesta. */
+    fun openOther(text: Int) {
+        if (compose.onAllNodesWithText(string(text)).fetchSemanticsNodes().isEmpty()) {
+            click(R.string.home_other)
+        }
+        click(text)
     }
 
     /** Carrega no botão com este texto, no conteúdo ou preso em baixo. */
@@ -181,9 +225,18 @@ internal class MemoryTutorial(private var answered: Boolean = false) : TutorialS
     }
 }
 
-/** Põe um texto na área de transferência do telemóvel falso. */
-internal fun copy(text: String) {
-    val app = ApplicationProvider.getApplicationContext<Application>()
-    app.getSystemService(ClipboardManager::class.java)
-        .setPrimaryClip(ClipData.newPlainText("teste", text))
+/**
+ * Põe um texto na área de transferência do telemóvel falso, copiado há [ago] milissegundos. A hora
+ * acerta-se à mão: o telemóvel falso põe a do relógio dele, que começa em zero.
+ */
+internal fun copy(text: String, ago: Long = 0) {
+    val clipboard = ApplicationProvider.getApplicationContext<Application>()
+        .getSystemService(ClipboardManager::class.java)
+    clipboard.setPrimaryClip(ClipData.newPlainText("teste", text))
+    ReflectionHelpers.callInstanceMethod<Unit>(
+        ClipDescription::class.java,
+        clipboard.primaryClipDescription,
+        "setTimestamp",
+        ClassParameter.from(Long::class.javaPrimitiveType, System.currentTimeMillis() - ago),
+    )
 }

@@ -24,10 +24,7 @@ class AutoReadTest {
     @get:Rule
     val screen = ScreenRule()
 
-    private fun verify(app: AppUnderTest) {
-        copy(SCAM)
-        app.click(R.string.home_verify)
-    }
+    private fun verify(app: AppUnderTest) = app.verify(SCAM)
 
     @Test
     fun `por omissao nao le sozinho`() {

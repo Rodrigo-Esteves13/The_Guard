@@ -33,9 +33,8 @@ class SpokenVerdictTest {
     @Test
     fun `o alerta diz o veredito e o que nao fazer`() {
         val app = AppUnderTest(screen.compose).apply { open() }
-        copy(SCAM)
 
-        app.click(R.string.home_verify)
+        app.verify(SCAM)
 
         assertEquals(1, panes(R.string.result_alert_title, R.string.result_alert_now))
     }
@@ -43,9 +42,8 @@ class SpokenVerdictTest {
     @Test
     fun `sem sinais diz o titulo e a frase seguinte`() {
         val app = AppUnderTest(screen.compose).apply { open() }
-        copy("Levas o pao para o jantar?")
 
-        app.click(R.string.home_verify)
+        app.verify("Levas o pao para o jantar?")
 
         assertEquals(1, panes(R.string.result_no_alert_title, R.string.result_no_alert_now))
     }
@@ -62,7 +60,7 @@ class SpokenVerdictTest {
         app.click(R.string.tutorial_show_me)
         app.click(R.string.tutorial_copy)
 
-        app.click(R.string.home_verify)
+        app.click(R.string.tutorial_open_app)
 
         assertEquals(
             1,

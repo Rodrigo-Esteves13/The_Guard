@@ -30,10 +30,10 @@ class PartTwoTest {
     @Test
     fun `ir a outra ajuda e voltar esquece o nada copiado`() {
         val app = AppUnderTest(screen.compose).apply { open() }
-        app.click(R.string.home_verify)
+        app.verify(" ")
         assertEquals(1, count(R.string.home_nothing_copied))
 
-        app.click(R.string.scams_title)
+        app.openOther(R.string.scams_title)
         app.pressBack()
 
         assertEquals(0, count(R.string.home_nothing_copied))

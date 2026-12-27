@@ -27,15 +27,17 @@ class HowToListenTest {
     val screen = ScreenRule()
 
     @Test
-    fun `no inicio le os passos com o nome do botao do inicio`() {
+    fun `no inicio le os passos do WhatsApp e das SMS e acaba em voltar`() {
         val app = AppUnderTest(screen.compose).apply { open() }
         app.click(R.string.home_howto_open)
 
         app.click(R.string.speech_listen)
 
         val spoken = app.voice.spoken.last()
-        assertTrue(string(R.string.howto_step_3) in spoken)
-        assertTrue(string(R.string.home_howto_step_4) in spoken)
+        listOf(R.string.howto_whatsapp, R.string.howto_dots, R.string.howto_sms, R.string.home_step_back)
+            .forEach { assertTrue(string(it) in spoken) }
+        // Nas SMS também: nas Mensagens da Google "Copiar" é só o desenho dos dois quadrados.
+        assertTrue(string(R.string.howto_squares) in spoken.substringAfter(string(R.string.howto_sms)))
     }
 
     @Test
@@ -47,7 +49,7 @@ class HowToListenTest {
 
         app.click(R.string.speech_listen)
 
-        assertTrue(string(R.string.howto_step_4) in app.voice.spoken.last())
+        assertTrue(string(R.string.howto_back_paste) in app.voice.spoken.last())
     }
 
     @Test
@@ -57,7 +59,7 @@ class HowToListenTest {
         screen.compose.setContent {
             GuardTheme {
                 if (shown) {
-                    HowToCard(R.string.howto_step_4, speaker.state, speaker::speak, speaker::stop)
+                    HowToCard(R.string.howto_back_paste, speaker.state, speaker::speak, speaker::stop)
                 }
             }
         }

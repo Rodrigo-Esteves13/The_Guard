@@ -22,11 +22,13 @@
     <string name="analysis_message_lost">Android closed the app while you were away. The result is still here, but the message is not: for your privacy it is never saved. To check it again, go back to start and copy it or share it again.</string>
     <string name="howto_open">How do I copy the message?</string>
     <string name="howto_close">Close help</string>
-    <string name="howto_title">How to bring the message here</string>
-    <string name="howto_step_1">1. Open the message you received.</string>
-    <string name="howto_step_2">2. Press on it and hold your finger there until a menu appears.</string>
-    <string name="howto_step_3">3. Choose “Copy”. In WhatsApp it may be just a drawing of two squares, at the top of the screen.</string>
-    <string name="howto_step_4">4. Come back here and tap “Paste message”.</string>
+    <string name="howto_whatsapp">In WhatsApp</string>
+    <string name="howto_sms">In text messages (SMS)</string>
+    <string name="howto_hold">Press on the message and hold.</string>
+    <string name="howto_dots">Tap the three dots at the top.</string>
+    <string name="howto_squares">If you see two squares, tap them.</string>
+    <string name="howto_copy">Tap “Copy”.</string>
+    <string name="howto_back_paste">Come back here and tap “Paste message”.</string>
     <string name="howto_share">If the menu shows “Share”, you can also choose “The Guard”.</string>
 
     <!-- Quando não se consegue obter texto -->
@@ -143,16 +145,20 @@
     <!-- Início -->
     <string name="home_guide_resume">You stopped at step %1$d of %2$d.</string>
     <string name="home_headline">Got a strange message?</string>
-    <string name="home_step_1">Copy the message.</string>
-    <string name="home_step_2">Come back here and press “I copied it: check”.</string>
-    <string name="home_verify">I copied it: check</string>
-    <string name="home_howto_open">How do I copy?</string>
-    <string name="home_howto_step_4">4. Come back here and press «I copied it: check».</string>
-    <string name="home_nothing_copied">Nothing is copied yet. Copy the message first and press “I copied it: check” again. How to do it is below.</string>
+    <string name="home_copied">You copied it. Now check it.</string>
+    <string name="home_copied_question">Did you copy the message?</string>
+    <string name="home_step_hold">Press on it and hold.</string>
+    <string name="home_step_whatsapp">In WhatsApp, tap the three dots first.</string>
+    <string name="home_step_back">Come back here.</string>
+    <string name="home_verify">Check now</string>
+    <string name="home_howto_open">I cannot copy it</string>
+    <string name="home_not_copied">I have not copied it yet</string>
+    <string name="home_nothing_copied">No text is copied. Copy the message first.</string>
     <string name="home_other">Other help</string>
     <string name="home_privacy">The app does not use the internet and does not keep your messages.</string>
     <string name="home_privacy_local">Messages only leave your phone if you send them to a family member.</string>
     <string name="home_privacy_sharing">The messages you check leave your phone and are stored by Google. Names and addresses may go with them.</string>
+    <string name="home_privacy_copy">The app only sees what you copy, and checks by itself a message you have just copied.</string>
     <string name="remote_warning_title">Warning: remote control</string>
 
     <string name="result_link_warning">It has a link. Do not tap it.</string>
@@ -433,9 +439,10 @@
     <string name="tutorial_show_me">I cannot, show me</string>
     <string name="tutorial_choose">Now choose “Copy”.</string>
     <string name="tutorial_copy">Copy</string>
-    <string name="tutorial_verify">It is copied. Press “I copied it: check”.</string>
+    <string name="tutorial_verify">It is copied. Now go back to The Guard app.</string>
+    <string name="tutorial_open_app">Open The Guard</string>
     <string name="tutorial_warned">This is how the app would warn you:</string>
-    <string name="tutorial_done">That is all. When you get a strange message, copy it, come back here and press “I copied it: check”. If the red warning does not show, confirm anyway.</string>
+    <string name="tutorial_done">That is all. When you get a strange message, copy it and come back here. If the red warning does not appear, confirm it anyway.</string>
     <string name="tutorial_start">Start</string>
     <string name="tutorial_again">Try again</string>
     <string name="settings_text_size">Text size</string>

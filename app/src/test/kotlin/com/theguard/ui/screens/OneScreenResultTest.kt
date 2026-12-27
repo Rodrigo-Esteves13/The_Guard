@@ -21,7 +21,7 @@ private const val ORDINARY = "Ola mae, ja sai do trabalho e vou a caminho."
 /** Um telemóvel de 360 por 640 dp, já sem a barra do estado (24) e a dos três botões (48). */
 private const val SMALL_PHONE = "pt-rPT-w360dp-h568dp-xhdpi"
 
-/** A resposta cabe num só ecrã: vê-se tudo o que há para fazer sem deslocar. */
+/** A resposta e o que é preciso no início cabem num só ecrã: vê-se sem deslocar. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class OneScreenResultTest {
@@ -90,6 +90,21 @@ class OneScreenResultTest {
             R.string.result_alert_now,
             R.string.call_family,
             R.string.back_home,
+        )
+    }
+
+    @Test
+    @Config(qualifiers = SMALL_PHONE)
+    fun `no inicio veem-se os tres passos, a ajuda e Ja cai numa burla`() {
+        AppUnderTest(screen.compose).open()
+        screen.compose.waitForIdle()
+
+        assertWhole(
+            R.string.home_headline,
+            R.string.home_step_hold,
+            R.string.home_step_back,
+            R.string.home_howto_open,
+            R.string.guide_title,
         )
     }
 

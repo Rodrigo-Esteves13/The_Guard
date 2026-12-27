@@ -2,10 +2,8 @@ package com.theguard.ui.home
 
 import androidx.activity.compose.LocalActivity
 import androidx.annotation.StringRes
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -13,38 +11,51 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.sizeIn
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.theguard.R
+import com.theguard.clipboard.AUTO_CHECK_COPIES
+import com.theguard.clipboard.WaitingCopy
 import com.theguard.guide.ScamStep
 import com.theguard.navigation.Screen
 import com.theguard.speech.SpeechState
 import com.theguard.ui.common.BigTonalButton
 import com.theguard.ui.common.GuardScreen
 import com.theguard.ui.common.HowToCard
+import com.theguard.ui.common.HowToDrawing
+import com.theguard.ui.common.HowToStep
 import com.theguard.ui.common.announced
 import com.theguard.ui.common.hasRoomForDecoration
 import com.theguard.ui.common.readClipboardText
@@ -56,26 +67,31 @@ private val VerifyMinHeight = 112.dp
 private val VerifyPadding = PaddingValues(horizontal = 16.dp, vertical = 20.dp)
 private val RowMinHeight = 64.dp
 private val RowPadding = 8.dp
-private val StepNumberSize = 48.dp
-private val StepNumberBorder = 3.dp
+private val StepsPadding = 10.dp
+private val ChevronSize = 32.dp
 private val StepSpacing = 16.dp
 private val ProgressSpacing = 8.dp
 private val ProgressHeight = 12.dp
 private val SectionSpacing = 8.dp
+private const val HALF_TURN = 180f
 
 /** O progresso do guia que ficou a meio. */
 private data class Resume(val step: Int, val total: Int)
 
 /**
- * Ecrã de início: diz o que fazer em dois passos e tem um só botão grande. O resto fica numa
- * lista pequena, "Outras ajudas".
+ * Ecrã de início, com uma coisa a fazer de cada vez. Sem nada copiado mostra os passos de copiar e
+ * não tem botão de verificar, que antes se carregava cedo demais. Com um texto copiado que ainda não
+ * foi verificado, é o botão grande que aparece. "Já caí numa burla" está sempre à vista; o resto abre
+ * em "Outras ajudas".
  *
- * A área de transferência só se lê quando a pessoa carrega no botão.
+ * Aqui o texto copiado só se lê quando a pessoa carrega em "Verificar agora". A mensagem acabada de
+ * copiar já foi verificada antes de este ecrã aparecer (ver `MainActivity`).
  *
  * @param resumeStep passo em que ficou o guia "Já caí numa burla"; nulo se não começou.
+ * @param copy se há um texto copiado por verificar.
  * @param onVerify recebe o texto copiado, nunca vazio.
- * @param onType abre "Isto é burla?" para escrever. Só se oferece quando não há nada copiado: sem
- * isto não se chegava ao campo a partir do início.
+ * @param onNothingCopied o que estava copiado afinal não tem texto.
+ * @param onType abre "Isto é burla?" para escrever, a partir da ajuda.
  * @param privacy o que acontece às mensagens, conforme o que a pessoa escolheu.
  * @param question a pergunta sobre uma mensagem verificada antes, quando há uma.
  * @param remoteWarning o aviso de uma aplicação de controlo à distância instalada. Fica por cima
@@ -90,6 +106,8 @@ fun HomeScreen(
     onOpen: (Screen) -> Unit,
     onVerify: (String) -> Unit,
     modifier: Modifier = Modifier,
+    copy: WaitingCopy = WaitingCopy.NONE,
+    onNothingCopied: () -> Unit = {},
     onType: () -> Unit = {},
     @StringRes privacy: Int = R.string.home_privacy,
     question: @Composable () -> Unit = {},
@@ -102,6 +120,17 @@ fun HomeScreen(
     val context = LocalContext.current
     var nothingCopied by rememberSaveable { mutableStateOf(false) }
     var showHowTo by rememberSaveable { mutableStateOf(false) }
+    var showOther by rememberSaveable { mutableStateOf(false) }
+    val shown = if (nothingCopied) WaitingCopy.NONE else copy
+
+    // As outras ajudas abrem por baixo do que se vê: o ecrã vai até elas.
+    val scrollState = rememberScrollState()
+    var otherRequests by remember { mutableIntStateOf(0) }
+    LaunchedEffect(otherRequests) {
+        if (otherRequests == 0 || !showOther) return@LaunchedEffect
+        withFrameNanos { }
+        scrollState.animateScrollTo(scrollState.maxValue)
+    }
 
     // Quem sai para copiar não pode voltar e ver ainda "nada copiado", como se a cópia tivesse
     // falhado. Rodar o telemóvel também para o ecrã, mas não é sair dele.
@@ -116,6 +145,7 @@ fun HomeScreen(
             // Sem nada copiado: diz o que fazer e mostra como se copia.
             nothingCopied = true
             showHowTo = true
+            onNothingCopied()
         } else {
             nothingCopied = false
             showHowTo = false
@@ -129,8 +159,8 @@ fun HomeScreen(
         onOpen(screen)
     }
 
-    GuardScreen(modifier = modifier) {
-        // Com a letra muito grande o nome sai, para o botão azul caber no primeiro ecrã.
+    GuardScreen(modifier = modifier, scrollState = scrollState, compact = true) {
+        // Com a letra muito grande o nome sai, para o que há a fazer caber no primeiro ecrã.
         if (hasRoomForDecoration()) {
             Text(
                 text = stringResource(R.string.app_name),
@@ -139,14 +169,11 @@ fun HomeScreen(
             )
         }
         Text(
-            text = stringResource(R.string.home_headline),
+            text = stringResource(headline(shown)),
             style = MaterialTheme.typography.headlineMedium,
             modifier = Modifier.semantics { heading() },
         )
         remoteWarning()
-        Step(1, R.string.home_step_1)
-        Step(2, R.string.home_step_2)
-        VerifyButton(onClick = ::verify)
         Column(modifier = Modifier.announced()) {
             if (nothingCopied) {
                 Text(
@@ -155,73 +182,88 @@ fun HomeScreen(
                 )
             }
         }
-        BigTonalButton(
-            text = if (showHowTo) R.string.howto_close else R.string.home_howto_open,
-            onClick = { showHowTo = !showHowTo },
-            icon = R.drawable.ic_question,
-        )
-        if (showHowTo) {
-            HowToCard(R.string.home_howto_step_4, speech, onListen, onStopListening)
-            BigTonalButton(R.string.tutorial_open, onClick = { open(Screen.TUTORIAL) })
+        if (shown != WaitingCopy.NONE) {
+            VerifyButton(R.string.home_verify, onClick = ::verify)
+        } else if (!showHowTo) {
+            CopySteps()
         }
-        if (nothingCopied) {
+        // Quem acabou de copiar já sabe como se faz.
+        if (shown != WaitingCopy.JUST_COPIED) {
             BigTonalButton(
-                text = R.string.analysis_write,
-                onClick = {
-                    // Ao voltar, o início está limpo.
-                    nothingCopied = false
-                    showHowTo = false
-                    onType()
+                text = when {
+                    showHowTo -> R.string.howto_close
+                    shown == WaitingCopy.DOUBTFUL -> R.string.home_not_copied
+                    else -> R.string.home_howto_open
                 },
+                onClick = { showHowTo = !showHowTo },
+                icon = R.drawable.ic_question.takeIf { hasRoomForDecoration() },
             )
+            if (showHowTo) {
+                HowToCard(R.string.home_step_back, speech, onListen, onStopListening)
+                BigTonalButton(R.string.tutorial_open, onClick = { open(Screen.TUTORIAL) })
+                BigTonalButton(
+                    text = R.string.analysis_write,
+                    onClick = {
+                        // Ao voltar, o início está limpo.
+                        nothingCopied = false
+                        showHowTo = false
+                        onType()
+                    },
+                )
+            }
         }
         question()
-        OtherHelp(resumeStep?.let { Resume(it, totalSteps) }, pendingIncidents, ::open)
-        Text(
-            text = stringResource(privacy),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = SectionSpacing),
-        )
+        Column {
+            HorizontalDivider()
+            HelpRow(
+                title = R.string.guide_title,
+                onClick = { open(Screen.SCAM_GUIDE) },
+                resume = resumeStep?.let { Resume(it, totalSteps) },
+            )
+            OtherHelpRow(
+                expanded = showOther,
+                onClick = {
+                    showOther = !showOther
+                    otherRequests++
+                },
+            )
+            if (showOther) OtherHelp(pendingIncidents, privacy, ::open)
+        }
         // A comparação das duas abordagens é para a demonstração do projeto, não para quem usa a
         // app: abre-se nas Definições.
     }
 }
 
-/** Um passo numerado. O TalkBack lê o número e a frase de uma vez. */
+@StringRes
+private fun headline(copy: WaitingCopy): Int = when (copy) {
+    WaitingCopy.NONE -> R.string.home_headline
+    WaitingCopy.JUST_COPIED -> R.string.home_copied
+    // Pode ser um texto antigo, de outro assunto: pergunta-se, em vez de afirmar.
+    WaitingCopy.DOUBTFUL -> R.string.home_copied_question
+}
+
+/** Como se copia, em três passos com desenho. */
 @Composable
-private fun Step(number: Int, @StringRes text: Int) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(StepSpacing),
-        modifier = Modifier.semantics(mergeDescendants = true) {},
+private fun CopySteps() {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        shape = MaterialTheme.shapes.large,
     ) {
-        // Com a letra muito grande o número não cabe no círculo: fica só o número.
-        if (hasRoomForDecoration()) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .sizeIn(minWidth = StepNumberSize, minHeight = StepNumberSize)
-                    .border(StepNumberBorder, MaterialTheme.colorScheme.primary, CircleShape),
-            ) {
-                Text(
-                    text = number.toString(),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
-        } else {
-            Text(text = "$number.", style = MaterialTheme.typography.titleLarge)
+        Column(
+            modifier = Modifier.padding(StepsPadding),
+            verticalArrangement = Arrangement.spacedBy(StepsPadding),
+        ) {
+            HowToStep(1, HowToDrawing.HOLD, R.string.home_step_hold)
+            HowToStep(2, HowToDrawing.COPY, R.string.howto_copy, note = R.string.home_step_whatsapp)
+            HowToStep(3, HowToDrawing.BACK, R.string.home_step_back)
         }
-        Text(text = stringResource(text), style = MaterialTheme.typography.titleLarge)
     }
 }
 
+/** O botão enorme do início, também usado no exemplo. */
 @Composable
-internal fun VerifyButton(onClick: () -> Unit) {
+internal fun VerifyButton(@StringRes text: Int, onClick: () -> Unit) {
     val press = rememberPressFeedback()
     Button(
         onClick = onClick,
@@ -234,39 +276,68 @@ internal fun VerifyButton(onClick: () -> Unit) {
             .then(press.modifier),
     ) {
         Text(
-            text = stringResource(R.string.home_verify),
+            text = stringResource(text),
             style = MaterialTheme.typography.headlineSmall,
             textAlign = TextAlign.Center,
         )
     }
 }
 
-/** As outras ajudas, em linhas altas separadas por traços. */
+/** "Outras ajudas": abre e fecha a lista por baixo. O TalkBack diz se está aberta. */
 @Composable
-private fun OtherHelp(resume: Resume?, pendingIncidents: Int?, onOpen: (Screen) -> Unit) {
-    Column(modifier = Modifier.padding(top = SectionSpacing)) {
+private fun OtherHelpRow(expanded: Boolean, onClick: () -> Unit) {
+    val state = stringResource(
+        if (expanded) R.string.scams_state_open else R.string.scams_state_closed,
+    )
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(StepSpacing),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { stateDescription = state }
+            .heightIn(min = RowMinHeight)
+            .padding(RowPadding),
+    ) {
         Text(
             text = stringResource(R.string.home_other),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier
-                .padding(bottom = SectionSpacing)
-                .semantics { heading() },
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.weight(1f),
         )
-        HorizontalDivider()
-        if (pendingIncidents != null) {
-            val note = if (pendingIncidents == 0) {
-                stringResource(R.string.home_incidents_done)
-            } else {
-                stringResource(R.string.home_incidents_pending, pendingIncidents)
-            }
-            HelpRow(R.string.incidents_title, { onOpen(Screen.INCIDENTS) }, note = note)
-        }
-        HelpRow(R.string.family_check_title, { onOpen(Screen.FAMILY_CHECK) })
-        HelpRow(R.string.guide_title, { onOpen(Screen.SCAM_GUIDE) }, resume)
-        HelpRow(R.string.scams_title, { onOpen(Screen.KNOWN_SCAMS) })
-        HelpRow(R.string.settings_open, { onOpen(Screen.SETTINGS) })
+        Icon(
+            painter = painterResource(R.drawable.ic_expand),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(ChevronSize).rotate(if (expanded) HALF_TURN else 0f),
+        )
     }
+    HorizontalDivider()
+}
+
+/** As outras ajudas, em linhas altas separadas por traços, e o que acontece às mensagens. */
+@Composable
+private fun OtherHelp(pendingIncidents: Int?, @StringRes privacy: Int, onOpen: (Screen) -> Unit) {
+    HelpRow(R.string.family_check_title, { onOpen(Screen.FAMILY_CHECK) })
+    if (pendingIncidents != null) {
+        val note = if (pendingIncidents == 0) {
+            stringResource(R.string.home_incidents_done)
+        } else {
+            stringResource(R.string.home_incidents_pending, pendingIncidents)
+        }
+        HelpRow(R.string.incidents_title, { onOpen(Screen.INCIDENTS) }, note = note)
+    }
+    HelpRow(R.string.scams_title, { onOpen(Screen.KNOWN_SCAMS) })
+    HelpRow(R.string.settings_open, { onOpen(Screen.SETTINGS) })
+    val notes = listOf(privacy) + if (AUTO_CHECK_COPIES) listOf(R.string.home_privacy_copy) else emptyList()
+    Text(
+        text = notes.map { stringResource(it) }.joinToString(" "),
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = SectionSpacing),
+    )
 }
 
 @Composable

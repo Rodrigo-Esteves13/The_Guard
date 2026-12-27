@@ -7,6 +7,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
@@ -87,7 +88,7 @@ class ReadableButtonsTest {
     fun `e mesmo da familia tem a resposta visivel e grande`() {
         show { FamilyCheckScreen(onBack = {}, onOpenGuide = {}) }
 
-        screen.compose.onNodeWithText(string(R.string.family_check_called)).assertIsDisplayed()
+        screen.compose.onNodeWithText(string(R.string.family_check_called)).performScrollTo().assertIsDisplayed()
         assertTouchTargetsBigEnough()
     }
 

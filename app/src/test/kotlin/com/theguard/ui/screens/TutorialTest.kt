@@ -1,19 +1,19 @@
 package com.theguard.ui.screens
 
 import android.app.Application
-import androidx.compose.ui.test.getUnclippedBoundsInRoot
-import com.theguard.ui.tutorial.TutorialScreen
-import com.theguard.ui.theme.GuardTheme
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.junit4.StateRestorationTester
-import androidx.compose.ui.geometry.Offset
 import android.content.ClipboardManager
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ApplicationProvider
+import com.theguard.ENGLISH_STRINGS
+import com.theguard.PORTUGUESE_STRINGS
 import com.theguard.R
 import com.theguard.appearance.TextSize
 import com.theguard.collect.Collector
@@ -22,8 +22,11 @@ import com.theguard.core.detect.Analysis
 import com.theguard.core.detect.MessageAnalyzer
 import com.theguard.detect.appDetector
 import com.theguard.navigation.Screen
+import com.theguard.readStrings
 import com.theguard.share.SharedInput
 import com.theguard.training.Training
+import com.theguard.ui.theme.GuardTheme
+import com.theguard.ui.tutorial.TutorialScreen
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -67,17 +70,18 @@ class TutorialTest {
             collector = Collector(collected, NoDatabase),
             offer = store,
         )
-        copy(REAL)
         app.open()
 
         app.click(R.string.tutorial_try)
+        // Copiada noutra app, sem voltar a esta: não estava lá quando se perguntou.
+        copy(REAL)
         assertTrue(store.isAnswered())
         assertEquals(1, count(R.string.tutorial_example))
         app.click(R.string.tutorial_letters_yes)
         hold()
         assertEquals(1, count(R.string.tutorial_choose))
         app.click(R.string.tutorial_copy)
-        app.click(R.string.home_verify)
+        app.click(R.string.tutorial_open_app)
 
         assertEquals(1, count(R.string.tutorial_warned))
         assertEquals(1, count(R.string.result_alert_title))
@@ -86,6 +90,7 @@ class TutorialTest {
         assertFalse(collected.checkedMessage())
         app.click(R.string.tutorial_start)
         assertEquals(Screen.HOME, app.navigation.screen)
+        // A mensagem verdadeira continua à espera, e é ela que o início oferece.
         assertEquals(1, count(R.string.home_verify))
         assertEquals(0, count(R.string.tutorial_offer_title))
     }
@@ -230,7 +235,35 @@ class TutorialTest {
         app.click(R.string.tutorial_skip)
 
         assertTrue(store.isAnswered())
+        assertEquals(1, count(R.string.home_headline))
+    }
+
+    @Test
+    fun `quem abre com um texto copiado nao ve a oferta, e ela fica para outra vez`() {
+        val store = MemoryTutorial()
+        copy(REAL)
+        val app = AppUnderTest(screen.compose, offer = store).apply { open() }
+
+        assertEquals(0, count(R.string.tutorial_offer_title))
         assertEquals(1, count(R.string.home_verify))
+        assertFalse(store.isAnswered())
+
+        app.click(R.string.home_verify)
+        app.click(R.string.back_home)
+        assertEquals(1, count(R.string.tutorial_offer_title))
+    }
+
+    @Test
+    fun `os textos do exemplo nao mandam carregar num botao que pode nao estar la`() {
+        for (path in listOf(PORTUGUESE_STRINGS, ENGLISH_STRINGS)) {
+            val texts = readStrings(path)
+            val verify = texts.getValue("home_verify").texts.getValue("")
+            texts.filterKeys { it.startsWith("tutorial_") }.forEach { (name, entry) ->
+                entry.texts.values.forEach { text ->
+                    assertFalse("$name: $text", verify in text || "verificar»" in text || "check”" in text)
+                }
+            }
+        }
     }
 
     @Test
@@ -276,7 +309,7 @@ class TutorialTest {
         assertEquals(Screen.TUTORIAL, app.navigation.screen)
         app.click(R.string.back_home)
 
-        app.click(R.string.scams_title)
+        app.openOther(R.string.scams_title)
         app.click(R.string.tutorial_open)
         app.click(R.string.back_step)
 

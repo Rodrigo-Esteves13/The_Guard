@@ -35,20 +35,21 @@ class IncidentsScreenTest {
     private fun count(text: Int) =
         screen.compose.onAllNodesWithText(string(text)).fetchSemanticsNodes().size
 
-    private fun AppUnderTest.verify(text: String) {
-        copy(text)
-        click(R.string.home_verify)
+    private fun AppUnderTest.verifyAndReturn(text: String) {
+        verify(text)
         click(R.string.back_home)
     }
 
     @Test
     fun `o inicio so mostra os avisos depois do primeiro`() {
         val app = AppUnderTest(screen.compose).apply { open() }
+        app.click(R.string.home_other)
         assertEquals(0, count(R.string.incidents_title))
 
-        app.verify("Levas o pao para o jantar?")
+        app.verifyAndReturn("Levas o pao para o jantar?")
         assertEquals(0, count(R.string.incidents_title))
-        app.verify(SCAM)
+        app.verifyAndReturn(SCAM)
+        if (count(R.string.incidents_title) == 0) app.click(R.string.home_other)
 
         assertEquals(1, count(R.string.incidents_title))
         screen.compose.onNodeWithText(string(R.string.home_incidents_pending, 1)).assertExists()
@@ -72,8 +73,8 @@ class IncidentsScreenTest {
     @Test
     fun `resolver, partilhar o resumo e apagar ate ao ecra vazio`() {
         val app = AppUnderTest(screen.compose).apply { open() }
-        app.verify(SCAM)
-        app.click(R.string.incidents_title)
+        app.verifyAndReturn(SCAM)
+        app.openOther(R.string.incidents_title)
 
         app.click(R.string.incidents_answer_genuine)
         assertEquals(Resolution.GENUINE, app.incidents.incidents.single().resolution)
@@ -98,8 +99,8 @@ class IncidentsScreenTest {
     @Test
     fun `um engano emenda-se com mudar resposta, e a partilha deixa de contar`() {
         val app = AppUnderTest(screen.compose).apply { open() }
-        app.verify(SCAM)
-        app.click(R.string.incidents_title)
+        app.verifyAndReturn(SCAM)
+        app.openOther(R.string.incidents_title)
         assertEquals(0, count(R.string.incidents_change))
         app.click(R.string.incidents_answer_genuine)
         app.click(R.string.incidents_share)
@@ -118,8 +119,8 @@ class IncidentsScreenTest {
     @Test
     fun `ja paguei resolve e abre o guia, e voltar regressa aos avisos`() {
         val app = AppUnderTest(screen.compose).apply { open() }
-        app.verify(SCAM)
-        app.click(R.string.incidents_title)
+        app.verifyAndReturn(SCAM)
+        app.openOther(R.string.incidents_title)
 
         app.click(R.string.incidents_answer_acted)
         assertEquals(Screen.SCAM_GUIDE, app.navigation.screen)
@@ -135,7 +136,7 @@ class IncidentsScreenTest {
         IncidentLog(store).onAnalyzed(SCAM, alertFor(SCAM))
         val app = AppUnderTest(screen.compose, incidents = IncidentLog(store)).apply { open() }
 
-        app.click(R.string.incidents_title)
+        app.openOther(R.string.incidents_title)
 
         assertEquals(1, count(R.string.incidents_pending))
     }
@@ -151,9 +152,9 @@ class IncidentsScreenTest {
             .performTouchInput { longClick(durationMillis = 1_500) }
         screen.compose.waitForIdle()
         app.click(R.string.tutorial_copy)
-        app.click(R.string.home_verify)
+        app.click(R.string.tutorial_open_app)
         app.click(R.string.tutorial_start)
-        app.click(R.string.scams_title)
+        app.openOther(R.string.scams_title)
         app.click(R.string.scams_train)
         app.click(R.string.training_suspect)
 

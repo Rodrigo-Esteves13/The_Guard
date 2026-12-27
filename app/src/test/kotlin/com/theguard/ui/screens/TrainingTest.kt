@@ -53,7 +53,7 @@ class TrainingTest {
         val app = AppUnderTest(screen.compose, collector = Collector(store, NoDatabase))
         app.open()
 
-        app.click(R.string.scams_title)
+        app.openOther(R.string.scams_title)
         assertEquals(1, count(R.string.scams_list_title))
         app.click(R.string.scams_train)
         assertEquals(Screen.TRAINING, app.navigation.screen)

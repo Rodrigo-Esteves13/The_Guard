@@ -238,7 +238,7 @@ fun TutorialScreen(
             }
 
             TutorialStep.VERIFY -> {
-                VerifyButton(onClick = { go(TutorialStep.RESULT) })
+                VerifyButton(R.string.tutorial_open_app, onClick = { go(TutorialStep.RESULT) })
                 ListenControls(spoken, speech, onListen, onStopListening)
             }
 

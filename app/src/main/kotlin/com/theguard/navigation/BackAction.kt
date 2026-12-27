@@ -1,5 +1,7 @@
 package com.theguard.navigation
 
+import com.theguard.clipboard.AUTO_CHECK_COPIES
+
 /** O que faz o voltar do telemóvel (botão ou gesto). */
 enum class BackAction {
     /** Recuar um ecrã, pelo caminho por onde se veio; do primeiro ecrã, para o início. */
@@ -11,6 +13,14 @@ enum class BackAction {
     /** No guia "Já caí numa burla": o passo anterior. */
     PREVIOUS_STEP,
 }
+
+/**
+ * Neste ecrã, uma mensagem acabada de copiar verifica-se sozinha? Só no início e em "Isto é burla?".
+ * Quem está no guia "Já caí" ou noutro ecrã não perde o sítio, e quem está a escrever não perde o
+ * que escreveu.
+ */
+internal fun checksCopies(screen: Screen, typing: Boolean): Boolean =
+    AUTO_CHECK_COPIES && (screen == Screen.HOME || (screen == Screen.ANALYSIS && !typing))
 
 /**
  * Decide o que faz o voltar do telemóvel. Como nas outras apps, recua um passo e não deita fora

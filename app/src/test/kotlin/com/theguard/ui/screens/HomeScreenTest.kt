@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import com.theguard.R
+import com.theguard.clipboard.FRESH_COPY_MILLIS
 import com.theguard.core.detect.Analysis
 import com.theguard.guide.ScamStep
 import com.theguard.navigation.Screen
@@ -37,24 +38,33 @@ class HomeScreenTest {
         screen.compose.onAllNodesWithText(string(text, *args)).fetchSemanticsNodes().size
 
     @Test
-    fun `sem nada copiado fica no inicio, diz o que fazer e mostra como se copia`() {
+    fun `sem nada copiado ensina a copiar e nao tem botao de verificar`() {
+        AppUnderTest(screen.compose).open()
+
+        assertEquals(0, count(R.string.home_verify))
+        listOf(R.string.home_headline, R.string.home_step_hold, R.string.home_howto_open, R.string.guide_title)
+            .forEach { assertEquals(1, count(it)) }
+        // Por extenso, e não com o sinal dos três pontos, que se percebia mal.
+        screen.compose.onNodeWithText(string(R.string.home_step_whatsapp), substring = true).assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = NARROW_PORTUGUESE, fontScale = 2f)
+    fun `com a letra no dobro a frase do WhatsApp continua la`() {
         val app = AppUnderTest(screen.compose).apply { open() }
-        assertEquals(0, count(R.string.home_nothing_copied))
 
-        app.click(R.string.home_verify)
-
-        assertEquals(Screen.HOME, app.navigation.screen)
-        assertNull(app.analysis.state.result)
-        screen.compose.onNodeWithText(string(R.string.home_nothing_copied))
-            .performScrollTo()
-            .assertIsDisplayed()
-        screen.compose.onNodeWithText(string(R.string.home_howto_step_4)).assertExists()
+        assertEquals(0, count(R.string.home_verify))
+        screen.compose.onNodeWithText(string(R.string.home_step_whatsapp), substring = true).assertExists()
+        app.click(R.string.home_howto_open)
+        screen.compose.onNodeWithText(string(R.string.howto_dots), substring = true).assertExists()
     }
 
     @Test
     fun `com a mensagem copiada um toque abre o resultado com o inicio dela`() {
         val app = AppUnderTest(screen.compose).apply { open() }
-        copy(SCAM)
+        app.copyAndReturn(SCAM)
+        assertEquals(1, count(R.string.home_copied))
+        assertEquals(0, count(R.string.home_step_hold))
 
         app.click(R.string.home_verify)
 
@@ -65,13 +75,69 @@ class HomeScreenTest {
     }
 
     @Test
-    fun `como e que copio abre e fecha a ajuda`() {
+    fun `com uma copia antiga pergunta se ja copiou e deixa ver como se copia`() {
+        val app = AppUnderTest(screen.compose).apply { open() }
+        app.copyAndReturn("Rua das Flores", ago = FRESH_COPY_MILLIS + 1_000)
+
+        assertEquals(1, count(R.string.home_copied_question))
+        assertEquals(1, count(R.string.home_verify))
+        app.click(R.string.home_not_copied)
+
+        assertEquals(1, count(R.string.howto_whatsapp))
+    }
+
+    @Test
+    fun `depois de verificada a mesma copia ja nao mostra o botao, e uma nova mostra`() {
+        val app = AppUnderTest(screen.compose).apply { open() }
+        app.verify(SCAM)
+        app.click(R.string.back_home)
+        app.returnFocus()
+        assertEquals(0, count(R.string.home_verify))
+        assertEquals(1, count(R.string.home_headline))
+
+        Thread.sleep(5)
+        app.copyAndReturn("Levas o pao para o jantar?")
+
+        assertEquals(1, count(R.string.home_verify))
+    }
+
+    @Test
+    fun `uma copia que perdeu o texto diz o que fazer e mostra como se copia`() {
+        val app = AppUnderTest(screen.compose).apply { open() }
+
+        app.verify("  ")
+
+        assertEquals(Screen.HOME, app.navigation.screen)
+        assertNull(app.analysis.state.result)
+        screen.compose.onNodeWithText(string(R.string.home_nothing_copied))
+            .performScrollTo()
+            .assertIsDisplayed()
+        assertEquals(1, count(R.string.howto_whatsapp))
+        assertEquals(0, count(R.string.home_verify))
+    }
+
+    @Test
+    fun `nao consigo copiar abre e fecha a ajuda`() {
         val app = AppUnderTest(screen.compose).apply { open() }
 
         app.click(R.string.home_howto_open)
-        assertEquals(1, count(R.string.howto_title))
+        assertEquals(1, count(R.string.howto_whatsapp))
+        assertEquals(1, count(R.string.howto_sms))
         app.click(R.string.howto_close)
-        assertEquals(0, count(R.string.howto_title))
+        assertEquals(0, count(R.string.howto_whatsapp))
+    }
+
+    @Test
+    fun `outras ajudas abre e fecha, e Ja cai esta sempre a vista`() {
+        val app = AppUnderTest(screen.compose).apply { open() }
+        val others = listOf(R.string.family_check_title, R.string.scams_title, R.string.settings_open)
+        others.forEach { assertEquals(0, count(it)) }
+        assertEquals(1, count(R.string.guide_title))
+
+        app.click(R.string.home_other)
+        others.forEach { assertEquals(1, count(it)) }
+        app.click(R.string.home_other)
+        others.forEach { assertEquals(0, count(it)) }
     }
 
     @Test
@@ -105,11 +171,11 @@ class HomeScreenTest {
     }
 
     @Test
-    fun `sem nada copiado tambem se pode escrever`() {
+    fun `na ajuda para copiar tambem se pode escrever`() {
         val app = AppUnderTest(screen.compose).apply { open() }
         assertEquals(0, count(R.string.analysis_write))
 
-        app.click(R.string.home_verify)
+        app.click(R.string.home_howto_open)
         app.click(R.string.analysis_write)
 
         assertEquals(Screen.ANALYSIS, app.navigation.screen)

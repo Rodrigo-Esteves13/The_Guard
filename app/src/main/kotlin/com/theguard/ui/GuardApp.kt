@@ -24,9 +24,12 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import com.theguard.R
 import com.theguard.appearance.AppAppearance
 import com.theguard.appearance.TextSize
-import com.theguard.R
+import com.theguard.clipboard.FreshCopy
+import com.theguard.clipboard.WaitingCopy
+import com.theguard.clipboard.rememberWaitingCopy
 import com.theguard.collect.Collector
 import com.theguard.collect.Consent
 import com.theguard.core.detect.Analysis
@@ -61,10 +64,10 @@ import com.theguard.ui.home.FeedbackCard
 import com.theguard.ui.home.HomeScreen
 import com.theguard.ui.incidents.IncidentsScreen
 import com.theguard.ui.scams.KnownScamsScreen
+import com.theguard.ui.settings.SettingsScreen
 import com.theguard.ui.training.TrainingScreen
 import com.theguard.ui.tutorial.TutorialOffer
 import com.theguard.ui.tutorial.TutorialScreen
-import com.theguard.ui.settings.SettingsScreen
 
 /**
  * As aplicações de controlo remoto instaladas, para o início, o resultado da análise e o guia.
@@ -117,6 +120,7 @@ fun GuardApp(
     helper: HelperViewModel,
     tutorial: TutorialViewModel,
     incidents: IncidentLog,
+    copies: FreshCopy,
     onLanguage: (AppLanguage) -> Unit,
     appearance: AppAppearance = AppAppearance.LIGHT,
     onAppearance: (AppAppearance) -> Unit = {},
@@ -125,7 +129,7 @@ fun GuardApp(
 ) {
     // As perguntas do início ("Quem o ajuda?" e guardar mensagens) só aparecem a quem acabou de
     // voltar de um resultado ou de acabar o exemplo, na mesma utilização. Quem abre a app pode ter
-    // uma burla na mão: tem de ver logo "Já copiei: verificar".
+    // uma burla na mão: tem de ver logo como se copia, ou "Verificar agora".
     var askMoment by rememberSaveable { mutableStateOf(AskMoment.NONE) }
     var sawResult by rememberSaveable { mutableStateOf(false) }
     var pickingContact by rememberSaveable { mutableStateOf(false) }
@@ -193,11 +197,14 @@ fun GuardApp(
 
     // Primeiro "Quem o ajuda?", uma só vez e só a quem não tem familiar guardado; depois a de
     // guardar mensagens, que nunca vem junto do exemplo e até ter resposta não guarda nada.
-    // Antes delas, uma só vez, o exemplo. Com o guia a meio não: a pessoa pode estar aflita.
-    val offersTutorial = navigation.screen == Screen.HOME && tutorial.asks && guide.isFirst
-    val asksHelper = navigation.screen == Screen.HOME && !offersTutorial &&
+    // Antes delas, uma só vez, o exemplo. Com o guia a meio ou com um texto copiado por verificar
+    // não: a pessoa pode estar aflita, e traz uma mensagem.
+    val waiting = if (navigation.screen == Screen.HOME) rememberWaitingCopy(copies) else null
+    val brings = waiting == WaitingCopy.JUST_COPIED
+    val offersTutorial = waiting == WaitingCopy.NONE && tutorial.asks && guide.isFirst
+    val asksHelper = navigation.screen == Screen.HOME && !offersTutorial && !brings &&
         askMoment != AskMoment.NONE && (helper.asks || helper.savedName != null)
-    val asksConsent = navigation.screen == Screen.HOME && !offersTutorial && !asksHelper &&
+    val asksConsent = navigation.screen == Screen.HOME && !offersTutorial && !asksHelper && !brings &&
         askMoment == AskMoment.AFTER_RESULT && collector.asksConsent
 
     // A app muda de ecrã sem abrir janelas novas: sem este nome o TalkBack não o anunciava. Vai
@@ -282,8 +289,11 @@ fun GuardApp(
                                 resumeStep = if (guide.isFirst) null else guide.number,
                                 totalSteps = guide.total,
                                 onOpen = navigation::open,
+                                copy = waiting ?: WaitingCopy.NONE,
+                                onNothingCopied = copies::checked,
                                 // Só com texto copiado: cola, analisa e abre o resultado.
                                 onVerify = { text ->
+                                    copies.checked()
                                     analysis.paste(text)
                                     navigation.open(Screen.ANALYSIS)
                                 },
@@ -344,7 +354,10 @@ fun GuardApp(
                                 state = analysis.state,
                                 onMessageChange = analysis::onMessageChange,
                                 onAnalyze = analysis::analyze,
-                                onPaste = analysis::paste,
+                                onPaste = { text ->
+                                    copies.checked()
+                                    analysis.paste(text)
+                                },
                                 onClear = analysis::clear,
                                 onBack = ::goHome,
                                 speech = speaker.state,

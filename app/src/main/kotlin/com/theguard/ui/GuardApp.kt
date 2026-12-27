@@ -228,6 +228,9 @@ fun GuardApp(
     LaunchedEffect(path) {
         // Um ecrã que saiu do caminho (voltar, início, partilha) esquece o que tinha escolhido.
         (kept - path.toSet()).forEach(stateHolder::removeState)
+        // O início está sempre no caminho, mas "Voltar ao início" mostra-o de novo desde o princípio:
+        // sem a ajuda nem a lista abertas, e sem o "nada copiado" de há pouco.
+        if (navigation.screen != Screen.HOME) stateHolder.removeState(Screen.HOME.name)
         kept.clear()
         kept.addAll(path)
     }
@@ -399,15 +402,8 @@ fun GuardApp(
                             speech = speaker.state,
                             onListen = speaker::speak,
                             onStopListening = speaker::stop,
+                            startCall = { CallFamilyButton(primary = true, explains = false) },
                             familyCall = { CallFamilyButton() },
-                            quickCall = { problem ->
-                                CallFamilyButton(
-                                    parts = CallParts.MAIN,
-                                    primary = true,
-                                    problemState = problem,
-                                )
-                            },
-                            otherCall = { CallFamilyButton(parts = CallParts.REST) },
                         )
 
                         Screen.SCAM_GUIDE -> ScamGuideScreen(

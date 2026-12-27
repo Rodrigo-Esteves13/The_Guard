@@ -132,6 +132,11 @@ fun HomeScreen(
         scrollState.animateScrollTo(scrollState.maxValue)
     }
 
+    // Quem volta com uma mensagem copiada tem de ver logo o botão de a verificar, que está em cima.
+    LaunchedEffect(shown) {
+        if (shown != WaitingCopy.NONE) scrollState.scrollTo(0)
+    }
+
     // Quem sai para copiar não pode voltar e ver ainda "nada copiado", como se a cópia tivesse
     // falhado. Rodar o telemóvel também para o ecrã, mas não é sair dele.
     val activity = LocalActivity.current
@@ -147,16 +152,8 @@ fun HomeScreen(
             showHowTo = true
             onNothingCopied()
         } else {
-            nothingCopied = false
-            showHowTo = false
             onVerify(text)
         }
-    }
-
-    // Sair do início para outro ecrã também esquece o "nada copiado".
-    fun open(screen: Screen) {
-        nothingCopied = false
-        onOpen(screen)
     }
 
     GuardScreen(modifier = modifier, scrollState = scrollState, compact = true) {
@@ -200,15 +197,10 @@ fun HomeScreen(
             )
             if (showHowTo) {
                 HowToCard(R.string.home_step_back, speech, onListen, onStopListening)
-                BigTonalButton(R.string.tutorial_open, onClick = { open(Screen.TUTORIAL) })
+                BigTonalButton(R.string.tutorial_open, onClick = { onOpen(Screen.TUTORIAL) })
                 BigTonalButton(
                     text = R.string.analysis_write,
-                    onClick = {
-                        // Ao voltar, o início está limpo.
-                        nothingCopied = false
-                        showHowTo = false
-                        onType()
-                    },
+                    onClick = onType,
                 )
             }
         }
@@ -217,7 +209,7 @@ fun HomeScreen(
             HorizontalDivider()
             HelpRow(
                 title = R.string.guide_title,
-                onClick = { open(Screen.SCAM_GUIDE) },
+                onClick = { onOpen(Screen.SCAM_GUIDE) },
                 resume = resumeStep?.let { Resume(it, totalSteps) },
             )
             OtherHelpRow(
@@ -227,7 +219,7 @@ fun HomeScreen(
                     otherRequests++
                 },
             )
-            if (showOther) OtherHelp(pendingIncidents, privacy, ::open)
+            if (showOther) OtherHelp(pendingIncidents, privacy, onOpen)
         }
         // A comparação das duas abordagens é para a demonstração do projeto, não para quem usa a
         // app: abre-se nas Definições.

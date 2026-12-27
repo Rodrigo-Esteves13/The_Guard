@@ -1,9 +1,14 @@
 package com.theguard.ui.screens
 
+import android.app.Application
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.test.core.app.ApplicationProvider
 import com.theguard.R
+import com.theguard.family.PreferencesRelativeStore
+import com.theguard.family.SavedRelative
+import com.theguard.navigation.Screen
 import com.theguard.share.SharedInput
 import com.theguard.ui.analysis.CHECKED_LINE_TAG
 import org.junit.Assert.assertTrue
@@ -106,6 +111,34 @@ class OneScreenResultTest {
             R.string.home_howto_open,
             R.string.guide_title,
         )
+    }
+
+    private fun openFamilyCheck() {
+        PreferencesRelativeStore(ApplicationProvider.getApplicationContext<Application>())
+            .save(SavedRelative("Ana", "910000001"))
+        val app = AppUnderTest(screen.compose)
+        app.navigation.open(Screen.FAMILY_CHECK)
+        app.open()
+        screen.compose.waitForIdle()
+    }
+
+    @Test
+    @Config(qualifiers = SMALL_PHONE)
+    fun `na familia o botao de ligar vem logo a seguir a frase, e tudo se ve sem deslocar`() {
+        openFamilyCheck()
+
+        assertWhole(R.string.family_check_title, R.string.family_check_call)
+        assertWhole(string(R.string.call_relative, "Ana"))
+        assertWhole(R.string.call_dial_hint, R.string.call_other, R.string.family_check_until, R.string.back_home)
+    }
+
+    @Test
+    @Config(qualifiers = SMALL_PHONE, fontScale = 2f)
+    fun `na familia com a letra no dobro ve-se o botao de ligar`() {
+        openFamilyCheck()
+
+        assertWhole(string(R.string.call_relative, "Ana"))
+        assertWhole(R.string.back_home)
     }
 
     @Test

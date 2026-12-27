@@ -1,6 +1,5 @@
 package com.theguard.ui.family
 
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -33,11 +32,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.theguard.R
 import com.theguard.family.CallProblem
-import com.theguard.family.PickPhoneNumber
 import com.theguard.family.PreferencesRelativeStore
 import com.theguard.family.SavedRelative
 import com.theguard.family.dialContact
-import com.theguard.family.openContacts
 import com.theguard.family.openDialer
 import com.theguard.family.readPhoneNumber
 import com.theguard.family.startFamilyCall
@@ -76,13 +73,15 @@ enum class CallParts {
 /**
  * Botão para ligar a um familiar.
  *
- * Com um familiar guardado nas Definições, "Ligar a {nome}" abre o marcador com um só toque.
+ * Com um familiar guardado nas Definições, "Ligar a {nome}" abre logo o marcador; falta carregar no botão
+ * de ligar, que a app nunca faz a chamada.
  * Sem ele, a pessoa escolhe na lista de contactos do telemóvel. O contacto escolhido aqui nunca
  * fica guardado. Com uma segunda pessoa guardada, há também "Ligar a {nome}" para ela, no conteúdo
  * que desliza: o botão preso no fundo é sempre o da primeira.
  *
  * @param parts que parte se mostra.
  * @param primary o botão principal a cheio, quando ligar é o passo que se espera.
+ * @param explains se vão também as explicações; falso quando o ecrã já as dá.
  * @param problemState o que correu mal ao ligar; vem de fora quando é mostrado noutro sítio.
  */
 @Composable
@@ -90,6 +89,7 @@ fun CallFamilyButton(
     modifier: Modifier = Modifier,
     parts: CallParts = CallParts.ALL,
     primary: Boolean = false,
+    explains: Boolean = true,
     problemState: MutableState<CallProblem?> = rememberSaveable { mutableStateOf(null) },
 ) {
     val context = LocalContext.current
@@ -104,7 +104,7 @@ fun CallFamilyButton(
     var problem by problemState
     // O erro de ligar à segunda pessoa fica junto ao botão dela: o estado de fora é o da primeira.
     var secondProblem by rememberSaveable { mutableStateOf<CallProblem?>(null) }
-    val picker = rememberLauncherForActivityResult(PickPhoneNumber()) { contact ->
+    val picker = rememberContactPicker { contact ->
         // Nulo: voltou atrás sem escolher.
         if (contact != null) {
             problem = dialContact(readPhoneNumber(context, contact)) { openDialer(context, it) }
@@ -112,7 +112,7 @@ fun CallFamilyButton(
     }
 
     fun chooseSomeone() {
-        problem = startFamilyCall(picker::openContacts) { openDialer(context, it) }
+        problem = startFamilyCall(picker::open) { openDialer(context, it) }
     }
 
     val saved = relative
@@ -122,7 +122,7 @@ fun CallFamilyButton(
             Column {
                 if (saved == null) {
                     BigButton(
-                        text = R.string.call_family,
+                        text = if (picker.opening) R.string.contacts_opening else R.string.call_family,
                         onClick = ::chooseSomeone,
                         icon = R.drawable.ic_phone,
                         primary = primary,
@@ -143,6 +143,13 @@ fun CallFamilyButton(
                     CallProblemText(problem, PaddingValues(top = Spacing))
                 }
             }
+            // A app só abre o marcador. Preso no fundo do ecrã não há lugar para esta linha.
+            if (parts == CallParts.ALL) {
+                Text(
+                    text = stringResource(R.string.call_dial_hint),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            }
         }
         if (parts != CallParts.MAIN) {
             if (saved != null && second != null) {
@@ -154,17 +161,22 @@ fun CallFamilyButton(
                 }
             }
             if (saved != null) {
-                BigTonalButton(text = R.string.call_other, onClick = ::chooseSomeone)
+                BigTonalButton(
+                    text = if (picker.opening) R.string.contacts_opening else R.string.call_other,
+                    onClick = ::chooseSomeone,
+                )
             }
             // Sem o botão principal aqui, o que pode ter falhado é o "Ligar a outra pessoa".
             if (parts == CallParts.REST) {
                 CallProblemText(problem)
             }
-            Text(
-                text = stringResource(R.string.call_family_hint),
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            if (saved == null) {
+            if (explains) {
+                Text(
+                    text = stringResource(R.string.call_family_hint),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            }
+            if (explains && saved == null) {
                 Text(
                     text = stringResource(R.string.call_family_setup_hint),
                     style = MaterialTheme.typography.bodyLarge,

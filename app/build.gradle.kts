@@ -30,9 +30,9 @@ android {
         targetSdk = 36
         // O número sobe em cada versão que se entrega, porque o Android recusa instalar um menor por
         // cima de um maior. O nome é o que a pessoa vê em "Sobre esta app" e na página de versões
-        // do GitHub: a primeira publicada é a 0.1.0, e a 1.0.0 fica para a versão final.
-        versionCode = 8
-        versionName = "0.4.0"
+        // do GitHub: a primeira publicada é a 0.1.0, e a 1.0.0 é a versão final.
+        versionCode = 9
+        versionName = "1.0.0"
     }
 
     signingConfigs {

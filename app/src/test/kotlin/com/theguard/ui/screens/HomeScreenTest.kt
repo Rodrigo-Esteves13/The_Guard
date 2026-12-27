@@ -141,6 +141,44 @@ class HomeScreenTest {
     }
 
     @Test
+    fun `voltar de uma ajuda mostra o principio do inicio, com a lista fechada`() {
+        val app = AppUnderTest(screen.compose).apply { open() }
+        app.click(R.string.home_howto_open)
+        app.openOther(R.string.settings_open)
+
+        app.click(R.string.back_home)
+
+        assertEquals(0, count(R.string.settings_open))
+        assertEquals(0, count(R.string.howto_whatsapp))
+        screen.compose.onNodeWithText(string(R.string.home_headline)).assertIsDisplayed()
+    }
+
+    @Test
+    fun `a ajuda aberta fecha tambem quando a app abre sozinha o resultado`() {
+        val app = AppUnderTest(screen.compose).apply { open() }
+        app.click(R.string.home_howto_open)
+        assertEquals(1, count(R.string.howto_whatsapp))
+
+        // Como quando se volta com uma mensagem acabada de copiar: ninguém carregou no início.
+        screen.compose.runOnUiThread { app.navigation.open(Screen.ANALYSIS) }
+        app.click(R.string.back_home)
+
+        assertEquals(0, count(R.string.howto_whatsapp))
+        screen.compose.onNodeWithText(string(R.string.home_headline)).assertIsDisplayed()
+    }
+
+    @Test
+    fun `quem volta com uma copia ve o botao, mesmo com o ecra no fundo`() {
+        val app = AppUnderTest(screen.compose).apply { open() }
+        app.click(R.string.home_howto_open)
+        screen.compose.onNodeWithText(string(R.string.home_other)).performScrollTo()
+
+        app.copyAndReturn("Ola avo")
+
+        screen.compose.onNodeWithText(string(R.string.home_verify)).assertIsDisplayed()
+    }
+
+    @Test
     fun `o guia a meio mostra o passo no inicio e retoma nele`() {
         val progress = MemoryProgress().apply { save(ScamStep.entries[2].name) }
         val app = AppUnderTest(screen.compose, progress = progress).apply { open() }

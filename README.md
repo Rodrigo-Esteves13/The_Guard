@@ -28,9 +28,12 @@ lê o resultado em voz alta, ajuda a ligar a um familiar e a enviar-lhe o result
 família?" e "Já caí numa burla" são guias. A app tem também um ecrã que mostra as duas
 abordagens lado a lado.
 
-Desde a 0.4.0 há também um registo de avisos: cada "Cuidado: pode ser burla" fica anotado no
-telemóvel, sem a mensagem, para se resolver depois e para enviar um resumo à família (ver "Avisos
-recebidos").
+Um registo de avisos (desde a 0.4.0) anota no telemóvel cada "Cuidado: pode ser burla", sem a
+mensagem, para se resolver depois e para enviar um resumo à família (ver "Avisos recebidos").
+
+A 1.0.0 é a versão final. Foi desenhada para quem está aflito: copiar a mensagem e abrir a app
+chega para ver a resposta, que cabe num só ecrã, e "Voltar ao início" está sempre no mesmo sítio, em
+baixo (ver "Usar").
 
 A avaliação no conjunto de teste **já foi feita, uma única vez**, a 21/12/2026 (ver "Resultados
 no conjunto de teste"). Pela regra escrita antes, ficou o Naive Bayes.
@@ -92,7 +95,7 @@ export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk"
 sh gradlew test
 ```
 
-Na versão 0.4.0 são 677 testes: 215 no `core` e 462 na `app`.
+Na versão 1.0.0 são 754 testes: 215 no `core` e 539 na `app`.
 
 #### Testes que abrem ecrãs
 
@@ -104,10 +107,15 @@ no APK). Estão em `app/src/test/kotlin/com/theguard/ui/screens/`:
 |---|---|
 | `AnalysisScreenTest` | Um alerta mostra o aviso e os motivos; «sem sinais» pede para confirmar por outro canal e nunca diz «seguro» |
 | `FamilyCheckFlowTest` | «É mesmo da família?» mantém a pergunta depois de ir ao guia e voltar (a app inteira, com armazéns em memória) |
+| `ExitTest` | «Voltar ao início» está preso em baixo em todos os ecrãs menos o início, com letra normal, no dobro e com o telemóvel deitado; com o TalkBack vai no fim do ecrã |
+| `OneScreenResultTest` | Num telemóvel de 360 por 640 dp, com a letra medida de verdade, o alerta, o «sem sinais», o início e «É mesmo da família?» mostram sem deslocar o que há para fazer |
+| `HomeScreenTest` | «Verificar agora» só aparece com uma cópia por verificar, e a frase do WhatsApp continua com a letra no dobro |
+| `FreshCopyFlowTest`, `FreshCopyTest`, `WaitingCopyTest` | A app inteira verifica sozinha a mensagem acabada de copiar, uma só vez; não o faz com uma cópia curta, com mais de 10 minutos, sem hora ou marcada como senha |
+| `ContactPickerTest` | Enquanto os contactos abrem o botão diz-o, e carregar outra vez não os abre duas vezes |
 | `KnownScamsScreenTest` | Abrir um cartão muda o estado dito ao TalkBack («Fechado» para «Aberto») e só um fica aberto |
 | `SpokenVerdictTest` | O veredito, as três ordens e o último passo do exemplo vão no nome de um painel, que o TalkBack diz |
 | `PartTwoTest` | O "nada copiado" que sai ao deixar o início e a pré-visualização sem caracteres invisíveis |
-| `TutorialTest` | O exemplo do princípio ao fim: não toca na área de transferência nem guarda nada; a oferta aparece uma vez e não a quem chega por partilha; a mensagem do exemplo dá alerta; largar cedo mostra o que faltou, um tremor não conta como falha e rodar não perde o passo |
+| `TutorialTest` | O exemplo do princípio ao fim: não toca na área de transferência nem guarda nada; a oferta aparece uma vez e não a quem chega por partilha ou já traz um texto copiado; a mensagem do exemplo dá alerta; largar cedo mostra o que faltou, um tremor não conta como falha e rodar não perde o passo |
 | `TextSizeTest` | A letra escolhida soma-se à do telemóvel e não passa do dobro |
 | `AutoReadTest` | A leitura automática está desligada por omissão, não repete nem lê a mensagem e cala-se com o TalkBack |
 | `NewCopyScreenTest` | O botão para verificar a mensagem nova só aparece com texto copiado depois da análise (não com uma imagem), e a hora volta com o resultado guardado |
@@ -159,18 +167,18 @@ O telemóvel precisa de Android 8.0 ou superior.
 2. Abrir "O Segurança" pelo ícone. Na primeira abertura a app pergunta "Vamos experimentar uma
    vez?": carregar em "Experimentar" e fazer o exemplo com a pessoa (não envia nem guarda nada).
    Ao carregar em "Começar", a app pergunta "Quem o ajuda?": escolher com a pessoa quem deve ser
-   contactado. A segunda pessoa só se escolhe depois da primeira, em "Definições e língua".
-3. Copiar com a pessoa uma mensagem de ensaio (ver o passo 5) e carregar em "Já copiei:
-   verificar". Se o exemplo foi saltado, ao voltar ao início a app pergunta então "Quem o ajuda?".
+   contactado. A segunda pessoa só se escolhe depois da primeira, em "Outras ajudas", "Definições e língua".
+3. Copiar com a pessoa uma mensagem de ensaio (ver o passo 5) e abrir a app: a resposta aparece
+   sozinha. Se o exemplo foi saltado, ao voltar ao início a app pergunta então "Quem o ajuda?".
 4. Numa versão com base de dados, a app pergunta a seguir se pode guardar as mensagens: convém
    decidir ali, com a pessoa.
-5. Mostrar como se copia uma mensagem (no início, "Como é que copio?"), e experimentar o treino em
-   "Aprender e treinar".
+5. Mostrar como se copia uma mensagem (os três passos do início e, com mais ajuda, "Não consigo
+   copiar"), e experimentar o treino em "Outras ajudas", "Aprender e treinar".
 6. Analisar "Bom dia", que dá alerta, e explicar com estas palavras: "Vermelho não quer dizer que é
    burla. Quer dizer: para e confirma comigo. Sem vermelho também não quer dizer que está tudo bem.
    Até um 'bom dia' pode dar vermelho."
-7. Dizer que, num alerta, se a primeira pessoa não atender, o botão da segunda está mais abaixo, no
-   fim do ecrã.
+7. Dizer que "Ligar a" abre o telefone com o número escrito e que falta carregar no botão de ligar.
+   Num alerta, se a primeira pessoa não atender, o botão da segunda está em "Saber mais".
 8. Se usou uma aplicação de controlo à distância (AnyDesk, TeamViewer) só para instalar,
    desinstalá-la: enquanto lá estiver, a app mostra um aviso no início.
 9. Num telemóvel novo nada passa do antigo (as cópias de segurança estão desligadas de propósito):
@@ -188,36 +196,59 @@ primeira análise a app pergunta se pode guardar as mensagens: escolher "Não gu
 
 | Passo | Fazer | Resultado |
 |---|---|---|
-| 0 | Abrir pelo ícone numa instalação nova, "Experimentar", "Sim, leio bem", pôr o dedo na mensagem a fingir até aparecer "Copiar", "Copiar", "Já copiei: verificar", "Começar" | Acaba com "A app avisava assim:" e o alerta de exemplo |
-| 1 | Partilhar de uma app de notas, ou colar: "Olá, quero ficar com o sofá. Para receber o dinheiro, tem de carregar em aceitar na aplicação MB WAY ainda hoje." | "Cuidado: pode ser burla", com dois motivos (o do MB WAY e o da pressa) e o conselho "Não aceite o pedido. Para receber dinheiro não tem de aceitar nada." |
-| 2 | "Ouvir em voz alta" | Lê o resultado, não a mensagem |
-| 3 | Analisar "Levas o pão para o jantar?" | "Sem sinais detetados" |
-| 4 | No início, "Já copiei: verificar" sem nada copiado | Diz que não há nada copiado e mostra como se copia |
-| 5 | Analisar "Boa tarde, fala do apoio ao cliente. Quando puder, ligue-nos de volta para tratarmos de um assunto seu." | "Cuidado: pode ser burla", só com o motivo geral ("O conjunto das palavras é mais comum em burlas") e o conselho de que a app pode estar enganada e de confirmar por um número que já tinha: nenhuma regra dispara, mas o Naive Bayes apanha-a. Com as regras sozinhas escapava |
+| 0 | Abrir pelo ícone numa instalação nova, "Experimentar", "Sim, leio bem", pôr o dedo na mensagem a fingir até aparecer "Copiar", "Copiar", "Abrir O Segurança", "Começar" | Acaba com "A app avisava assim:" e o alerta de exemplo |
+| 1 | Escrever numa app de notas "Olá, quero ficar com o sofá. Para receber o dinheiro, tem de carregar em aceitar na aplicação MB WAY ainda hoje.", copiar e abrir a app | Sem carregar em nada, "Cuidado: pode ser burla", "Não aceite o pedido." e as outras duas ordens. Em "Saber mais", dois motivos (o do MB WAY e o da pressa) e o conselho "Não aceite o pedido. Para receber dinheiro não tem de aceitar nada." |
+| 2 | "Ouvir" | Lê o que está no ecrã, não a mensagem |
+| 3 | Copiar "Levas o pão para o jantar?" e voltar à app | "Sem sinais detetados" e, por baixo, "Pode ser burla na mesma" |
+| 4 | "Voltar ao início" | Os três passos de copiar, sem botão de verificar: a mensagem copiada já foi verificada. "Não consigo copiar" abre a ajuda com desenhos |
+| 5 | Copiar e abrir a app: "Boa tarde, fala do apoio ao cliente. Quando puder, ligue-nos de volta para tratarmos de um assunto seu." | "Cuidado: pode ser burla". Em "Saber mais", só o motivo geral ("O conjunto das palavras é mais comum em burlas") e o conselho de que a app pode estar enganada e de confirmar por um número que já tinha: nenhuma regra dispara, mas o Naive Bayes apanha-a. Com as regras sozinhas escapava |
 | 6 | "Já caí numa burla", "Paguei ou enviei dinheiro", avançar até ao passo 3, fechar a app e abrir | Retoma no passo 3 de 6 |
-| 7 | "Definições e língua", no fim "Para a demonstração: comparar as duas abordagens", analisar "A sua encomenda está retida. Pague 2 euros hoje em https://envio.example" | As duas dão alerta, com motivos diferentes |
-| 8 | Voltar ao início, "Avisos recebidos", "Era burla" num aviso, "Enviar resumo à família" | A lista tem os alertas dos passos 1, 5 e 7 menos o da comparação, sem o texto das mensagens; o resumo sai numerado, com o total |
+| 7 | "Outras ajudas", "Definições e língua", no fim "Para a demonstração: comparar as duas abordagens", analisar "A sua encomenda está retida. Pague 2 euros hoje em https://envio.example" | As duas dão alerta, com motivos diferentes |
+| 8 | Voltar ao início, "Outras ajudas", "Avisos recebidos", "Era burla" num aviso, "Enviar resumo à família" | A lista tem os alertas dos passos 1, 5 e 7 menos o da comparação, sem o texto das mensagens; o resumo sai numerado, com o total |
 
 ## Usar
 
-O início pergunta "Recebeu uma mensagem estranha?", diz os dois passos e tem um só botão grande, "Já copiei: verificar". Por baixo, "Como é que copio?" e "Outras ajudas": "É mesmo da família?", "Já caí numa burla", "Aprender e treinar" e as definições. A app lembra os ecrãs que
-abriu, por ordem. O voltar do telemóvel e o botão "Voltar" recuam um ecrã (do guia para "É mesmo
-da família?" e daí para o resultado, se foi por aí que se chegou); "Voltar ao início" esquece o
-caminho e vai ao início. O voltar do telemóvel anda ainda um passo para trás dentro do ecrã: do
+O início tem dois estados. Sem nada por verificar, pergunta "Recebeu uma mensagem estranha?" e mostra,
+com desenhos, os três passos: carregar na mensagem e não largar, tocar em "Copiar" (no WhatsApp,
+primeiro nos três pontos) e voltar à app. Não há botão de verificar, que se carregava cedo demais. Com
+um texto copiado que a app não verificou sozinha, mostra "Já copiou. Agora verifique." e um só botão
+grande, "Verificar agora". "Já caí numa burla" está sempre à vista; "Outras ajudas" abre "É mesmo da
+família?", "Avisos recebidos", "Aprender e treinar" e as definições.
+
+"Voltar ao início" fica preso em baixo, com o mesmo nome e no mesmo sítio, em todos os ecrãs menos o
+início. Nas perguntas que aparecem antes do início, esse botão tem o nome da resposta ("Agora não",
+"Mais tarde"). Esconde-se enquanto o teclado está aberto. Com o TalkBack ligado vai no fim do ecrã, para
+ele não passar por cima dos botões que ainda não se veem.
+
+A app lembra os ecrãs que abriu, por ordem. O voltar do telemóvel e o botão "Voltar" recuam um ecrã
+(do guia para "É mesmo da família?" e daí para o resultado, se foi por aí que se chegou); "Voltar ao
+início" esquece o caminho. O voltar do telemóvel anda ainda um passo para trás dentro do ecrã: do
 resultado para a mensagem, de um passo do guia para o anterior (e do primeiro para a pergunta
 "O que aconteceu?") e de uma pergunta de "É mesmo da família?" para a anterior. Se o Android fechar
 a app (por exemplo no marcador), o caminho e o resultado voltam; a mensagem não, porque nunca fica
 guardada, e o ecrã diz-o.
 
-- **Verificar o que copiou:** copiar o texto da mensagem, abrir a app e carregar em "Já copiei:
-  verificar". A área de transferência só é lida nesse toque (ou em "Colar mensagem"). Por cima do
-  resultado aparece o início da mensagem verificada, porque pode estar copiado um texto antigo.
-- **Copiar outra com um resultado no ecrã:** se se copiar outro texto depois da análise, ao voltar
-  à app aparece no topo "Copiou outra mensagem? Verificar a nova". Para o saber, a app vê só o tipo
+- **Verificar o que copiou:** copiar o texto da mensagem e abrir a app. A resposta aparece sozinha,
+  com o início da mensagem por cima, porque pode estar copiado outro texto. O que a app lê ao abrir:
+  - vê primeiro só o tipo e a hora da cópia, e só com a app à frente (o Android não deixa de outra
+    forma);
+  - lê o texto se for uma cópia nova, com menos de 10 minutos, que não esteja marcada como senha.
+    O Android 12 ou superior avisa quando isso acontece;
+  - só o verifica se tiver pelo menos cinco palavras ou um link. Cada cópia é vista uma vez;
+  - não interrompe quem está a escrever, num guia ou noutra ajuda, e não envia nada para a base de
+    dados.
+
+  Nos outros casos (cópia curta, antiga, sem hora ou marcada como senha) fica o botão "Verificar
+  agora", e o texto só é lido nesse toque. Uma linha desliga tudo isto e volta ao toque:
+  `AUTO_CHECK_COPIES`, em `clipboard/FreshCopy.kt`.
+- **Copiar outra com um resultado no ecrã:** ao voltar, a app verifica a nova. Se não o fizer
+  sozinha (por exemplo, por ser curta), aparece no topo "Copiou outra mensagem? Verificar a nova". Para o saber, a app vê só o tipo
   e a hora da cópia; o texto só é lido no toque.
-- **Como copiar:** "Como é que copio?" (no início) e "Como é que copio a mensagem?" abrem os
-  passos, que se podem ouvir. Sair para copiar apaga o aviso "Ainda não há nada copiado".
-- **Avisos recebidos:** depois do primeiro alerta, o início passa a ter esta linha, com quantos
+- **Como copiar:** "Não consigo copiar" (no início) e "Como é que copio a mensagem?" abrem os passos do
+  WhatsApp e os das SMS, com desenhos, que se podem ouvir. Com a letra muito grande saem os desenhos e
+  ficam as frases. Nas Mensagens da Google também se pode partilhar: carregar na mensagem, tocar nos
+  três pontos, em "Partilhar" e em "O Segurança".
+- **Avisos recebidos:** depois do primeiro alerta, "Outras ajudas" passa a ter esta linha, com quantos
   faltam resolver. Cada aviso mostra o dia, a hora e até três motivos, e resolve-se com "Era
   burla", "Era verdadeira, confirmei" ou "Já paguei ou dei dados" (que abre o guia). Num aviso resolvido, "Mudar resposta" volta
   a pô-lo por resolver, para emendar um engano, e tira a marca "Partilha aberta". "Enviar resumo
@@ -225,50 +256,53 @@ guardada, e o ecrã diz-o.
   aberta, por isso diz "Partilha aberta" e nunca "Enviado". "Apagar registo" pede confirmação.
   Ficam no máximo 50 avisos. O exemplo, o treino e a comparação não registam nada.
 - **Experimentar com um exemplo:** na primeira abertura pelo ícone a app pergunta "Vamos
-  experimentar uma vez?" (uma só vez; nunca a quem chega por uma partilha nem com o guia a meio).
+  experimentar uma vez?" (uma só vez; nunca a quem chega por uma partilha, já traz um texto copiado ou tem o guia a meio).
   Pergunta se as letras se leem bem, mostra o gesto de premir (uma mão que toca na mensagem com o
   indicador e um anel a encher; parado com as animações desligadas), pede para pôr o dedo numa
   mensagem a fingir e deixá-lo ficar e depois escolher "Copiar". Enquanto o dedo lá está, a mensagem
   muda de cor e, no lugar da instrução, aparece uma barra a encher; quem larga cedo lê logo o que
-  faltou, e "Não consigo, mostre-me" está à vista desde o início. Depois pede para carregar em "Já
-  copiei: verificar". Não toca na área de transferência, não passa pelo detetor e não guarda nada.
-  Volta a abrir-se em "Aprender e treinar" e em "Como é que copio?".
+  faltou, e "Não consigo, mostre-me" está à vista desde o início. Depois pede para carregar em
+  "Abrir O Segurança". Não toca na área de transferência, não passa pelo detetor e não guarda nada.
+  Volta a abrir-se em "Aprender e treinar" e em "Não consigo copiar".
 - **Tamanho da letra:** nas definições, "Normal", "Maior" ou "Muito maior". Soma-se ao do
   telemóvel e o total não passa do dobro da letra normal.
 - **Ler sozinho:** nas definições, em "Voz", "Sempre, em voz alta" lê cada resultado novo, uma
   vez, sem a mensagem. Com o TalkBack ligado não lê. Quem estiver por perto também ouve.
-- **Escrever:** no início, com nada copiado, "Já copiei: verificar" e depois "Prefiro escrever";
-  ou, com um resultado no ecrã, "Verificar outra mensagem" e "Prefiro escrever". Escreve-se no
-  campo e carrega-se em "Analisar".
+- **Escrever:** no início, "Não consigo copiar" e depois "Prefiro escrever". Escreve-se no campo e
+  carrega-se em "Analisar".
 - **Partilhar:** noutra app, selecionar o texto, escolher "Partilhar" e depois "O Segurança".
   Abre logo a análise. Nem todas as apps de mensagens oferecem "Partilhar" para texto.
 - **Ouvir:** com um resultado no ecrã, em "É mesmo da família?", num passo de "Já caí numa
   burla", na pergunta "O que aconteceu?" ou na pergunta sobre guardar mensagens, carregar em
-  "Ouvir em voz alta". A ajuda para copiar e o treino também têm este botão. Lê textos da app que estão no ecrã, nunca a mensagem recebida. Usa a voz do
+  "Ouvir". A ajuda para copiar e o treino também têm este botão. Lê textos da app que estão no ecrã, nunca a mensagem recebida. Usa a voz do
   telemóvel na língua da interface; nas definições pode pedir-se que leia mais devagar e há um
   botão para experimentar a voz. Sem voz, a app avisa e o texto continua no ecrã.
-- **O resultado:** o veredito aparece primeiro. Com alerta, diz o que não fazer, dá um conselho
-  conforme o tipo de burla (número novo, ameaça, apoio à distância, código ou pedido de MB WAY; só com o motivo geral, avisa que pode estar enganada) e tem o botão
-  "Já paguei ou carreguei no link", que abre o guia. A seguir, "Acho que esta mensagem é
+- **O resultado:** cabe num só ecrã: o veredito, três ordens curtas (a primeira muda com a mensagem:
+  não abrir o link, não instalar nada, não aceitar o pedido), "Já paguei ou abri o link", que abre o
+  guia, "Ouvir", "Saber mais" e, presos em baixo, ligar à família e voltar.
+  "Saber mais" abre no mesmo ecrã o conselho conforme o tipo de burla (número novo, ameaça, apoio à
+  distância, código ou pedido de MB WAY; só com o motivo geral, avisa que pode estar enganada), os
+  motivos, as partilhas, "É mesmo da família?", a mensagem inteira, "Acho que esta mensagem é
+  verdadeira" e "Quer fazer queixa?", com os mesmos botões de queixa do guia. "Acho que esta mensagem é
   verdadeira" diz como confirmar (ligar para o número que já tinha) e, se a pessoa carregar em
   "Já confirmei: é verdadeira" e tiver autorizado guardar mensagens, regista essa resposta.
-  No fim do alerta, "Quer fazer queixa?" tem os mesmos botões de queixa do guia. Sem alerta numa mensagem que foi avaliada,
+  Sem alerta numa mensagem que foi avaliada,
   diz em grande "Pode ser burla na mesma"; com um link ou com uma regra que disparou (fraca, média
   ou forte), o título é "Não dá para ter a certeza" e as regras aparecem em "Pontos a ter em
   atenção". Uma mensagem noutra língua (inglês, espanhol ou francês), ou cortada por ser muito
   longa, sem alerta, diz "Não consegui avaliar" em vez de "Sem sinais detetados".
 - **Ligar a um familiar:** nas definições pode guardar-se um familiar, e passa a haver "Ligar a"
-  seguido do nome, com um só toque. Sem isso, escolhe-se um número na lista de contactos. Em
-  qualquer dos casos abre o marcador e é a pessoa que faz a chamada. No alerta o botão fica preso
-  no fundo do ecrã.
+  seguido do nome. Sem isso, "Ligar à família" abre a lista de contactos, e enquanto ela não aparece
+  o botão diz "A abrir os contactos…". Em qualquer dos casos a app só abre o marcador com o número: é
+  a pessoa que carrega no botão de ligar. No resultado o botão fica preso em baixo.
 - **Enviar a um familiar:** abre a partilha do Android com o resultado e a mensagem sem os links,
   emails, códigos e palavras-passe que a app reconhece.
   A pessoa escolhe a quem; a app não envia nada sozinha. Com um familiar guardado, há também
   "Enviar SMS a" seguido do nome: abre a app de mensagens para esse número, com o mesmo texto,
   sem permissões (a pessoa carrega em enviar). Sem app de mensagens, diz o que fazer.
 - **Quem o ajuda?:** no início, ao voltar de um resultado na mesma utilização ou ao carregar em
-  "Começar" no fim do exemplo: "Escolha uma pessoa de confiança, para lhe ligar com um toque. Ninguém é avisado.", com "Escolher
-  agora" (o mesmo seletor das definições) ou "Mais tarde". Depois de escolher, mostra quem ficou e
+  "Começar" no fim do exemplo: "Escolha uma pessoa de confiança. O botão para lhe ligar fica logo à mão. Ninguém é avisado.", com
+  "Escolher agora" (o mesmo seletor das definições) ou "Mais tarde". Depois de escolher, mostra quem ficou e
   "Continuar". Depois de uma das duas respostas não volta a aparecer, e não aparece a quem já tem
   familiar guardado. Nunca aparece ao abrir a app, nem quando ela volta do fundo, nem por cima do
   resultado.
@@ -276,8 +310,8 @@ guardada, e o ecrã diz-o.
 - **Segunda pessoa (opcional):** com a primeira guardada, as definições mostram por baixo "Segunda
   pessoa", "Para ligar quando o primeiro familiar não atender". Escolher, trocar e apagar funcionam como na
   primeira, com as mesmas perguntas. Com duas guardadas, onde se liga à primeira (resultado, "É
-  mesmo da família?", guia) há também "Ligar a" seguido do nome dela, no conteúdo que desliza: o
-  botão preso no fundo continua a ser só o da primeira. No resultado há um "Enviar SMS a" para
+  mesmo da família?", guia) há também "Ligar a" seguido do nome dela; no resultado está em
+  "Saber mais", porque o botão preso em baixo é só o da primeira. No resultado há um "Enviar SMS a" para
   cada uma, nunca os dois números numa só mensagem. A mesma pessoa não pode ser guardada duas
   vezes (o número compara-se sem espaços nem indicativo). Apagar a primeira com uma segunda
   guardada faz da segunda a primeira. Com zero ou uma pessoa, os ecrãs são os de antes. Não há
@@ -292,8 +326,8 @@ guardada, e o ecrã diz-o.
   exemplo inventado, o sinal para desconfiar e o que fazer. O ecrã acaba com o botão para "Já caí
   numa burla". Lista em `scams/KnownScams.kt`, textos em
   `strings.xml` (português e inglês), testada em `KnownScamsTest`.
-- **É mesmo da família?:** uma pergunta de cada vez (ligou para o número antigo, atendeu, foi essa
-  pessoa que pediu) e um resultado.
+- **É mesmo da família?:** começa por ligar: uma frase a dizer a quem e, logo a seguir, o botão. Depois
+  de "Já liguei", uma pergunta de cada vez (atendeu, foi essa pessoa que pediu) e um resultado.
 - **Já caí numa burla:** começa por "O que aconteceu?" e mostra só os passos que fazem falta (de 5
   a 8), um de cada vez. A app lembra a resposta e o passo, mesmo depois de fechada. Há botões para
   abrir o marcador e ligar ao banco, para marcar a Linha Internet Segura (800 219 090) e para abrir
@@ -309,8 +343,8 @@ guardada, e o ecrã diz-o.
   motivos de cada uma (no Naive Bayes, as palavras) e se concordam. É para a demonstração do
   projeto. O ecrã diz que, em "Isto é burla?", o Naive Bayes decide e as regras explicam. O Naive
   Bayes vem já treinado num ficheiro de contagens de palavras (ver abaixo).
-- **Link na mensagem:** com alerta ou sem ele, o resultado tem uma caixa vermelha a pedir para
-  não carregar no link. O endereço não é aberto, mostrado à parte nem avaliado.
+- **Link na mensagem:** com alerta, a primeira ordem é não abrir o link; sem alerta, um aviso vermelho
+  pede o mesmo. O endereço não é aberto, mostrado à parte nem avaliado.
 - **Definições e língua:** por esta ordem, o tamanho da letra, a voz, o familiar a quem ligar, o
   aspeto, português ou inglês, se as mensagens são guardadas (quando há base de dados), como são
   tratados os dados e informação sobre a app.
@@ -327,13 +361,23 @@ aparecem de imediato.
 ### Acessibilidade
 
 - A letra segue o tamanho escolhido no telemóvel. Com a letra muito grande (1,5 vezes ou mais),
-  os desenhos decorativos dos cabeçalhos escondem-se e os passos do início perdem o círculo, para
-  o texto ter largura.
+  os desenhos dos cabeçalhos e dos passos de copiar escondem-se, para o texto ter largura. As frases
+  ficam todas.
 - Em ecrãs largos (tablet ou telemóvel deitado) o texto fica numa coluna ao centro.
 - Os dois guias e o resultado têm leitura em voz alta, sem precisar de nenhum leitor de ecrã.
 - Para o TalkBack: cada ecrã tem nome, os títulos são cabeçalhos, o resultado é anunciado
   quando aparece e, nas duas abordagens, cada cartão é um bloco à parte.
-- Verificação manual a 20/12/2026, num emulador temporário (Android 16, português), com o texto
+- Verificação manual a 27/12/2026, na 1.0.0, num emulador temporário (Android 16, 360 por 640 dp):
+  copiar nas Mensagens da Google e abrir a app deu o alerta sozinho, ou «Sem sinais detetados» numa
+  mensagem normal; com uma cópia curta ou antiga apareceu «Verificar agora». Partilhar a SMS também
+  resultou. Viram-se o início, a ajuda, o alerta e «É mesmo da família?» com a letra no dobro, no
+  escuro e em inglês; em 320 dp e com o telemóvel deitado, o início e o alerta. Instalada por cima
+  da 0.4.0, manteve o familiar e os avisos.
+  Com o TalkBack e o gesto de deslizar, o alerta que se abre sozinho é dito em voz alta e os botões
+  seguem a ordem do ecrã. Com a barra de baixo presa saltava dois botões em «É mesmo da família?»;
+  por isso, com o TalkBack ligado, a barra vai no fim do ecrã. Ficam paragens vazias, sem nada para
+  dizer, nos sítios onde a app escreve avisos mais tarde.
+- Verificação manual a 20/12/2026, numa versão anterior, num emulador temporário (Android 16, português), com o texto
   que o TalkBack diz mostrado no ecrã: ao abrir um ecrã diz o nome dele («O Segurança»); cada
   botão diz o nome e «Button»; cada cartão de «Burlas que andam por aí» diz o nome e «Fechado»,
   e ao abrir diz «Aberto» (e «Fechado» ao fechar). A rotação mantém a pergunta de «É mesmo da
@@ -358,7 +402,8 @@ Em inglês a app chama-se "The Guard".
 ### Privacidade
 
 A app só pede as duas permissões normais da internet, que o Android não pergunta a ninguém, e só as
-usa para a base de dados. A mensagem analisada não é registada, e no Android 13 ou superior não
+usa para a base de dados. A mensagem analisada não é registada. Ao abrir, a app pode ler o texto acabado de
+copiar, nas condições de "Verificar o que copiou"; dele só guarda a hora da cópia. No Android 13 ou superior a mensagem não
 aparece na miniatura dos ecrãs recentes. Sem consentimento (ou sem base de dados), a mensagem fica
 só em memória. Só sai do telemóvel se a pessoa carregar em "Enviar a um familiar" e escolher a quem,
 ou em "Enviar SMS a" e a enviar na app de mensagens: vai sem os links, emails, códigos e
@@ -670,61 +715,66 @@ ou emulador com a app instalada. Os casos de análise começam em "Isto é burla
 | Vazia | Analisar com o campo vazio | Pede para colar ou escrever |
 | Só emoji | Analisar só com emoji | Diz que não há palavras |
 | Muito longa | Colar um texto com mais de 5000 caracteres | Analisa o início e avisa; sem alerta, o título é "Não consegui avaliar tudo" |
-| Nada copiado | No início, "Já copiei: verificar" sem texto copiado | Fica no início, diz o que fazer e mostra como se copia (`HomeScreenTest`) |
+| Copiar e abrir | Copiar uma mensagem noutra app e abrir "O Segurança" | O resultado aparece sozinho, com o início da mensagem por cima; rodar ou sair e voltar não a verifica outra vez (`FreshCopyFlowTest`) |
+| Nada copiado | Abrir a app sem texto copiado | Os três passos de copiar, sem "Verificar agora" (`HomeScreenTest`) |
+| Cópia curta | Copiar "Olá avó" noutra app e abrir | "Já copiou. Agora verifique." e "Verificar agora"; nada é verificado sem o toque (`FreshCopyTest`, `WaitingCopyTest`) |
+| Cópia antiga | Copiar uma mensagem, esperar mais de 10 minutos e abrir | "Já copiou a mensagem?", com "Verificar agora" e "Ainda não copiei" (`HomeScreenTest`) |
+| Cópia que desapareceu | Com "Verificar agora" à vista, o Android apagar o que estava copiado, e carregar | "Não há texto copiado. Copie primeiro a mensagem." e a ajuda aberta (`NothingCopiedTest`) |
+| Saída sempre à vista | Percorrer todos os ecrãs, também com a letra no dobro e deitado | "Voltar ao início" preso em baixo, menos no início (`ExitTest`) |
 | Exemplo | Instalar de novo, abrir pelo ícone, "Experimentar" e seguir os passos | Acaba com o aviso de exemplo; o que estava copiado continua lá (`TutorialTest`) |
 | Letra maior | No primeiro passo do exemplo, "Quero maior" | A letra cresce logo; no máximo o botão sai (`TutorialTest`) |
 | Ler sozinho | Em "Definições e língua", "Sempre, em voz alta", e verificar uma mensagem | Lê o resultado sem tocar em nada; ao voltar ao ecrã não repete (`AutoReadTest`) |
-| Copiar outra mensagem | Com um resultado no ecrã, ir a outra app, copiar um texto e voltar | No topo aparece "Copiou outra mensagem? Verificar a nova"; carregar analisa a nova |
-| Aviso depois de sair | No início, "Já copiei: verificar" sem nada copiado, sair da app e voltar | O aviso já não está; a ajuda continua aberta (`NothingCopiedTest`) |
-| Ouvir a ajuda | Abrir "Como é que copio?" e carregar em "Ouvir em voz alta" | Lê os passos; fechar a ajuda cala (`HowToListenTest`) |
+| Copiar outra mensagem | Com um resultado no ecrã, ir a outra app, copiar uma mensagem e voltar | A nova é verificada; se for curta, no topo aparece "Copiou outra mensagem? Verificar a nova" (`FreshCopyFlowTest`, `NewCopyScreenTest`) |
+| Aviso depois de sair | Com o aviso "Não há texto copiado" no ecrã, sair da app e voltar | O aviso já não está; a ajuda continua aberta (`NothingCopiedTest`) |
+| Ouvir a ajuda | Abrir "Não consigo copiar" e carregar em "Ouvir" | Lê os passos; fechar a ajuda cala (`HowToListenTest`) |
 | Resposta no treino | Em "Treinar", responder "Parece normal" à primeira mensagem | "Esta era uma burla. Da próxima vez, repare neste sinal." (`TrainingTest`) |
 | Partilha repetida | Partilhar duas mensagens seguidas | Mostra sempre a última |
 | Rotação | Rodar o ecrã com um resultado visível | O resultado mantém-se |
 | App fechada pelo sistema | Num alerta, abrir o marcador, fechar a app com `adb shell am kill com.theguard` (ou o sistema) e voltar | O mesmo ecrã, com o resultado e o aviso de que a mensagem não fica guardada (`AnalysisViewModelTest`, `SavedResultTest`); sem resultado, o ecrã vazio |
 | Voltar por ecrãs | Num alerta, "É mesmo da família?", responder "Já liguei" e "Sim, atendeu", depois "Já enviei dinheiro ou códigos" (guia); voltar três vezes | Guia, família na pergunta em que ficou, resultado; outra vez, a mensagem. "Voltar ao início" vai ao início de qualquer ecrã (`NavigationViewModelTest`; a pergunta que se mantém é verificação manual) |
-| Ouvir | Com um resultado, carregar em "Ouvir em voz alta" | Lê o resultado; "Parar de ouvir" cala |
-| Voz indisponível | Desativar o serviço de voz nas definições e carregar em "Ouvir em voz alta" | Avisa que não conseguiu ler; o texto fica no ecrã |
+| Ouvir | Com um resultado, carregar em "Ouvir" | Lê o que está no ecrã; "Parar" cala |
+| Voz indisponível | Desativar o serviço de voz nas definições e carregar em "Ouvir" | Avisa que não conseguiu ler; o texto fica no ecrã |
 | Resultado novo a meio | Com a voz a ler, limpar ou analisar outra mensagem | A leitura para |
-| Ligar | Carregar em "Ligar a um familiar" e escolher um contacto | Abre o marcador com o número |
+| Ligar | Carregar em "Ligar à família" e escolher um contacto | O botão diz "A abrir os contactos…" até a lista aparecer (`ContactPickerTest`); depois abre o marcador com o número |
 | Familiar guardado | Em "Definições e língua", "Escolher um familiar"; depois analisar uma burla | No fundo do alerta há "Ligar a" com o nome, que abre o marcador |
-| Enviar a um familiar | Com um resultado, carregar em "Enviar a um familiar" | Abre a partilha; o texto leva o resultado e a mensagem sem os links e os códigos que a app reconhece (`OutgoingShareTest`) |
+| Enviar a um familiar | Com um resultado, "Saber mais" e "Enviar a um familiar" | Abre a partilha; o texto leva o resultado e a mensagem sem os links e os códigos que a app reconhece (`OutgoingShareTest`) |
 | Quem o ajuda? | Instalar de novo, verificar uma mensagem e voltar ao início | Aparece "Quem o ajuda?" com "Escolher agora" e "Mais tarde"; nunca por cima do resultado (`FirstResultTest`) |
-| Abrir a app | Verificar uma mensagem, fechar a app sem voltar ao início e abrir outra vez | Mostra o início com "Já copiei: verificar", sem perguntas (`FirstResultTest`) |
+| Abrir a app | Verificar uma mensagem, fechar a app sem voltar ao início e abrir outra vez | Mostra o início com os passos de copiar, sem perguntas (`FirstResultTest`) |
 | Voltar no exemplo | A meio do exemplo, usar o voltar do telemóvel; no primeiro passo, "Quero maior" e "Mais pequena" | Recua um passo e no primeiro sai; a letra volta ao que era (`TutorialTest`) |
-| Sem sinais e família | Analisar "Olá mãe, já saí do trabalho e vou a caminho." e carregar em "É mesmo da família?" | Abre a verificação; voltar encontra o resultado (`ResultHelpTest`) |
+| Sem sinais e família | Analisar "Olá mãe, já saí do trabalho e vou a caminho.", "Saber mais" e "É mesmo da família?" | Abre a verificação; voltar encontra o resultado (`ResultHelpTest`) |
 | Letra grande no resultado | Letra no máximo, verificar uma mensagem | Uma linha com o início da mensagem por cima do veredito; o TalkBack não a lê (`ResultHelpTest`) |
 | Sem falar com a família | No guia, passo "Peça ajuda a alguém de confiança" | Há o botão da Linha Internet Segura, que abre o marcador (`ResultHelpTest`) |
 | Mais tarde | Em "Quem o ajuda?", carregar em "Mais tarde"; fechar e abrir a app | Mostra o início e o passo não volta; o familiar continua nas definições (`HelperViewModelTest`) |
 | Escolher agora | Em "Quem o ajuda?", "Escolher agora" e escolher um contacto com número | Guarda-o, mostra "Guardado:" com o nome e "Continuar", e o passo não volta; "Ligar a" já leva o nome |
 | Já tem familiar | Com um familiar guardado nas definições antes da primeira mensagem, verificar e voltar ao início | Não aparece "Quem o ajuda?" |
-| Enviar SMS | Com familiar guardado, num resultado, carregar em "Enviar SMS a" e o nome | Abre a app de mensagens para o número guardado, com o texto da partilha escrito e por enviar (`OutgoingSmsTest`) |
-| Segunda pessoa | Com um familiar guardado, em "Definições e língua", "Segunda pessoa", "Escolher a segunda pessoa" e um contacto com outro número | Fica guardada; no alerta há "Ligar a" com o nome dela no conteúdo e "Enviar SMS a" para cada uma (`SecondPersonScreenTest`) |
+| Enviar SMS | Com familiar guardado, num resultado, "Saber mais" e "Enviar SMS a" com o nome | Abre a app de mensagens para o número guardado, com o texto da partilha escrito e por enviar (`OutgoingSmsTest`) |
+| Segunda pessoa | Com um familiar guardado, em "Definições e língua", "Segunda pessoa", "Escolher a segunda pessoa" e um contacto com outro número | Fica guardada; no alerta, em "Saber mais", há "Ligar a" com o nome dela e "Enviar SMS a" para cada uma (`SecondPersonScreenTest`) |
 | Segunda igual à primeira | Escolher como segunda o mesmo contacto da primeira | Diz "Esse número já está guardado" e não guarda (`SavedRelativeTest`) |
 | Apagar a primeira | Com duas pessoas, "Apagar este familiar" e "Sim, apagar" | A pergunta avisa que a segunda passa a primeira; depois a segunda é a primeira e a segunda fica por escolher |
 | SMS a cada uma | Com duas pessoas, carregar em cada "Enviar SMS a" | Abre a app de mensagens para o número dessa pessoa, nunca para os dois |
 | Sem app de SMS | Telemóvel sem app de mensagens, "Enviar SMS a" | Diz para usar "Enviar a um familiar" ou ligar; a app não fecha (não visto no emulador) |
 | Trocar o familiar | Nas definições, "Escolher outro familiar" | Pergunta "Trocar este familiar por outra pessoa?"; "Não, voltar atrás" deixa tudo igual (verificação manual: `SavedRelativeTest` só cobre o começo da troca, `startChange`) |
-| Burlas que andam por aí | No início, "Aprender e treinar", abrir um cartão, abrir outro, ir a "Já caí numa burla" e voltar | Só um cartão aberto de cada vez; o TalkBack diz "Aberto" ou "Fechado" (`KnownScamsScreenTest`); voltar do guia regressa à lista (`NavigationViewModelTest`, `KnownScamsTest`; o resto é verificação manual) |
+| Burlas que andam por aí | No início, "Outras ajudas", "Aprender e treinar", abrir um cartão, abrir outro, ir a "Já caí numa burla" e voltar | Só um cartão aberto de cada vez; o TalkBack diz "Aberto" ou "Fechado" (`KnownScamsScreenTest`); voltar do guia regressa à lista (`NavigationViewModelTest`, `KnownScamsTest`; o resto é verificação manual) |
 | Premir no exemplo | No passo de premir, largar logo; depois pôr o dedo e deixá-lo, a tremer um pouco | Diz "Largou cedo..."; com o dedo em cima, "Isso, não largue…" e a barra; no fim, "Copiar" |
 | Exemplo sem animações | Desligar as animações do telemóvel e abrir o passo de premir | O dedo aparece parado sobre a mensagem, com o anel cheio |
 | Treino | "Aprender e treinar", "Treinar" e responder às seis mensagens | Explica cada uma sem pontuação nem "errado". "Ver outra mensagem" faz sair a anterior e entrar a nova de lado, com "Nova mensagem" e "2 de 6" no cimo; na última o botão diz "Acabar o treino". No fim, "Treinar outra vez" e "Voltar" (`TrainingTest`) |
 | Telemóvel em modo escuro | Pôr o telemóvel em modo escuro e abrir a app | Abre clara; "Escuro" nas definições escurece-a (`AppearanceTest`) |
-| Como copiar | No início, "Como é que copio?" | Mostra quatro passos |
+| Como copiar | No início, "Não consigo copiar" | Os passos do WhatsApp e os das SMS, com desenhos; com a letra no dobro, só as frases |
 | Contacto sem número | Escolher um contacto sem número | Explica e deixa escolher outro |
 | Sem app de contactos | Telemóvel sem lista de contactos | Abre o marcador vazio |
 | Triagem do guia | Em "Já caí numa burla", carregar em "Só respondi ou abri um link, sem dar dados" | Cinco passos, sem os do banco, do aparelho e das palavras-passe |
 | App fechada a meio do guia | No guia ("Paguei ou enviei dinheiro"), avançar até ao passo 3, fechar a app nos recentes e abrir outra vez | O início diz "Parou no passo 3 de 6"; o guia abre no passo 3 e oferece recomeçar |
 | Terminar o guia | Carregar em "Terminar" no último passo | Volta ao início; o guia recomeça na pergunta |
-| Do alerta para o guia | Num alerta, carregar em "Já paguei ou carreguei no link" | Abre o guia; o voltar do telemóvel regressa ao resultado |
-| Acho que é verdadeira | Num alerta, carregar em "Acho que esta mensagem é verdadeira" e depois em "Já confirmei: é verdadeira" | Mostra como confirmar e depois o agradecimento (nunca "seguro"); com autorização, o documento recebe "não é burla" e o início não volta a perguntar por essa mensagem. Uma mensagem nova volta ao primeiro botão |
-| Apoio e queixa | No passo "Faça queixa", e no fim de um alerta em «Quer fazer queixa?», carregar em cada botão | Abre o marcador com 800 219 090; abre a página da Queixa Eletrónica |
-| É mesmo da família? | Responder "Já liguei", "Sim, atendeu" e "Não, não foi" | "É burla", sem pagar; o voltar do telemóvel recua uma pergunta |
+| Do alerta para o guia | Num alerta, carregar em "Já paguei ou abri o link" | Abre o guia; o voltar do telemóvel regressa ao resultado |
+| Acho que é verdadeira | Num alerta, "Saber mais", carregar em "Acho que esta mensagem é verdadeira" e depois em "Já confirmei: é verdadeira" | Mostra como confirmar e depois o agradecimento (nunca "seguro"); com autorização, o documento recebe "não é burla" e o início não volta a perguntar por essa mensagem. Uma mensagem nova volta ao primeiro botão |
+| Apoio e queixa | No passo "Faça queixa", e no fim de "Saber mais", num alerta, em «Quer fazer queixa?», carregar em cada botão | Abre o marcador com 800 219 090; abre a página da Queixa Eletrónica |
+| É mesmo da família? | Carregar em "Ligar a" e voltar; responder "Já liguei", "Sim, atendeu" e "Não, não foi" | Abre o marcador com o número, por ligar; no fim "É burla", sem pagar; o voltar do telemóvel recua uma pergunta |
 | Voltar à análise | Verificar uma mensagem, voltar ao início e abrir a app de novo | O início limpo; o resultado anterior não fica à vista |
 | Partilha a meio de um guia | Com um guia aberto, partilhar uma mensagem | Abre a análise; o guia mantém o passo |
 | Sair a ouvir | Com a voz a ler, carregar em "Voltar ao início" | A leitura para |
 | Sem internet | Em modo de avião, abrir os três percursos | Funcionam; só a voz depende do telemóvel |
 | Avisos sem internet | Em modo de avião, verificar "Olá, mudei de número, guarda este contacto", fechar a app, reiniciar o telemóvel e abrir "Avisos recebidos" | O aviso continua lá, por resolver, sem o texto da mensagem |
-| Resolver e partilhar | Num aviso, "Era verdadeira, confirmei"; depois "Enviar resumo à família" | "Resolvido: era verdadeira, confirmei", sem verde nem visto; abre a partilha e o aviso diz "Partilha aberta" |
+| Resolver e partilhar | Em "Outras ajudas", "Avisos recebidos", num aviso, "Era verdadeira, confirmei"; depois "Enviar resumo à família" | "Resolvido: era verdadeira, confirmei", sem verde nem visto; abre a partilha e o aviso diz "Partilha aberta" |
 | Emendar um engano | Num aviso resolvido e partilhado, "Mudar resposta" | Volta a "Por resolver" com os três botões; "Partilha aberta" sai |
 | Apagar o registo | "Apagar registo", "Sim, apagar" | "Não há avisos registados"; no início a linha desaparece |
 | Controlo remoto instalado | Instalar uma das aplicações da lista (por exemplo AnyDesk) e abrir o início e o passo "Se instalou uma aplicação" | Cartão com o nome da aplicação |
@@ -738,24 +788,24 @@ ou emulador com a app instalada. Os casos de análise começam em "Isto é burla
 | Interface em inglês | Pôr o telemóvel (ou só a app) em inglês e analisar "mudei de numero, guarda este contacto" | "Warning: this may be a scam", com o motivo em inglês |
 | Mensagem em inglês | Analisar um texto em inglês sem sinais | "Não consegui avaliar" e o aviso de que a deteção é só para português |
 | Outra língua | Analisar um texto em espanhol ou francês sem sinais | "Não consegui avaliar" e o aviso (`LanguageHintTest`) |
-| Número novo | Analisar "mudei de numero, guarda este contacto" e carregar em "É mesmo da família?" | O conselho manda ligar para o número que já tinha; o voltar do telemóvel regressa ao resultado |
+| Número novo | Analisar "mudei de numero, guarda este contacto", "Saber mais" e "É mesmo da família?" | O conselho manda ligar para o número que já tinha; o voltar do telemóvel regressa ao resultado |
 | Voltar atrás | Com um resultado, usar o voltar do telemóvel | Volta à mensagem escrita; outra vez, vai para o início |
 | Ligar ao banco | No passo "Ligue ao seu banco", carregar em "Ligar ao banco" | Abre o marcador vazio |
 | Teclado aberto | Com a letra no dobro, escrever uma mensagem | O botão "Analisar" continua à vista, por cima do teclado |
 | Animações desligadas | Nas definições de acessibilidade, remover as animações; analisar e avançar no guia | Tudo aparece de imediato, nada fica invisível |
-| Letra no dobro | Aumentar a letra do telemóvel ao máximo e percorrer os ecrãs | O texto cresce, os desenhos decorativos saem e o ecrã desloca-se |
-| Ouvir um guia | Em "É mesmo da família?" ou num passo do guia, carregar em "Ouvir em voz alta" | Lê o que está no ecrã; "Parar de ouvir" cala |
-| Mudar de passo a ouvir | Com a voz a ler um passo, carregar em "Passo seguinte" | A leitura para e o botão volta a "Ouvir em voz alta" |
+| Letra no dobro | Aumentar a letra do telemóvel ao máximo e percorrer os ecrãs | O texto cresce, os desenhos saem, o ecrã desloca-se e a saída continua em baixo |
+| Ouvir um guia | Em "É mesmo da família?" ou num passo do guia, carregar em "Ouvir" | Lê o que está no ecrã; "Parar" cala |
+| Mudar de passo a ouvir | Com a voz a ler um passo, carregar em "Passo seguinte" | A leitura para e o botão volta a "Ouvir" |
 | Ecrã largo | Rodar o telemóvel com um resultado no ecrã | O texto fica numa coluna ao centro; o resultado mantém-se |
-| TalkBack | Com o TalkBack ligado, abrir cada percurso e analisar uma mensagem | Diz o nome do ecrã e o resultado (por confirmar num telemóvel) |
-| Link sem alerta | Analisar "As fotos estão em exemplo.com" | "Não dá para ter a certeza", "Pode ser burla na mesma" e a caixa "Tem um link. Não carregue nele." (`ResultTextTest`, `LinksTest`) |
-| Regras sem alerta | Analisar o texto de A0-067 do desenvolvimento | "Não dá para ter a certeza", a caixa do link e, em "Pontos a ter em atenção", a pressa (`AnalysisScreenTest`) |
-| Alerta sem regras | Analisar a mensagem 5 da demonstração | "Cuidado: pode ser burla", com o motivo geral e o conselho "A app não encontrou um sinal claro e pode estar enganada. Antes de responder ou pagar, confirme por um número que já tinha." (`AnalysisScreenTest`, `AlertAdviceTest`) |
+| TalkBack | Com o TalkBack ligado, abrir cada percurso e analisar uma mensagem | Diz o nome do ecrã e o resultado; deslizar passa por todos os botões, e a saída é o último (por confirmar num telemóvel) |
+| Link sem alerta | Analisar "As fotos estão em exemplo.com" | "Não dá para ter a certeza", "Pode ser burla na mesma" e o aviso "Tem um link. Não carregue nele." (`ResultTextTest`, `LinksTest`) |
+| Regras sem alerta | Analisar o texto de A0-067 do desenvolvimento | "Não dá para ter a certeza", o aviso do link e, em "Saber mais", "Pontos a ter em atenção", a pressa (`AnalysisScreenTest`) |
+| Alerta sem regras | Analisar a mensagem 5 da demonstração | "Cuidado: pode ser burla" e, em "Saber mais", o motivo geral e o conselho "A app não encontrou um sinal claro e pode estar enganada. Antes de responder ou pagar, confirme por um número que já tinha." (`AnalysisScreenTest`, `AlertAdviceTest`) |
 | Mudar de língua | Em "Definições e língua", carregar em "English" e reabrir a app | Fica em inglês |
 | Sem base de dados | Compilar sem `google-services.json` | Não pergunta nada; o início diz que a app não guarda as mensagens |
 | Recusar | Com base de dados, analisar uma mensagem, responder "Não guardar" e analisar outra | Nada é enviado (`CollectorTest`) |
 | Guardar sem internet | Responder "Sim" à pergunta, pôr em modo de avião, analisar; depois ligar a rede com a app aberta | O documento aparece na consola, sem os números nem os links |
-| Pergunta posterior | Na versão de depuração, esperar um minuto e voltar ao início | "Já confirmou se era burla?", por baixo do botão principal; o excerto só aparece em "Ver a mensagem"; a resposta junta-se ao documento |
+| Pergunta posterior | Na versão de depuração, esperar um minuto e voltar ao início | "Já confirmou se era burla?", por baixo dos passos de copiar; o excerto só aparece em "Ver a mensagem"; a resposta junta-se ao documento |
 | Deixar de guardar | Em "Definições", "Não guardar" | Os documentos daquele telemóvel são apagados |
 
 Os testes da base de dados são `CollectorTest`, `FirestoreRulesTest`, `RedactorTest` e
@@ -772,8 +822,11 @@ o botão de ligar e os ecrãs, só em parte (ver "Testes que abrem ecrãs").
 - O registo de avisos não diz de que mensagem é cada aviso, porque não a guarda: só o dia, a hora
   e os motivos. Analisar duas vezes seguidas a mesma mensagem conta um aviso; depois de fechar a
   app, volta a contar.
-- Não foi confirmado num telemóvel se o WhatsApp e a app de SMS deixam partilhar o texto para
-  "O Segurança". Colar funciona sempre.
+- Partilhar uma mensagem com "O Segurança" depende da outra app: nas Mensagens da Google dá (visto num
+  emulador); no WhatsApp dos ensaios só há "Copiar". Copiar funciona nas duas.
+- Ao verificar sozinha, a app pode ler e mostrar no ecrã um texto comprido e privado copiado há menos
+  de 10 minutos. Não sai do telemóvel nem fica guardado.
+- A verificação automática com o WhatsApp foi vista num só telemóvel, com um protótipo desta versão.
 - Não há atualizações automáticas: uma regra nova ou um modelo novo obrigam a compilar e instalar
   outra versão.
 - No teste, a app (que decide com o Naive Bayes) deixou escapar 12 de 50 burlas e deu 5 falsos
@@ -814,8 +867,24 @@ o botão de ligar e os ecrãs, só em parte (ver "Testes que abrem ecrãs").
 - Só são lidos os primeiros 5000 caracteres de uma mensagem.
 - Depois de o Android fechar a app a meio, a resposta "Já confirmei: é verdadeira" não é registada
   (nada é enviado sem autorização).
-- Não foi experimentada com pessoas idosas. O comportamento com o TalkBack e em Android 9 a 12
-  está por confirmar.
+- Não foi experimentada com pessoas idosas. O comportamento com o TalkBack num telemóvel verdadeiro
+  e em Android 9 a 12 está por confirmar.
+
+### Trabalho futuro
+
+- **Avisar sozinha quando chega uma SMS.** Uma experiência funcionou num emulador, mas obriga a declarar
+  a permissão `RECEIVE_SMS`, e o Android trava apps com ela instaladas fora da loja. Num Redmi em
+  Portugal, a 27/12/2026, o APK com essa permissão foi bloqueado; o mesmo APK sem ela instalou-se (um
+  telemóvel, uma tentativa de cada). Só faz sentido com a app numa loja e com uma avaliação nova dos
+  falsos alarmes.
+- **Ler as notificações**, que apanharia também o WhatsApp. Tem o mesmo problema de instalação, e o
+  silêncio engana: a app deixa escapar cerca de uma burla em quatro, e quem não recebe aviso pode
+  pensar que está tudo bem.
+- **"O Segurança" como assistente do telemóvel:** um só gesto por cima da mensagem, sem permissões no
+  manifesto. Funcionou num emulador com SMS. Falta vê-lo no WhatsApp, escolher bem qual das mensagens
+  do ecrã verificar e pesar que tira o lugar ao assistente que lá está.
+- **Letras disfarçadas:** avisar quando uma palavra mistura letras de alfabetos diferentes com o mesmo
+  aspeto, ou algarismos no lugar de letras, que hoje enganam as duas abordagens.
 
 ## Base de dados (opcional)
 
@@ -917,6 +986,7 @@ conjuntos (o texto é comparado sem contar maiúsculas nem espaços). Com um err
 | `app/` | Aplicação Android (ecrãs em Jetpack Compose) |
 | `app/.../incidents/`, `app/.../ui/incidents/` | Registo de avisos: modelo, armazenamento, resumo para a família e ecrã "Avisos recebidos" |
 | `app/.../share/` | Validação do texto que chega por "Partilhar" e texto que sai para um familiar |
+| `app/.../clipboard/` | O que foi copiado noutra app: quando se verifica sozinho e quando fica o botão |
 | `app/.../ui/analysis/` | Ecrã "Isto é burla?": estado, `ViewModel`, apresentação e o texto de cada motivo (`SignalText`) |
 | `app/src/main/res/values/`, `values-en/` | Textos em português e a tradução inglesa |
 | `app/.../speech/` | Leitura em voz alta: decisão (`Speaker`) e voz do Android |
@@ -953,7 +1023,7 @@ conjuntos (o texto é comparado sem contar maiúsculas nem espaços). Com um err
 
 | O que se afirma | Como confirmar |
 |---|---|
-| Os testes passam | `.\gradlew.bat test` (215 no `core` e 462 na app a 26/12/2026, 0 falhas) |
+| Os testes passam | `.\gradlew.bat test` (215 no `core` e 539 na app a 27/12/2026, 0 falhas) |
 | A app compila e não tem erros de análise estática | `.\gradlew.bat assembleDebug lintDebug` |
 | O modelo da app corresponde ao desenvolvimento | `.\gradlew.bat :core:checkModel` |
 | Os números do teste | `resultados/teste.txt`; repetir num clone no commit `64d1fba` (ver "Confirmar o resultado final") |

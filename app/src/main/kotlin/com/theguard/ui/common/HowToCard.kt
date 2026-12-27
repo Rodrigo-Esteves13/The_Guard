@@ -45,8 +45,8 @@ fun HowToCard(
         R.string.howto_hold,
         R.string.howto_copy,
         R.string.howto_squares,
-        lastStep,
         R.string.howto_share,
+        lastStep,
     ).map { stringResource(it) }.joinToString("\n")
     Column(verticalArrangement = Arrangement.spacedBy(ItemSpacing)) {
         // Antes dos passos: quem não os consegue ler acha o botão sem deslocar.
@@ -62,13 +62,13 @@ fun HowToCard(
             HowToStep(1, HowToDrawing.HOLD, R.string.howto_hold)
             // Nas Mensagens da Google não está escrito: são só os dois quadrados.
             HowToStep(2, HowToDrawing.COPY, R.string.howto_copy, note = R.string.howto_squares)
+            Text(
+                text = stringResource(R.string.howto_share),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         Text(text = stringResource(lastStep), style = MaterialTheme.typography.titleLarge)
-        Text(
-            text = stringResource(R.string.howto_share),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 

@@ -1,6 +1,5 @@
 package com.theguard.ui.settings
 
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
@@ -16,12 +15,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.theguard.R
 import com.theguard.family.CallProblem
-import com.theguard.family.PickPhoneNumber
 import com.theguard.family.PickedContact
 import com.theguard.family.PreferencesRelativeStore
 import com.theguard.family.SavedRelative
 import com.theguard.family.forgetFirst
-import com.theguard.family.openContacts
 import com.theguard.family.readPickedContact
 import com.theguard.family.saveRelative
 import com.theguard.family.saveSecondRelative
@@ -32,6 +29,7 @@ import com.theguard.ui.common.BigTonalButton
 import com.theguard.ui.common.ConfirmDialog
 import com.theguard.ui.common.ContentCard
 import com.theguard.ui.common.announced
+import com.theguard.ui.family.rememberContactPicker
 
 /** Os textos de um dos dois cartões: cada pessoa tem o seu, com as mesmas perguntas. */
 private class SlotTexts(
@@ -65,7 +63,7 @@ private val SecondTexts = SlotTexts(
 )
 
 /**
- * Escolher, trocar ou apagar o familiar a quem se liga com um só toque e, com ele guardado, uma
+ * Escolher, trocar ou apagar o familiar a quem se liga sem o procurar e, com ele guardado, uma
  * segunda pessoa, opcional, para quando a primeira não atende. Sem primeira, a segunda não aparece.
  */
 @Composable
@@ -117,7 +115,7 @@ private fun RelativeCard(
     var problem by rememberSaveable { mutableStateOf<Int?>(null) }
     var asksForget by rememberSaveable { mutableStateOf(false) }
     var asksChange by rememberSaveable { mutableStateOf(false) }
-    val picker = rememberLauncherForActivityResult(PickPhoneNumber()) { contact ->
+    val picker = rememberContactPicker { contact ->
         // Nulo: voltou atrás sem escolher.
         if (contact != null) {
             val failed = save(readPickedContact(context, contact))
@@ -127,7 +125,7 @@ private fun RelativeCard(
     }
 
     fun openPicker() {
-        problem = if (picker.openContacts()) null else R.string.settings_relative_no_contacts
+        problem = if (picker.open()) null else R.string.settings_relative_no_contacts
     }
 
     ContentCard {
@@ -142,7 +140,11 @@ private fun RelativeCard(
             }
         }
         BigTonalButton(
-            text = if (saved == null) texts.choose else texts.change,
+            text = when {
+                picker.opening -> R.string.contacts_opening
+                saved == null -> texts.choose
+                else -> texts.change
+            },
             // Trocar pergunta primeiro: um toque sem querer não apaga a pessoa que lá estava.
             onClick = { startChange(saved, confirm = { asksChange = true }, pick = ::openPicker) },
             icon = R.drawable.ic_family,

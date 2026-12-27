@@ -9,13 +9,13 @@ import com.theguard.ui.analysis.Line
  * Textos de cada ponto da verificação "É mesmo da família?". O ecrã e a leitura em voz alta
  * usam os mesmos.
  *
- * @property title a pergunta ou o resultado; nulo no início, que é só uma instrução.
+ * @property title a pergunta ou o resultado; no início, o nome do ecrã.
  * @property body o que se lê por baixo do título, pela ordem do ecrã.
  * @property yes a resposta "sim" (no início, "Já liguei"); nula nos resultados.
  * @property no a resposta "não"; nula no início e nos resultados.
  */
 internal data class FamilyCheckText(
-    @StringRes val title: Int?,
+    @StringRes val title: Int,
     val body: List<Int>,
     @StringRes val yes: Int?,
     @StringRes val no: Int?,
@@ -30,9 +30,9 @@ internal data class FamilyCheckText(
 /** Textos de cada ponto. O `when` obriga a dar texto a um ponto novo. */
 internal fun familyTextOf(check: FamilyCheck): FamilyCheckText = when (check) {
     FamilyCheck.CALL_OLD_NUMBER -> FamilyCheckText(
-        title = null,
-        // O aviso de não enviar já, antes de tudo; depois o que fazer.
-        body = listOf(R.string.family_check_wait, R.string.family_check_known_number),
+        title = R.string.family_check_title,
+        // O que fazer, antes de tudo; os botões de ligar vêm logo a seguir a esta frase.
+        body = listOf(R.string.family_check_call, R.string.call_dial_hint, R.string.family_check_until),
         yes = R.string.family_check_called,
         no = null,
     )
@@ -69,13 +69,9 @@ internal fun familyTextOf(check: FamilyCheck): FamilyCheckText = when (check) {
     )
 }
 
-/**
- * O que se lê em voz alta num ponto, pela ordem do ecrã: no início a explicação do ecrã, depois
- * o título, o texto e as respostas que se podem escolher.
- */
+/** O que se lê em voz alta num ponto, pela ordem do ecrã: o título, o texto e as respostas. */
 internal fun familySpeech(check: FamilyCheck): List<Line> {
     val text = familyTextOf(check)
-    val intro = if (check.isFirst) listOf(R.string.family_check_intro) else emptyList()
-    return (intro + listOfNotNull(text.title) + text.body + listOfNotNull(text.yes, text.no))
+    return (listOf(text.title) + text.body + listOfNotNull(text.yes, text.no))
         .map { Line.Resource(it) }
 }

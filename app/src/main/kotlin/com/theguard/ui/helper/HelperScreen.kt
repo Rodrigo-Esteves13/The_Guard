@@ -1,6 +1,5 @@
 package com.theguard.ui.helper
 
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -11,8 +10,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.theguard.R
-import com.theguard.family.PickPhoneNumber
-import com.theguard.family.openContacts
 import com.theguard.family.readPickedContact
 import com.theguard.speech.SpeechState
 import com.theguard.ui.analysis.BodyText
@@ -22,6 +19,7 @@ import com.theguard.ui.common.GuardScreen
 import com.theguard.ui.common.ListenControls
 import com.theguard.ui.common.announced
 import com.theguard.ui.common.spokenPane
+import com.theguard.ui.family.rememberContactPicker
 
 /** O que se lê em voz alta, pela ordem do ecrã. */
 internal val HelperSpeech = listOf(
@@ -50,7 +48,7 @@ fun HelperScreen(
     onPicking: (Boolean) -> Unit = {},
 ) {
     val context = LocalContext.current
-    val picker = rememberLauncherForActivityResult(PickPhoneNumber()) { contact ->
+    val picker = rememberContactPicker { contact ->
         onPicking(false)
         // Nulo: voltou atrás sem escolher.
         if (contact != null) helper.chosen(readPickedContact(context, contact))
@@ -90,11 +88,11 @@ fun HelperScreen(
         }
         BodyText(R.string.helper_body)
         BigButton(
-            text = R.string.helper_choose,
+            text = if (picker.opening) R.string.contacts_opening else R.string.helper_choose,
             onClick = {
                 onStopListening()
                 onPicking(true)
-                if (!picker.openContacts()) {
+                if (!picker.open()) {
                     onPicking(false)
                     helper.contactsUnavailable()
                 }

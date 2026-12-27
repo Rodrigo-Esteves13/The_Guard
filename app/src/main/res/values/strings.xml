@@ -31,7 +31,7 @@
     <string name="howto_squares">Se vir dois quadrados, toque neles.</string>
     <string name="howto_copy">Toque em «Copiar».</string>
     <string name="howto_back_paste">Volte aqui e carregue em «Colar mensagem».</string>
-    <string name="howto_share">Se no menu aparecer «Partilhar», também pode escolher «O Segurança».</string>
+    <string name="howto_share">Nas Mensagens da Google também pode partilhar: carregue nela, toque nos três pontos, em «Partilhar» e em «O Segurança».</string>
 
     <!-- Quando não se consegue obter texto -->
     <string name="problem_clipboard_empty">Não há texto copiado. Abra a mensagem, copie o texto e carregue outra vez em «Colar mensagem».</string>
@@ -83,7 +83,7 @@
 
     <!-- Primeiro arranque: "Quem o ajuda?" -->
     <string name="helper_title">Quem o ajuda?</string>
-    <string name="helper_body">Escolha uma pessoa de confiança, para lhe ligar com um toque. Ninguém é avisado.</string>
+    <string name="helper_body">Escolha uma pessoa de confiança. O botão para lhe ligar fica logo à mão. Ninguém é avisado.</string>
     <string name="helper_saved">Guardado: %1$s</string>
     <string name="helper_continue">Continuar</string>
     <string name="helper_note">Fica só neste telemóvel. Pode mudar quando quiser, em Definições.</string>
@@ -140,12 +140,14 @@
 
     <!-- Ligar a um familiar -->
     <string name="call_family">Ligar à família</string>
+    <string name="contacts_opening">A abrir os contactos…</string>
+    <string name="call_dial_hint">Depois carregue em ligar.</string>
     <string name="call_family_hint">Escolha um número que já tinha guardado, nunca o da mensagem.</string>
 
-    <!-- Com um familiar guardado nas Definições, liga-se com um só toque. -->
+    <!-- Com um familiar guardado nas Definições, não é preciso procurá-lo. -->
     <string name="call_relative">Ligar a %1$s</string>
     <string name="call_other">Ligar a outra pessoa</string>
-    <string name="call_family_setup_hint">Nas Definições pode guardar um familiar, para ligar com um só toque.</string>
+    <string name="call_family_setup_hint">Nas Definições pode guardar um familiar, para não ter de o procurar.</string>
     <string name="call_problem_no_number">Esse contacto não tem número de telefone. Carregue outra vez e escolha outro.</string>
     <string name="call_problem_no_phone">Não foi possível abrir o telefone neste aparelho. Ligue a partir de outro telefone para um número que já conhece.</string>
 
@@ -287,15 +289,15 @@
 
     <!-- Guia "É mesmo da família?" -->
     <string name="family_check_title">É mesmo da família?</string>
-    <string name="family_check_intro">Para quando alguém diz ser da família e pede dinheiro, um código, ou diz que mudou de número.</string>
+    <string name="family_check_call">Ligue a quem a mensagem diz ser, para o número que já tinha.</string>
+    <string name="family_check_until">Até falarem, não envie dinheiro nem códigos.</string>
     <string name="family_check_wait">Para já, não envie dinheiro nem códigos, mesmo que digam que é urgente ou segredo.</string>
-    <string name="family_check_known_number">Ligue para a pessoa que a mensagem diz ser, no número que já tinha guardado. Não use o número novo. Se o botão tiver o nome de outra pessoa, carregue em «Ligar a outra pessoa».</string>
     <string name="family_check_no_answer">Tente mais tarde ou ligue a outro familiar que possa confirmar. Até lá, não envie nada.</string>
     <string name="family_check_voice">Não confie só na voz ou na foto.</string>
     <string name="family_check_already_sent">Já enviei dinheiro ou códigos</string>
 
     <!-- Uma pergunta de cada vez -->
-    <string name="family_check_called">Já liguei para o número antigo</string>
+    <string name="family_check_called">Já liguei</string>
     <string name="family_check_question_answered">A pessoa atendeu?</string>
     <string name="family_check_yes_answered">Sim, atendeu</string>
     <string name="family_check_no_answered">Não atendeu</string>

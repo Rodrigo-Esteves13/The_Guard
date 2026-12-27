@@ -13,7 +13,7 @@ private const val PT_PREFIX = "351"
 private const val PT_INTERNATIONAL_PREFIX = "00351"
 private const val PT_NUMBER_LENGTH = 9
 
-/** O familiar escolhido nas Definições, a quem se liga com um só toque. */
+/** O familiar escolhido nas Definições, a quem se liga sem o procurar nos contactos. */
 data class SavedRelative(val name: String, val number: String)
 
 /** O que a aplicação de contactos disse sobre o contacto escolhido. Qualquer parte pode faltar. */

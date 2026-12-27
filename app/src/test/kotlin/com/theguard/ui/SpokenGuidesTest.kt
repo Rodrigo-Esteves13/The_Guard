@@ -171,13 +171,27 @@ class SpokenGuidesTest {
     }
 
     @Test
-    fun `o ecra da familia le a introducao so no inicio`() {
-        val first = familySpeech(FamilyCheck.CALL_OLD_NUMBER)
+    fun `o ecra da familia comeca por dizer a quem ligar, e so depois o que nao fazer`() {
+        assertEquals(
+            listOf(
+                Line.Resource(R.string.family_check_title),
+                Line.Resource(R.string.family_check_call),
+                Line.Resource(R.string.call_dial_hint),
+                Line.Resource(R.string.family_check_until),
+                Line.Resource(R.string.family_check_called),
+            ),
+            familySpeech(FamilyCheck.CALL_OLD_NUMBER),
+        )
+    }
 
-        assertEquals(Line.Resource(R.string.family_check_intro), first.first())
-        assertTrue(Line.Resource(R.string.family_check_called) in first)
-        for (check in FamilyCheck.entries.filter { !it.isFirst }) {
-            assertFalse(check.name, Line.Resource(R.string.family_check_intro) in familySpeech(check))
+    @Test
+    fun `nenhum texto promete ligar com um toque`() {
+        // A app só abre o marcador: falta sempre carregar no botão de ligar.
+        val promise = Regex("(um|só) (só )?toque|(one|single) tap")
+        for (path in listOf(PORTUGUESE_STRINGS, ENGLISH_STRINGS)) {
+            readStrings(path).forEach { (name, entry) ->
+                entry.texts.values.forEach { assertFalse("$path, $name: $it", promise.containsMatchIn(it)) }
+            }
         }
     }
 
@@ -211,7 +225,7 @@ class SpokenGuidesTest {
         for (path in listOf(PORTUGUESE_STRINGS, ENGLISH_STRINGS)) {
             for (check in questions) {
                 val text = familyTextOf(check)
-                val above = listOfNotNull(text.title) + text.body
+                val above = listOf(text.title) + text.body
                 val length = above.sumOf { filled(Line.Resource(it), path).length }
                 assertTrue("$path, $check: $length", length <= MAX_ABOVE_ANSWERS)
                 for (answer in listOfNotNull(text.yes, text.no)) {
@@ -226,7 +240,6 @@ class SpokenGuidesTest {
     fun `os resultados da familia tem titulo e texto e nenhuma resposta`() {
         for (check in FamilyCheck.entries.filter { it.isResult }) {
             val text = familyTextOf(check)
-            assertTrue(check.name, text.title != null)
             assertTrue(check.name, text.body.isNotEmpty())
             assertEquals(check.name, null, text.yes)
             assertEquals(check.name, null, text.no)

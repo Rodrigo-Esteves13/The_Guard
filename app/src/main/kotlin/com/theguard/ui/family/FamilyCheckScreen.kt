@@ -3,7 +3,6 @@ package com.theguard.ui.family
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -13,7 +12,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -26,7 +24,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import com.theguard.R
-import com.theguard.family.CallProblem
 import com.theguard.family.FamilyCheck
 import com.theguard.speech.SpeechState
 import com.theguard.ui.analysis.joinForSpeech
@@ -46,14 +43,16 @@ import com.theguard.ui.theme.GuardTheme
  * Ecrã "É mesmo da família?": uma pergunta de cada vez, antes de enviar dinheiro ou códigos.
  * A ordem das perguntas está em [FamilyCheck]; este ecrã só a mostra.
  *
+ * O início começa por ligar: a frase do que fazer e, logo a seguir, o botão. Quem está aflito não
+ * lê uma explicação antes. "Já liguei" fica por baixo, em tom claro: a cheio, carregava-se nele sem
+ * se ter ligado.
+ *
  * Nas perguntas de duas respostas, a pergunta é a primeira coisa do ecrã e as respostas vêm logo
  * a seguir; o "Ouvir" fica por baixo delas. Com o título do ecrã e o
  * cartão por cima, com a letra grande só se via uma das respostas, ou nenhuma.
  *
+ * @param startCall os botões de ligar do início, sem explicações: a frase por cima já diz a quem.
  * @param familyCall os botões de ligar a um familiar, mostrados quando a pessoa não atendeu.
- * @param quickCall só o botão principal de ligar, preso no fundo no início: ligar é o que se
- * espera que a pessoa faça primeiro. O erro da chamada fica no estado que recebe.
- * @param otherCall o resto (ligar a outra pessoa e as explicações), no conteúdo do início.
  * @param speech estado da leitura em voz alta.
  * @param onListen pede para ler o texto dado: o da pergunta que está no ecrã.
  */
@@ -65,9 +64,8 @@ fun FamilyCheckScreen(
     speech: SpeechState = SpeechState.IDLE,
     onListen: (String) -> Unit = {},
     onStopListening: () -> Unit = {},
+    startCall: @Composable () -> Unit = {},
     familyCall: @Composable () -> Unit = {},
-    quickCall: @Composable (MutableState<CallProblem?>) -> Unit = {},
-    otherCall: @Composable () -> Unit = {},
 ) {
     // Fica guardado ao rodar o telemóvel. Ao sair do ecrã e voltar, começa do início.
     var check by rememberSaveable { mutableStateOf(FamilyCheck.CALL_OLD_NUMBER) }
@@ -79,53 +77,23 @@ fun FamilyCheckScreen(
     LaunchedEffect(check) { onStopListening() }
 
     val scrollState = rememberScrollState()
-    // O erro do botão preso no fundo mostra-se no topo, que é para onde o ecrã vai.
-    val callProblem = rememberSaveable { mutableStateOf<CallProblem?>(null) }
-    LaunchedEffect(callProblem.value) {
-        if (callProblem.value != null) scrollState.animateScrollTo(0)
-    }
     // A pergunta nova começa a ver-se de cima. Rodar o telemóvel não mexe: é a mesma.
     var shownCheck by rememberSaveable { mutableStateOf(check) }
     LaunchedEffect(check) {
         if (check != shownCheck) {
-            callProblem.value = null
             scrollState.scrollTo(0)
             shownCheck = check
         }
     }
 
     val text = familyTextOf(check)
-    // No início o que se destaca, preso no fundo, é ligar. "Já liguei" fica no fim do texto, em
-    // tom claro: a cheio e sempre à vista, carregava-se nele sem se ter ligado.
-    GuardScreen(
-        modifier = modifier,
-        onBack = onBack,
-        scrollState = scrollState,
-        pinned = if (check.isFirst) {
-            { quickCall(callProblem) }
-        } else {
-            null
-        },
-    ) {
+    GuardScreen(modifier = modifier, onBack = onBack, scrollState = scrollState) {
         val spoken = joinForSpeech(familySpeech(check).map { lineText(it) })
         val listen: @Composable () -> Unit = {
             ListenControls(spoken, speech, onListen, onStopListening)
         }
-        if (!text.isQuestion) {
-            // Numa só coluna, sem espaço entre os dois: o erro da chamada só ocupa lugar quando há.
-            // Vai por cima do título: por baixo da explicação, com a letra grande, ficava fora do
-            // ecrã.
-            Column {
-                if (check.isFirst) {
-                    CallProblemText(callProblem.value, PaddingValues(bottom = ItemSpacing))
-                }
-                ScreenHeader(
-                    title = R.string.family_check_title,
-                    // A explicação só faz falta no início.
-                    intro = R.string.family_check_intro.takeIf { check.isFirst },
-                    icon = R.drawable.ic_family,
-                )
-            }
+        if (check.isResult) {
+            ScreenHeader(title = R.string.family_check_title, icon = R.drawable.ic_family)
             // Antes do texto, para quem tem dificuldade em ler ver logo o botão.
             listen()
         }
@@ -135,19 +103,23 @@ fun FamilyCheckScreen(
                 .fillMaxWidth()
                 .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
         ) {
-            // A pergunta vai sem cartão, que tirava altura e largura às respostas.
-            if (text.isQuestion) {
-                CheckLines(text)
-            } else {
-                CheckCard(text, warning = check == FamilyCheck.SCAM || check == FamilyCheck.NO_ANSWER)
+            when {
+                check.isFirst -> StartLines()
+                // A pergunta vai sem cartão, que tirava altura e largura às respostas.
+                text.isQuestion -> CheckLines(text)
+                else -> CheckCard(text, warning = check == FamilyCheck.SCAM || check == FamilyCheck.NO_ANSWER)
             }
+        }
+        if (check.isFirst) {
+            startCall()
+            Text(
+                text = stringResource(R.string.family_check_until),
+                style = MaterialTheme.typography.bodyLarge,
+            )
         }
         // "Tente mais tarde ou ligue a outro familiar": o botão para isso tem de estar aqui.
         if (check == FamilyCheck.NO_ANSWER) {
             familyCall()
-        }
-        if (check.isFirst) {
-            otherCall()
         }
         // As duas respostas com o mesmo peso: nenhuma é a "certa".
         text.yes?.let { label ->
@@ -166,6 +138,9 @@ fun FamilyCheckScreen(
         }
         // Sempre disponível: quem já enviou não precisa de responder a mais nada.
         BigTonalButton(R.string.family_check_already_sent, onClick = onOpenGuide)
+        if (check.isFirst) {
+            listen()
+        }
         val startAgain = { check = FamilyCheck.CALL_OLD_NUMBER }
         // No resultado, recomeçar é o que resta fazer: vê-se melhor.
         if (check.isResult) {
@@ -176,8 +151,24 @@ fun FamilyCheckScreen(
     }
 }
 
+/** O início: o nome do ecrã e o que fazer, em letra grande. */
+@Composable
+private fun StartLines() {
+    Column(verticalArrangement = Arrangement.spacedBy(ItemSpacing)) {
+        Text(
+            text = stringResource(R.string.family_check_title),
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.semantics { heading() },
+        )
+        Text(
+            text = stringResource(R.string.family_check_call),
+            style = MaterialTheme.typography.titleLarge,
+        )
+    }
+}
+
 /**
- * O cartão do início e dos resultados. "É burla" e "Não pague ainda" vão em cor de aviso. Nenhum resultado leva verde nem visto: confirmar com a pessoa não torna o
+ * O cartão dos resultados. "É burla" e "Não pague ainda" vão em cor de aviso. Nenhum resultado leva verde nem visto: confirmar com a pessoa não torna o
  * pedido sem riscos.
  */
 @Composable
@@ -206,13 +197,11 @@ private fun CheckCard(text: FamilyCheckText, warning: Boolean) {
 /** O título e o texto de um ponto da verificação. */
 @Composable
 private fun CheckLines(text: FamilyCheckText) {
-    text.title?.let {
-        Text(
-            text = stringResource(it),
-            style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.semantics { heading() },
-        )
-    }
+    Text(
+        text = stringResource(text.title),
+        style = MaterialTheme.typography.headlineSmall,
+        modifier = Modifier.semantics { heading() },
+    )
     text.body.forEach {
         Text(text = stringResource(it), style = MaterialTheme.typography.bodyLarge)
     }

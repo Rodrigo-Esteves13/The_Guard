@@ -1,7 +1,14 @@
 package com.theguard.ui.screens
 
+import android.app.Application
+import android.view.accessibility.AccessibilityManager
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.onChildren
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
+import androidx.test.core.app.ApplicationProvider
 import com.theguard.R
 import com.theguard.collect.Collector
 import com.theguard.family.HelperPromptStore
@@ -15,6 +22,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -103,6 +111,22 @@ class ExitFromQuestionsTest {
         app.click(R.string.result_already_acted)
         assertEquals(Screen.SCAM_GUIDE, app.navigation.screen)
         assertExit(R.string.back_home)
+    }
+
+    @Test
+    fun `com o TalkBack ligado a saida vai no fim do ecra, depois de todos os botoes`() {
+        val manager = ApplicationProvider.getApplicationContext<Application>()
+            .getSystemService(AccessibilityManager::class.java)
+        shadowOf(manager).setTouchExplorationEnabled(true)
+        val app = AppUnderTest(screen.compose)
+        app.navigation.open(Screen.FAMILY_CHECK)
+        app.open()
+
+        // Dentro do que desliza, e a última coisa que lá está.
+        val last = screen.compose.onNode(hasScrollAction()).onChildren().onLast()
+        last.assertTextEquals(string(R.string.back_home))
+        app.click(R.string.back_home)
+        assertEquals(Screen.HOME, app.navigation.screen)
     }
 
     @Test

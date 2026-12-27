@@ -77,6 +77,7 @@ fun isKeyboardOpen(): Boolean = WindowInsets.ime.getBottom(LocalDensity.current)
  *
  * A saída é sempre a mesma: com [onBack], "Voltar ao início" fica preso em baixo, à vista sem
  * deslocar, com o mesmo nome e no mesmo sítio em todos os ecrãs. Só o próprio início não o tem.
+ * Com o TalkBack ligado, a barra de baixo vai no fim do ecrã: ver [isTalkBackOn].
  *
  * @param exitText o nome da saída, quando é outro: as perguntas que substituem o início têm lá a
  * resposta que as deixa para depois ("Agora não", "Mais tarde").
@@ -99,6 +100,7 @@ fun GuardScreen(
 ) {
     // Com o teclado aberto a saída esconde-se: o pouco espaço que sobra é para o que se escreve.
     val exit = onBack.takeUnless { isKeyboardOpen() }
+    val barAtTheEnd = isTalkBackOn()
     Scaffold(modifier = modifier.fillMaxSize()) { systemBarsPadding ->
         Column(
             modifier = Modifier
@@ -131,9 +133,13 @@ fun GuardScreen(
                     if (onBack != null && stepBack != null) {
                         BigTonalButton(R.string.back_step, onClick = stepBack, icon = R.drawable.ic_back)
                     }
+                    if (barAtTheEnd) {
+                        pinned?.invoke()
+                        onBack?.let { HomeButton(exitText, it) }
+                    }
                 }
             }
-            if (pinned != null || exit != null) {
+            if (!barAtTheEnd && (pinned != null || exit != null)) {
                 BottomBar(pinned, exit, exitText)
             }
         }

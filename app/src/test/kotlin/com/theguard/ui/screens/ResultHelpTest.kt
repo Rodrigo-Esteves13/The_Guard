@@ -4,7 +4,6 @@ import android.app.Application
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.core.app.ApplicationProvider
@@ -40,9 +39,6 @@ class ResultHelpTest {
         return app
     }
 
-    private fun lines() =
-        screen.compose.onAllNodesWithTag(CHECKED_LINE_TAG).fetchSemanticsNodes()
-
     @Test
     fun `no passo de pedir ajuda ha a linha para quem nao quer falar com a familia`() {
         val progress = MemoryProgress().apply { save(ScamStep.ASK_FOR_HELP.name) }
@@ -77,18 +73,9 @@ class ResultHelpTest {
         assertEquals(order.sorted(), order)
     }
 
-    @Test
-    fun `com letra normal nao ha linha a mais`() {
-        shared(SCAM)
-
-        assertEquals(0, lines().size)
-        screen.compose.onNodeWithText(string(R.string.result_checked, SCAM)).assertExists()
-    }
-
-    @Test
-    @Config(qualifiers = NARROW_PORTUGUESE, fontScale = 2f)
-    fun `com letra grande a linha fica por cima do veredito e o TalkBack nao a le`() {
-        shared(SCAM)
+    /** A mensagem numa linha por cima do veredito, com o texto inteiro só em "Saber mais". */
+    private fun assertLineAboveVerdict() {
+        val app = shared(SCAM)
 
         val line = screen.compose.onNodeWithTag(CHECKED_LINE_TAG)
         line.assertIsDisplayed()
@@ -98,14 +85,24 @@ class ResultHelpTest {
         val title = screen.compose.onNodeWithText(string(R.string.result_alert_title))
         title.assertIsDisplayed()
         assert(node.boundsInRoot.bottom <= title.fetchSemanticsNode().boundsInRoot.top)
-        screen.compose.onNodeWithText(string(R.string.result_checked, SCAM)).assertExists()
+        screen.compose.onNodeWithText(SCAM).assertDoesNotExist()
+        app.click(R.string.result_more)
+        screen.compose.onNodeWithText(SCAM).assertExists()
     }
+
+    @Test
+    fun `a linha fica por cima do veredito e o TalkBack nao a le`() = assertLineAboveVerdict()
+
+    @Test
+    @Config(qualifiers = NARROW_PORTUGUESE, fontScale = 2f)
+    fun `com letra grande tambem`() = assertLineAboveVerdict()
 
     @Test
     fun `sem sinais leva a E mesmo da familia e voltar encontra o resultado`() {
         val app = shared(ORDINARY)
         screen.compose.onNodeWithText(string(R.string.result_no_alert_title)).assertExists()
 
+        app.click(R.string.result_more)
         app.click(R.string.family_check_title)
         assertEquals(Screen.FAMILY_CHECK, app.navigation.screen)
         app.pressBack()

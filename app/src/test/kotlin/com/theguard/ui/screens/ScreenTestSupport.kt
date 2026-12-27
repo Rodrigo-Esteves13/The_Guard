@@ -3,8 +3,12 @@ package com.theguard.ui.screens
 import android.app.Application
 import android.content.ComponentName
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import com.theguard.collect.CollectionStore
 import com.theguard.collect.Consent
@@ -48,6 +52,19 @@ class ScreenRule : TestRule {
 /** Um texto da app, na língua do teste. */
 internal fun string(id: Int, vararg args: Any): String =
     ApplicationProvider.getApplicationContext<Application>().getString(id, *args)
+
+/**
+ * Carrega no botão com este texto: desloca até ele se está no conteúdo, ou carrega logo se está
+ * preso em baixo, fora do que desloca.
+ */
+internal fun ComposeContentTestRule.tap(text: String) {
+    val button = onNodeWithText(text)
+    val scrolls = generateSequence(button.fetchSemanticsNode().parent) { it.parent }
+        .any { SemanticsActions.ScrollBy in it.config }
+    if (scrolls) button.performScrollTo()
+    button.performClick()
+    waitForIdle()
+}
 
 /** Armazéns em memória: os ecrãs abrem sem ler nem escrever nada no telemóvel. */
 internal class MemoryProgress : ProgressStore {

@@ -52,6 +52,7 @@ class AutoReadTest {
         assertTrue(string(R.string.result_alert_title) in app.voice.spoken.single())
         assertFalse(SCAM in app.voice.spoken.single())
 
+        app.click(R.string.result_more)
         app.click(R.string.family_check_title)
         app.pressBack()
 

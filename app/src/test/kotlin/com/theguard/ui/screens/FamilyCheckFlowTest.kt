@@ -3,7 +3,6 @@ package com.theguard.ui.screens
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import com.theguard.R
 import com.theguard.navigation.Screen
 import com.theguard.ui.GuardApp
@@ -24,10 +23,7 @@ class FamilyCheckFlowTest {
     @get:Rule
     val screen = ScreenRule()
 
-    private fun ComposeContentTestRule.click(text: Int) {
-        onNodeWithText(string(text)).performClick()
-        waitForIdle()
-    }
+    private fun ComposeContentTestRule.click(text: Int) = tap(string(text))
 
     @Test
     fun `a familia mantem a resposta depois de ir ao guia e voltar`() {

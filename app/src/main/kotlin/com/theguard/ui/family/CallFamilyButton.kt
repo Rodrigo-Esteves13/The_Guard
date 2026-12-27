@@ -71,12 +71,6 @@ enum class CallParts {
 
     /** Tudo menos o botão principal, quando esse está preso no fundo do ecrã. */
     REST,
-
-    /**
-     * Só o botão da segunda pessoa, quando há duas guardadas; sem segunda não mostra nada. Para o
-     * conteúdo que desliza no alerta, onde o botão da primeira está preso no fundo.
-     */
-    SECOND,
 }
 
 /**
@@ -123,18 +117,6 @@ fun CallFamilyButton(
 
     val saved = relative
     val second = secondRelative
-    // Só o botão da segunda pessoa: sem ela não se desenha nada (nem o espaço entre elementos).
-    if (parts == CallParts.SECOND) {
-        if (second != null) {
-            Column(modifier = modifier) {
-                SecondButton(second, Int.MAX_VALUE) {
-                    secondProblem = dialContact(second.number) { openDialer(context, it) }
-                }
-                CallProblemText(secondProblem, PaddingValues(top = Spacing))
-            }
-        }
-        return
-    }
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing)) {
         if (parts != CallParts.REST) {
             Column {

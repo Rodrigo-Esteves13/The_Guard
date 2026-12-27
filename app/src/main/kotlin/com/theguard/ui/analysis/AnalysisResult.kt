@@ -22,6 +22,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
@@ -37,48 +38,35 @@ import com.theguard.core.detect.Analysis
 import com.theguard.core.detect.InputNote
 import com.theguard.core.detect.Signal
 import com.theguard.core.detect.UnreadableReason
-import com.theguard.ui.common.BigButton
 import com.theguard.ui.common.BigTonalButton
 import com.theguard.ui.common.CardInnerPadding
+import com.theguard.ui.common.ItemSpacing
 import com.theguard.ui.common.announced
 import com.theguard.ui.common.hasRoomForDecoration
 import com.theguard.ui.guide.ReportButtons
-import com.theguard.ui.theme.AlertColors
 import com.theguard.ui.theme.alertColors
 
 private val CardSpacing = 12.dp
 private val CompactPadding = 8.dp
-private val VerdictIconSize = 64.dp
+private val VerdictPadding = 10.dp
+private val VerdictIconSize = 48.dp
 private val BulletSize = 10.dp
 private val LinkBorder = 3.dp
 
-// Quanto a cor do texto do cartão se vê na linha de separação.
-private const val DIVIDER_ALPHA = 0.25f
-
 /**
- * Zona por baixo dos botões: o problema ao obter o texto e o resultado da análise.
- * Nenhum texto aqui é clicável, para ninguém abrir um link que venha numa mensagem. Os únicos
- * botões são os da app: ouvir, "Já paguei ou carreguei no link" (com alerta ou sem ele) e
- * "É mesmo da família?" (sem alerta e no alerta de falso familiar).
+ * O que se vê logo: o problema ao obter o texto, ou o veredito e o que fazer. O resto está em
+ * [ResultDetails], atrás de "Saber mais". Aqui só há texto: os botões vêm por baixo.
  *
- * @param listen o botão de ouvir, posto logo a seguir ao veredito (e às três ordens do alerta),
- * para se ver sem deslocar o ecrã.
- * @param onFamilyCheck abre "É mesmo da família?" sem alerta, e no alerta quando o conselho o
- * oferece.
- * @param onAlreadyActed abre o guia "Já caí numa burla" a partir da resposta.
- * @param remoteWarning o aviso das aplicações de controlo à distância, posto no alerta logo a
- * seguir ao botão de ouvir e, sem alerta, a seguir à caixa do link: o Naive Bayes pode não dar
- * alerta numa mensagem em que a regra do controlo à distância disparou.
+ * Nenhum texto é clicável, para ninguém abrir um link que venha numa mensagem.
+ *
+ * @param remoteWarning o aviso das aplicações de controlo à distância, a seguir ao veredito. Não
+ * fica escondido: o Naive Bayes pode não dar alerta numa mensagem em que essa regra disparou.
  */
 @Composable
 internal fun AnalysisFeedback(
     problem: InputProblem?,
     result: Analysis?,
     modifier: Modifier = Modifier,
-    listen: @Composable () -> Unit = {},
-    onFamilyCheck: () -> Unit = {},
-    onAlreadyActed: () -> Unit = {},
-    realStep: RealStep = RealStep(),
     remoteWarning: @Composable () -> Unit = {},
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(CardSpacing)) {
@@ -86,12 +74,38 @@ internal fun AnalysisFeedback(
             ProblemCard(problem)
         }
         when (result) {
-            is Analysis.Alert ->
-                AlertCard(result, listen, onFamilyCheck, onAlreadyActed, realStep, remoteWarning)
-            is Analysis.NoAlert ->
-                NoAlertCard(result, listen, onFamilyCheck, onAlreadyActed, remoteWarning)
-            is Analysis.Unreadable -> UnreadableCard(result.reason, listen)
+            is Analysis.Alert -> AlertCard(result)
+            is Analysis.NoAlert -> NoAlertCard(result)
+            is Analysis.Unreadable -> UnreadableCard(result.reason)
             null -> Unit
+        }
+        remoteWarning()
+    }
+}
+
+/**
+ * O que abre com "Saber mais", no mesmo ecrã: pedir ajuda à família, o conselho completo, os
+ * motivos e a queixa. Pela mesma ordem em que se lê em voz alta ([spokenLines]).
+ *
+ * @param share os botões de enviar à família, que vêm primeiro.
+ * @param otherCall ligar a outra pessoa que não a do botão preso em baixo.
+ * @param onFamilyCheck abre "É mesmo da família?": sempre sem alerta, e no alerta quando o conselho
+ * o oferece.
+ */
+@Composable
+internal fun ResultDetails(
+    result: Analysis,
+    onFamilyCheck: () -> Unit,
+    realStep: RealStep,
+    share: @Composable () -> Unit = {},
+    otherCall: @Composable () -> Unit = {},
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(ItemSpacing)) {
+        share()
+        when (result) {
+            is Analysis.Alert -> AlertDetails(result, onFamilyCheck, realStep, otherCall)
+            is Analysis.NoAlert -> NoAlertDetails(result, onFamilyCheck, otherCall)
+            is Analysis.Unreadable -> Unit
         }
     }
 }
@@ -104,24 +118,13 @@ private fun ProblemCard(problem: InputProblem) {
 }
 
 /**
- * O alerta tem uma faixa vermelha a cheio no topo: percebe-se antes de ler. As cores são as do
- * alerta ([alertColors]), para o desenho ser o mesmo no modo claro e no escuro.
+ * O alerta tem uma faixa vermelha a cheio no topo: percebe-se antes de ler. Por baixo, só as três
+ * ordens. As cores são as do alerta ([alertColors]), para o desenho ser o mesmo no modo claro e no
+ * escuro.
  */
 @Composable
-private fun AlertCard(
-    result: Analysis.Alert,
-    listen: @Composable () -> Unit,
-    onFamilyCheck: () -> Unit,
-    onAlreadyActed: () -> Unit,
-    realStep: RealStep,
-    remoteWarning: @Composable () -> Unit,
-) {
+private fun AlertCard(result: Analysis.Alert) {
     val colors = alertColors()
-    val advice = alertAdvice(result.signals)
-    val reasons = shownSignals(result.signals, result.notes)
-    // Com a letra grande, menos margem em cima e em baixo da faixa: a faixa e as três ordens têm
-    // de caber sem deslocar.
-    val top = if (hasRoomForDecoration()) CardInnerPadding else CompactPadding
     Card(
         colors = CardDefaults.cardColors(
             containerColor = colors.body,
@@ -134,100 +137,99 @@ private fun AlertCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(colors.band)
-                .padding(horizontal = CardInnerPadding, vertical = top),
+                .padding(horizontal = CardInnerPadding, vertical = verdictPadding()),
         ) {
             CompositionLocalProvider(LocalContentColor provides colors.onBand) {
                 CardTitle(R.string.result_alert_title, icon = R.drawable.ic_warning)
             }
         }
-        CardBody(top = top) {
-            // O que fazer vem primeiro: é o mais importante e fica visível sem deslocar.
-            Text(
-                text = stringResource(R.string.result_alert_now),
-                style = MaterialTheme.typography.titleLarge,
-            )
-            listen()
-            remoteWarning()
-            LinkWarning(result.notes, colors)
-            BodyText(advice.textRes)
-            if (advice.offersFamilyCheck) {
-                BigButton(
-                    text = R.string.family_check_title,
-                    onClick = onFamilyCheck,
-                    icon = R.drawable.ic_family,
-                )
-            }
-            AlreadyActedButton(onAlreadyActed)
-            RealMessageStep(realStep)
-            if (reasons.isNotEmpty()) {
-                HorizontalDivider(color = LocalContentColor.current.copy(alpha = DIVIDER_ALPHA))
-                SectionTitle(R.string.result_reasons_title)
-                SignalList(reasons)
-            }
-            NoteList(result.notes)
-            // Fazer queixa vem no fim: primeiro proteger-se, depois avisar quem pode travar a burla.
-            HorizontalDivider(color = LocalContentColor.current.copy(alpha = DIVIDER_ALPHA))
-            SectionTitle(R.string.result_report_title)
-            BodyText(R.string.result_report_body)
-            ReportButtons()
+        CardBody(vertical = verdictPadding()) {
+            Orders(alertOrders(result))
         }
     }
 }
 
+/** Com a letra grande, menos margem: a faixa e as ordens têm de caber sem deslocar. */
+@Composable
+private fun verdictPadding(): Dp = if (hasRoomForDecoration()) VerdictPadding else CompactPadding
+
+/** O que fazer, em letra grande. */
+@Composable
+private fun Orders(@StringRes text: Int) {
+    Text(text = stringResource(text), style = MaterialTheme.typography.titleLarge)
+}
+
+/** O conselho completo, os motivos, "Acho que é verdadeira" e a queixa. */
+@Composable
+private fun AlertDetails(
+    result: Analysis.Alert,
+    onFamilyCheck: () -> Unit,
+    realStep: RealStep,
+    otherCall: @Composable () -> Unit,
+) {
+    val advice = alertAdvice(result.signals)
+    val reasons = shownSignals(result.signals, result.notes)
+    LinkWarning(result.notes) { BodyText(R.string.result_link_help) }
+    BodyText(advice.textRes)
+    if (advice.offersFamilyCheck) {
+        FamilyCheckButton(onFamilyCheck)
+    }
+    if (reasons.isNotEmpty()) {
+        SectionTitle(R.string.result_reasons_title)
+        SignalList(reasons)
+    }
+    NoteList(result.notes)
+    otherCall()
+    RealMessageStep(realStep)
+    // Fazer queixa vem no fim: primeiro proteger-se, depois avisar quem pode travar a burla.
+    HorizontalDivider()
+    SectionTitle(R.string.result_report_title)
+    BodyText(R.string.result_report_body)
+    ReportButtons()
+}
+
 /**
- * Cores neutras de propósito: não ter sinais não é uma aprovação da mensagem. Os avisos sobre a
- * leitura (outra língua, texto cortado) vêm logo a seguir ao título, que é o que eles explicam.
+ * Cores neutras de propósito: não ter sinais não é uma aprovação da mensagem. O que muda o valor
+ * da resposta (outra língua, texto cortado, um link) fica aqui, e não atrás de "Saber mais".
  */
 @Composable
-private fun NoAlertCard(
-    result: Analysis.NoAlert,
-    listen: @Composable () -> Unit,
-    onFamilyCheck: () -> Unit,
-    onAlreadyActed: () -> Unit,
-    remoteWarning: @Composable () -> Unit,
-) {
-    val weak = shownSignals(result.weakSignals, result.notes)
-    NeutralCard {
+private fun NoAlertCard(result: Analysis.NoAlert) {
+    NeutralCard(vertical = verdictPadding()) {
         CardTitle(noAlertTitle(result), icon = R.drawable.ic_question)
         // Logo a seguir ao título e em letra grande, como as ordens do alerta: um ponto de
         // interrogação cinzento podia ler-se como "está tudo bem".
         if (showsNoAlertNow(result)) {
-            Text(
-                text = stringResource(R.string.result_no_alert_now),
-                style = MaterialTheme.typography.titleLarge,
-            )
+            Orders(R.string.result_no_alert_now)
         }
         NoteList(result.notes)
-        listen()
         LinkWarning(result.notes)
-        remoteWarning()
-        BodyText(R.string.result_no_alert_explanation)
-        // Um "Olá mãe" sem sinais continua a poder ser um falso familiar.
-        BigTonalButton(
-            text = R.string.family_check_title,
-            onClick = onFamilyCheck,
-            icon = R.drawable.ic_family,
-        )
-        // Uma burla pode escapar à app: quem já pagou tem de ter o atalho também aqui.
-        AlreadyActedButton(onAlreadyActed)
-        if (weak.isNotEmpty()) {
-            SectionTitle(R.string.result_weak_signals_title)
-            SignalList(weak)
+        if (!showsNoAlertNow(result)) {
+            BodyText(R.string.result_no_alert_explanation)
         }
     }
 }
 
-/**
- * Para quem já pagou ou já carregou no link: vai direto ao guia "Já caí numa burla", sem ter de
- * voltar ao início e descobrir o terceiro botão.
- */
 @Composable
-private fun AlreadyActedButton(onClick: () -> Unit) {
-    BigTonalButton(
-        text = R.string.result_already_acted,
-        onClick = onClick,
-        icon = R.drawable.ic_lifebuoy,
-    )
+private fun NoAlertDetails(
+    result: Analysis.NoAlert,
+    onFamilyCheck: () -> Unit,
+    otherCall: @Composable () -> Unit,
+) {
+    val weak = shownSignals(result.weakSignals, result.notes)
+    if (InputNote.HAS_LINK in result.notes) BodyText(R.string.result_link_help)
+    if (showsNoAlertNow(result)) BodyText(R.string.result_no_alert_explanation)
+    // Um "Olá mãe" sem sinais continua a poder ser um falso familiar.
+    FamilyCheckButton(onFamilyCheck)
+    if (weak.isNotEmpty()) {
+        SectionTitle(R.string.result_weak_signals_title)
+        SignalList(weak)
+    }
+    otherCall()
+}
+
+@Composable
+private fun FamilyCheckButton(onClick: () -> Unit) {
+    BigTonalButton(R.string.family_check_title, onClick = onClick, icon = R.drawable.ic_family)
 }
 
 /**
@@ -266,20 +268,24 @@ private fun RealMessageStep(step: RealStep) {
 }
 
 @Composable
-private fun UnreadableCard(reason: UnreadableReason, listen: @Composable () -> Unit) {
+private fun UnreadableCard(reason: UnreadableReason) {
     NeutralCard {
         CardTitle(unreadableTitle(reason))
-        listen()
         BodyText(unreadableHelp(reason))
     }
 }
 
 @Composable
-internal fun NeutralCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+internal fun NeutralCard(
+    modifier: Modifier = Modifier,
+    vertical: Dp = CardInnerPadding,
+    content: @Composable () -> Unit,
+) {
     ResultCard(
         containerColor = MaterialTheme.colorScheme.surfaceVariant,
         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier,
+        vertical = vertical,
         content = content,
     )
 }
@@ -289,6 +295,7 @@ internal fun ResultCard(
     containerColor: Color,
     contentColor: Color,
     modifier: Modifier = Modifier,
+    vertical: Dp = CardInnerPadding,
     content: @Composable () -> Unit,
 ) {
     Card(
@@ -299,19 +306,14 @@ internal fun ResultCard(
         shape = MaterialTheme.shapes.large,
         modifier = modifier.fillMaxWidth(),
     ) {
-        CardBody(content = content)
+        CardBody(vertical, content)
     }
 }
 
 @Composable
-private fun CardBody(top: Dp = CardInnerPadding, content: @Composable () -> Unit) {
+private fun CardBody(vertical: Dp = CardInnerPadding, content: @Composable () -> Unit) {
     Column(
-        modifier = Modifier.padding(
-            start = CardInnerPadding,
-            top = top,
-            end = CardInnerPadding,
-            bottom = CardInnerPadding,
-        ),
+        modifier = Modifier.padding(horizontal = CardInnerPadding, vertical = vertical),
         verticalArrangement = Arrangement.spacedBy(CardSpacing),
     ) {
         content()
@@ -322,13 +324,16 @@ private fun CardBody(top: Dp = CardInnerPadding, content: @Composable () -> Unit
  * O título de um cartão. É um cabeçalho: como o TalkBack lê o cartão do resultado de uma vez,
  * é o bloco inteiro que passa a cabeçalho, e salta-se diretamente para o resultado.
  *
- * @param icon desenho grande por cima do título, só decorativo: o título diz o resultado, e quem
- * não distingue as cores tem a forma. Com a letra muito grande não aparece: o espaço é para o
- * título e as ordens se verem sem deslocar.
+ * @param icon desenho grande ao lado do título, só decorativo: o título diz o resultado, e quem não
+ * distingue as cores tem a forma. Com a letra muito grande não aparece: o espaço é para o título e
+ * as ordens se verem sem deslocar.
  */
 @Composable
 internal fun CardTitle(@StringRes text: Int, @DrawableRes icon: Int? = null) {
-    Column(verticalArrangement = Arrangement.spacedBy(CardSpacing)) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(CardSpacing),
+    ) {
         icon?.takeIf { hasRoomForDecoration() }?.let {
             Icon(
                 painter = painterResource(it),
@@ -403,14 +408,15 @@ internal fun NoteList(notes: Set<InputNote>) {
 }
 
 /**
- * Cuidado extra quando há um link, com alerta ou sem ele: uma caixa com contorno vermelho. O
- * endereço não é mostrado aqui nem fica clicável.
+ * Cuidado extra quando há um link: uma caixa com contorno vermelho. O endereço não é mostrado aqui
+ * nem fica clicável.
  *
- * @param colors as do alerta; sem alerta, as do modo claro ou escuro do telemóvel.
+ * @param help o que se diz por baixo, em "Saber mais".
  */
 @Composable
-private fun LinkWarning(notes: Set<InputNote>, colors: AlertColors = alertColors()) {
+private fun LinkWarning(notes: Set<InputNote>, help: @Composable () -> Unit = {}) {
     if (InputNote.HAS_LINK !in notes) return
+    val colors = alertColors()
     Surface(
         color = colors.linkBox,
         contentColor = colors.onLinkBox,
@@ -427,7 +433,7 @@ private fun LinkWarning(notes: Set<InputNote>, colors: AlertColors = alertColors
                 style = MaterialTheme.typography.titleLarge,
                 color = colors.linkAccent,
             )
-            BodyText(R.string.result_link_help)
+            help()
         }
     }
 }

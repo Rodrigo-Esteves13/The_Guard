@@ -42,11 +42,14 @@ internal val ConsentSpeech = listOf(
  * "não" ser tão fácil como "sim".
  *
  * Este ecrã substitui o início, por isso a pergunta, o essencial e os dois botões vêm no topo:
- * com os parágrafos por cima, os botões ficavam fora do ecrã e não havia como sair daqui.
+ * com os parágrafos por cima, os botões ficavam fora do ecrã.
+ *
+ * @param onBack "Voltar ao início" sem responder: nada se guarda e pergunta-se noutra ocasião.
  */
 @Composable
 fun ConsentScreen(
     onChoose: (Consent) -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
     speech: SpeechState = SpeechState.IDLE,
     onListen: (String) -> Unit = {},
@@ -56,7 +59,7 @@ fun ConsentScreen(
         onStopListening()
         onChoose(choice)
     }
-    GuardScreen(modifier = modifier) {
+    GuardScreen(modifier = modifier, onBack = onBack) {
         Text(
             text = stringResource(R.string.consent_question),
             style = MaterialTheme.typography.headlineSmall,
@@ -78,6 +81,6 @@ fun ConsentScreen(
 @Composable
 private fun ConsentPreview() {
     GuardTheme {
-        ConsentScreen(onChoose = {})
+        ConsentScreen(onChoose = {}, onBack = {})
     }
 }

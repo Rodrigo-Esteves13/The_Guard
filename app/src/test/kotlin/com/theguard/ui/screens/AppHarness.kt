@@ -12,24 +12,21 @@ import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.core.app.ActivityOptionsCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import com.theguard.appearance.TextSize
-import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.junit4.ComposeContentTestRule
-import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
+import com.theguard.appearance.TextSize
 import com.theguard.collect.Collector
 import com.theguard.collect.NoDatabase
+import com.theguard.core.detect.MessageAnalyzer
 import com.theguard.detect.appDetector
 import com.theguard.family.HelperPromptStore
 import com.theguard.family.RelativeStore
@@ -38,13 +35,12 @@ import com.theguard.guide.ScamGuide
 import com.theguard.incidents.IncidentLog
 import com.theguard.incidents.MemoryIncidents
 import com.theguard.navigation.NavigationViewModel
-import com.theguard.speech.SpeechEngine
 import com.theguard.speech.Speaker
+import com.theguard.speech.SpeechEngine
 import com.theguard.tutorial.TutorialStore
 import com.theguard.tutorial.TutorialViewModel
 import com.theguard.ui.GuardApp
 import com.theguard.ui.analysis.AnalysisViewModel
-import com.theguard.core.detect.MessageAnalyzer
 import com.theguard.ui.arena.ArenaViewModel
 import com.theguard.ui.helper.HelperViewModel
 import com.theguard.ui.theme.GuardTheme
@@ -165,11 +161,8 @@ internal class AppUnderTest(
         if (restoration == null) compose.setContent(content) else restoration.setContent(content)
     }
 
-    /** Desloca até ao botão com este texto e carrega nele. */
-    fun click(text: Int, vararg args: Any) {
-        compose.onNodeWithText(string(text, *args)).performScrollTo().performClick()
-        compose.waitForIdle()
-    }
+    /** Carrega no botão com este texto, no conteúdo ou preso em baixo. */
+    fun click(text: Int, vararg args: Any) = compose.tap(string(text, *args))
 }
 
 /** Um ciclo de vida que o teste comanda, já no ecrã. */

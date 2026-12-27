@@ -15,12 +15,11 @@
     <string name="analysis_paste">Colar mensagem</string>
     <string name="analysis_analyze">Analisar</string>
     <string name="analysis_write">Prefiro escrever</string>
-    <string name="result_checked">Mensagem verificada: %1$s</string>
+    <string name="result_checked">Mensagem verificada</string>
     <string name="analysis_clear">Limpar</string>
     <string name="analysis_check_new">Copiou outra mensagem? Verificar a nova</string>
-    <string name="analysis_another">Verificar outra mensagem</string>
     <string name="analysis_show_all">Ver a mensagem toda</string>
-    <string name="analysis_message_lost">O Android fechou a app enquanto esperava. O resultado manteve-se, mas a mensagem não: por privacidade, nunca fica guardada. Para a verificar outra vez, carregue em «Verificar outra mensagem» e cole-a ou partilhe-a de novo.</string>
+    <string name="analysis_message_lost">O Android fechou a app enquanto esperava. O resultado manteve-se, mas a mensagem não: por privacidade, nunca fica guardada. Para a verificar outra vez, volte ao início e copie-a ou partilhe-a de novo.</string>
 
     <!-- Ajuda para trazer a mensagem: copiar é o caminho que existe sempre. Partilhar só se a app de mensagens o oferecer. -->
     <string name="howto_open">Como é que copio a mensagem?</string>
@@ -39,6 +38,9 @@
     <!-- Resultado -->
     <string name="result_alert_title">Cuidado: pode ser burla</string>
     <string name="result_alert_now">Não responda.\nNão pague.\nNão dê códigos nem dados.</string>
+    <string name="result_alert_now_link">Não abra o link.\nNão pague.\nNão dê códigos nem dados.</string>
+    <string name="result_alert_now_install">Não instale nada.\nNão pague.\nNão dê códigos nem dados.</string>
+    <string name="result_alert_now_accept">Não aceite o pedido.\nNão pague.\nNão dê códigos nem dados.</string>
     <!-- O conselho muda com o tipo de burla. Este é o de quando nenhum outro se aplica. -->
     <string name="result_alert_advice">Antes de responder ou pagar, confirme por um número que já tinha. Nunca use o da mensagem.</string>
     <string name="result_advice_family">Se a mensagem diz ser de um familiar, ligue para o número antigo dele, que já tinha guardado. Não use o número novo nem o da mensagem.</string>
@@ -58,7 +60,9 @@
 
     <!-- Ações no resultado -->
     <string name="result_no_alert_now">Pode ser burla na mesma.\nConfirme antes de responder ou pagar.</string>
-    <string name="result_already_acted">Já paguei ou carreguei no link</string>
+    <string name="result_already_acted">Já paguei ou abri o link</string>
+    <string name="result_more">Saber mais</string>
+    <string name="result_less">Ver menos</string>
     <string name="result_real_think">Acho que esta mensagem é verdadeira</string>
     <string name="result_real_how">Confirme antes de responder: ligue à pessoa ou à empresa para o número que já tinha, nunca para o da mensagem.</string>
     <string name="result_real_confirmed">Já confirmei: é verdadeira</string>
@@ -127,13 +131,13 @@
 
     <!-- Ler em voz alta. A voz tem de ser da mesma língua que os textos. -->
     <string name="speech_language">pt-PT</string>
-    <string name="speech_listen">Ouvir em voz alta</string>
-    <string name="speech_stop">Parar de ouvir</string>
+    <string name="speech_listen">Ouvir</string>
+    <string name="speech_stop">Parar</string>
     <string name="speech_volume_hint">Se não ouvir nada, aumente o volume do telemóvel.</string>
     <string name="speech_unavailable">Este telemóvel não conseguiu ler em voz alta em português. O texto está escrito neste ecrã. Pode pedir a um familiar que instale a voz em português nas definições do telemóvel. Depois, feche a app por completo e abra-a outra vez.</string>
 
     <!-- Ligar a um familiar -->
-    <string name="call_family">Ligar a um familiar</string>
+    <string name="call_family">Ligar à família</string>
     <string name="call_family_hint">Escolha um número que já tinha guardado, nunca o da mensagem.</string>
 
     <!-- Com um familiar guardado nas Definições, liga-se com um só toque. -->
@@ -472,7 +476,6 @@
     <string name="tutorial_done">É só isto. Quando receber uma mensagem estranha, copie-a, volte aqui e carregue em «Já copiei: verificar». Se o aviso vermelho não aparecer, confirme na mesma.</string>
     <string name="tutorial_start">Começar</string>
     <string name="tutorial_again">Experimentar outra vez</string>
-    <string name="tutorial_exit">Sair do exemplo</string>
     <string name="settings_text_size">Tamanho da letra</string>
     <string name="text_size_normal">Normal</string>
     <string name="text_size_larger">Maior</string>

@@ -5,6 +5,7 @@ import com.theguard.PORTUGUESE_STRINGS
 import com.theguard.R
 import com.theguard.core.bayes.NaiveBayesDetector
 import com.theguard.core.detect.Analysis
+import com.theguard.core.detect.InputNote
 import com.theguard.core.detect.Signal
 import com.theguard.core.rules.RuleBook
 import com.theguard.readStrings
@@ -32,6 +33,35 @@ class AlertAdviceTest {
         assertEquals(R.string.result_advice_remote, adviceFor("remote-access").textRes)
         assertEquals(R.string.result_advice_code, adviceFor("asks-for-code").textRes)
         assertEquals(R.string.result_advice_code, adviceFor("mentions-code").textRes)
+    }
+
+    @Test
+    fun `a primeira ordem muda com a mensagem, e o link ganha`() {
+        fun orders(vararg ids: String, notes: Set<InputNote> = emptySet()) =
+            alertOrders(Analysis.Alert(ids.map { Signal(it, "Motivo.") }, notes))
+
+        assertEquals(R.string.result_alert_now, orders("money", "new-number"))
+        assertEquals(R.string.result_alert_now, orders())
+        assertEquals(R.string.result_alert_now_install, orders("money", "remote-access"))
+        assertEquals(R.string.result_alert_now_accept, orders("mbway-receive"))
+        assertEquals(R.string.result_alert_now_install, orders("mbway-receive", "remote-access"))
+        assertEquals(
+            R.string.result_alert_now_link,
+            orders("remote-access", "mbway-receive", notes = setOf(InputNote.HAS_LINK)),
+        )
+    }
+
+    @Test
+    fun `sao sempre tres ordens, e as duas ultimas sao as mesmas`() {
+        for (path in listOf(PORTUGUESE_STRINGS, ENGLISH_STRINGS)) {
+            val texts = readStrings(path)
+            fun lines(name: String) = texts.getValue(name).texts.getValue("").split("\\n")
+            val usual = lines("result_alert_now")
+            assertEquals(3, usual.size)
+            for (name in listOf("result_alert_now_link", "result_alert_now_install", "result_alert_now_accept")) {
+                assertEquals(name, usual.drop(1), lines(name).drop(1))
+            }
+        }
     }
 
     @Test

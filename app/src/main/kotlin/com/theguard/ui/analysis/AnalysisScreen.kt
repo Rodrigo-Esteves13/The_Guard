@@ -9,9 +9,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,17 +22,17 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -57,12 +57,11 @@ import com.theguard.ui.common.ScreenHeader
 import com.theguard.ui.common.SubmitButton
 import com.theguard.ui.common.announced
 import com.theguard.ui.common.isKeyboardOpen
-import com.theguard.ui.common.hasRoomForDecoration
 import com.theguard.ui.common.readClipboardText
 import com.theguard.ui.common.spokenPane
 import com.theguard.ui.family.CallProblemText
 import com.theguard.ui.theme.GuardTheme
-import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 private const val ANALYZED_MAX_LINES = 20
 
@@ -75,18 +74,18 @@ private val PasteMinHeight = 80.dp
  * Ecrã "Isto é burla?". Só mostra o [state] e avisa quem o chama do que a pessoa fez.
  * A análise é feita fora daqui.
  *
+ * Com uma resposta, vê-se num só ecrã o que fazer agora: o veredito, três ordens e quatro botões,
+ * com ligar e sair presos em baixo. O resto (motivos, queixa, partilhas) abre com "Saber mais".
+ *
  * @param speech estado da leitura em voz alta.
  * @param onListen pede para ler o texto dado (o do resultado, nunca a mensagem).
- * @param familyCall o botão de ligar a um familiar; vem de fora para as pré-visualizações
- * não precisarem de uma atividade. Sem alerta fica por baixo do resultado.
- * @param secondCall o botão de ligar à segunda pessoa, quando há duas guardadas. Só se mostra num
- * alerta, no conteúdo que desliza (o botão da primeira está preso no fundo); sem alerta, vem dentro
- * de [familyCall]. Sem segunda pessoa não desenha nada.
- * @param onFamilyCheck abre "É mesmo da família?", oferecido no alerta de falso familiar.
- * @param quickCall a versão baixa do botão de ligar, presa no fundo do ecrã quando há alerta:
- * vê-se sem deslocar. Nesse caso [familyCall] não aparece, para não haver dois. O erro da chamada
- * fica no estado que recebe e mostra-se no topo, porque a zona presa não desloca.
- * @param onAlreadyActed abre "Já caí numa burla", pelo botão "Já paguei ou carreguei no link".
+ * @param familyCall os botões de ligar a um familiar, enquanto ainda não há resposta; vem de fora
+ * para as pré-visualizações não precisarem de uma atividade.
+ * @param quickCall só o botão principal de ligar, preso em baixo quando há uma resposta. O erro da
+ * chamada fica no estado que recebe e mostra-se no topo, porque a zona presa não desloca.
+ * @param otherCall o resto (a segunda pessoa e ligar a outra), em "Saber mais".
+ * @param onFamilyCheck abre "É mesmo da família?".
+ * @param onAlreadyActed abre "Já caí numa burla", pelo botão "Já paguei ou abri o link".
  * @param onThinksReal "Acho que esta mensagem é verdadeira", no alerta: mostra como confirmar.
  * @param onConfirmedReal "Já confirmei: é verdadeira": a resposta segue para a recolha.
  * @param remoteApps as aplicações de controlo à distância instaladas. No alerta de uma mensagem
@@ -108,9 +107,9 @@ fun AnalysisScreen(
     onListen: (String) -> Unit = {},
     onStopListening: () -> Unit = {},
     familyCall: @Composable () -> Unit = {},
-    secondCall: @Composable () -> Unit = {},
-    onFamilyCheck: () -> Unit = {},
     quickCall: @Composable (MutableState<CallProblem?>) -> Unit = {},
+    otherCall: @Composable () -> Unit = {},
+    onFamilyCheck: () -> Unit = {},
     onAlreadyActed: () -> Unit = {},
     onThinksReal: () -> Unit = {},
     onConfirmedReal: () -> Unit = {},
@@ -121,12 +120,10 @@ fun AnalysisScreen(
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
     val scrollState = rememberScrollState()
-    val scope = rememberCoroutineScope()
     val feedbackRequester = remember { BringIntoViewRequester() }
     // Conta os pedidos para voltar a mostrar o resultado, mesmo quando ele não muda.
     var showRequests by remember { mutableIntStateOf(0) }
     val answered = state.result is Analysis.Alert || state.result is Analysis.NoAlert
-    val hasAlert = state.result is Analysis.Alert
     // A ajuda "Como é que copio a mensagem?" está aberta.
     var showHowTo by rememberSaveable { mutableStateOf(false) }
     // O campo para escrever só aparece a quem o pede com "Prefiro escrever", ou quando já há
@@ -165,6 +162,18 @@ fun AnalysisScreen(
 
     // Copiou outra mensagem depois desta análise: o resultado no ecrã não é o dela.
     val copiedAnother = rememberCopiedSince(state.analyzedAt)
+    // "Saber mais" está aberto. Uma resposta nova começa fechada.
+    var showMore by rememberSaveable(state.answerId) { mutableStateOf(false) }
+    // Onde está a linha de "Saber mais" no conteúdo, para o ecrã ir até lá quando abre.
+    var moreTop by remember { mutableIntStateOf(0) }
+    var moreRequests by remember { mutableIntStateOf(0) }
+    LaunchedEffect(moreRequests) {
+        if (moreRequests == 0) return@LaunchedEffect
+        withFrameNanos { }
+        // Abria por baixo da zona presa e parecia que nada tinha acontecido.
+        scrollState.animateScrollTo(if (showMore) moreTop else 0)
+    }
+
     // O botão que então aparece está no topo.
     LaunchedEffect(copiedAnother) {
         if (copiedAnother) scrollState.animateScrollTo(0)
@@ -185,21 +194,20 @@ fun AnalysisScreen(
         modifier = modifier,
         onBack = onBack,
         scrollState = scrollState,
-        // Com uma resposta, o veredito é a primeira coisa no ecrã: o "Voltar ao início" vai para o fim.
-        backAtBottom = answered,
+        compact = answered,
         pinned = when {
             pinSubmit -> {
                 { SubmitButton(R.string.analysis_analyze, state.message.isNotBlank(), submit) }
             }
-            // Num alerta, ligar a um familiar fica sempre à vista, mesmo com a letra grande.
-            hasAlert -> {
+            // Com uma resposta, ligar a um familiar fica sempre à vista, mesmo com a letra grande.
+            answered -> {
                 { quickCall(callProblem) }
             }
             else -> null
         },
     ) {
         // Com uma resposta no ecrã mostra-se uma coisa de cada vez: a resposta fica no topo (o
-        // título dela é o do ecrã) e a mensagem analisada passa para o fim, só para ler.
+        // título dela é o do ecrã) e a mensagem analisada passa para "Saber mais", só para ler.
         if (!answered) {
             ScreenHeader(
                 title = R.string.analysis_title,
@@ -268,20 +276,18 @@ fun AnalysisScreen(
                 )
             }
         }
-        // Qual foi a mensagem verificada. Fora da zona anunciada e da leitura em voz alta.
-        // Com a letra grande fica depois do cartão, para o veredito estar no topo.
-        val checkedFirst = hasRoomForDecoration()
-        if (checkedFirst && answered && state.message.isNotBlank()) {
-            CheckedMessage(state.message)
+        // Numa só coluna, sem espaço entre eles: o erro da chamada só ocupa lugar quando há.
+        val spoken = state.result?.let { result ->
+            val lines = spokenLines(result, state.problem, remoteApps, details = showMore)
+            joinForSpeech(lines.map { line -> lineText(line) })
         }
-        // Numa só coluna, sem espaço entre os dois: o erro da chamada só ocupa lugar quando há.
         Column {
             // Só uma linha, colada ao cartão: cada ponto a mais empurrava as ordens para fora.
-            if (!checkedFirst && answered && state.message.isNotBlank()) {
+            if (answered && state.message.isNotBlank()) {
                 CheckedLine(state.message)
                 Spacer(Modifier.height(CheckedLineGap))
             }
-            if (hasAlert) {
+            if (answered) {
                 CallProblemText(callProblem.value, PaddingValues(bottom = ItemSpacing))
             }
             Appear(
@@ -290,10 +296,6 @@ fun AnalysisScreen(
                     .fillMaxWidth()
                     .bringIntoViewRequester(feedbackRequester),
             ) {
-                val spoken = state.result?.let { result ->
-                    val lines = spokenLines(result, state.problem, remoteApps)
-                    joinForSpeech(lines.map { line -> lineText(line) })
-                }
                 // Depois do efeito que cala a leitura anterior, declarado mais acima.
                 if (state.readPending && answered && spoken != null) {
                     LaunchedEffect(state.answerId) {
@@ -317,18 +319,6 @@ fun AnalysisScreen(
                             } else {
                                 Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}
                             },
-                            // Dentro do cartão, logo a seguir ao veredito: vê-se sem deslocar o ecrã.
-                            listen = {
-                                spoken?.let { ListenControls(it, speech, onListen, onStopListening) }
-                            },
-                            onFamilyCheck = onFamilyCheck,
-                            onAlreadyActed = onAlreadyActed,
-                            realStep = RealStep(
-                                howShown = state.realHowShown,
-                                thanked = state.realThanked,
-                                onThinks = onThinksReal,
-                                onConfirmed = onConfirmedReal,
-                            ),
                             remoteWarning = {
                                 // Sem bloco à parte: entra no que o TalkBack anuncia com o resultado.
                                 if (mentionsRemoteAccess(state.result)) {
@@ -340,32 +330,44 @@ fun AnalysisScreen(
                 }
             }
         }
-        if (!checkedFirst && answered && state.message.isNotBlank()) {
-            CheckedMessage(state.message)
-        }
-        // Com alerta, o botão de ligar está preso no fundo do ecrã (quickCall).
-        if (!hasAlert) {
+        if (!answered) {
+            spoken?.let { ListenControls(it, speech, onListen, onStopListening) }
             familyCall()
-        } else {
-            secondCall()
+            return@GuardScreen
         }
-        if (answered) {
-            // Uma resposta sem mensagem só existe depois de o Android fechar a app: a mensagem não
-            // se guarda, por isso não há o que enviar nem mostrar.
-            val messageLost = state.message.isBlank()
-            if (!messageLost) {
-                state.result?.let { ShareResultButton(it, state.message) }
+        BigTonalButton(R.string.result_already_acted, onClick = onAlreadyActed, icon = R.drawable.ic_lifebuoy)
+        Box(modifier = Modifier.onPlaced { moreTop = it.positionInParent().y.roundToInt() }) {
+            ListenControls(spoken.orEmpty(), speech, onListen, onStopListening) {
+                BigTonalButton(
+                    text = if (showMore) R.string.result_less else R.string.result_more,
+                    onClick = {
+                        // O que se lê passa a ser outro texto.
+                        onStopListening()
+                        showMore = !showMore
+                        moreRequests++
+                    },
+                )
             }
-            BigTonalButton(
-                text = R.string.analysis_another,
-                onClick = {
-                    writing = false
-                    onClear()
-                    scope.launch { scrollState.animateScrollTo(0) }
-                },
-                icon = R.drawable.ic_search,
-            )
-            if (messageLost) {
+        }
+        if (showMore) {
+            state.result?.let { result ->
+                ResultDetails(
+                    result = result,
+                    onFamilyCheck = onFamilyCheck,
+                    realStep = RealStep(
+                        howShown = state.realHowShown,
+                        thanked = state.realThanked,
+                        onThinks = onThinksReal,
+                        onConfirmed = onConfirmedReal,
+                    ),
+                    // Sem mensagem não há o que enviar.
+                    share = { if (state.message.isNotBlank()) ShareResultButton(result, state.message) },
+                    otherCall = otherCall,
+                )
+            }
+            // Uma resposta sem mensagem só existe depois de o Android fechar a app: a mensagem não
+            // se guarda.
+            if (state.message.isBlank()) {
                 ContentCard(modifier = Modifier.semantics(mergeDescendants = true) {}) {
                     Text(
                         text = stringResource(R.string.analysis_message_lost),
@@ -395,7 +397,7 @@ private fun AnalyzedMessage(message: String) {
     var cut by remember(message) { mutableStateOf(false) }
     ContentCard(modifier = Modifier.semantics(mergeDescendants = true) {}) {
         Text(
-            text = stringResource(R.string.analysis_message_label),
+            text = stringResource(R.string.result_checked),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.primary,
         )

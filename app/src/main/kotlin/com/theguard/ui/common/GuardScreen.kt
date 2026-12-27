@@ -2,7 +2,6 @@ package com.theguard.ui.common
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,14 +12,13 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -28,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -41,12 +40,20 @@ private val ScreenPadding = 20.dp
 private val ContentMaxWidth = 600.dp
 private val HeaderBadgeSize = 56.dp
 private val HeaderSpacing = 8.dp
-private val PinnedPadding = 8.dp
-private val BackButtonBorder = 2.dp
+private val BarPadding = 8.dp
+private val BarSpacing = 8.dp
+private val BarLine = 2.dp
+
+// Num ecrã compacto o conteúdo começa mais acima e com menos espaço entre as coisas.
+private val CompactPadding = 8.dp
+private val CompactSpacing = 8.dp
+
+// Com o telemóvel deitado, dois botões um por cima do outro tapavam quase metade do ecrã.
+private const val SHORT_SCREEN_DP = 480
 
 /**
- * O que faz o botão "Voltar" (recuar um ecrã). Nulo quando não há ecrã a que recuar além do
- * início: então só aparece "Voltar ao início". É a app que o define, num só sítio, para os ecrãs
+ * O que faz o botão "Voltar" (recuar um ecrã), no fim do conteúdo. Nulo quando não há ecrã a que
+ * recuar além do início: então só há "Voltar ao início", preso em baixo. É a app que o define, num só sítio, para os ecrãs
  * não precisarem de saber por onde se chegou até eles.
  */
 val LocalStepBack = staticCompositionLocalOf<(() -> Unit)?> { null }
@@ -66,25 +73,32 @@ fun hasRoomForDecoration(): Boolean = LocalDensity.current.fontScale < LARGE_FON
 fun isKeyboardOpen(): Boolean = WindowInsets.ime.getBottom(LocalDensity.current) > 0
 
 /**
- * Base de todos os ecrãs: margens, deslocamento, espaço para o teclado e, quando há [onBack],
- * o botão para voltar ao início.
+ * Base de todos os ecrãs: margens, deslocamento, espaço para o teclado e a saída.
  *
- * @param backAtBottom põe o "Voltar ao início" no fim do ecrã em vez de no topo: por exemplo com
- * uma resposta, que tem de ser a primeira coisa a ver.
- * @param pinned o que fica preso por baixo do ecrã, fora do deslocamento, logo acima do teclado.
+ * A saída é sempre a mesma: com [onBack], "Voltar ao início" fica preso em baixo, à vista sem
+ * deslocar, com o mesmo nome e no mesmo sítio em todos os ecrãs. Só o próprio início não o tem.
+ *
+ * @param exitText o nome da saída, quando é outro: as perguntas que substituem o início têm lá a
+ * resposta que as deixa para depois ("Agora não", "Mais tarde").
+ * @param pinned o que fica preso por baixo do ecrã, fora do deslocamento, logo acima da saída.
  * Com a letra grande e o teclado aberto, um botão no meio do ecrã deixava de se ver.
  * @param header o que fica preso no topo, fora do deslocamento.
+ * @param compact menos margem em cima e menos espaço entre os elementos, para o resultado e o
+ * início caberem num só ecrã.
  */
 @Composable
 fun GuardScreen(
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
+    @StringRes exitText: Int = R.string.back_home,
     scrollState: ScrollState = rememberScrollState(),
-    backAtBottom: Boolean = false,
     pinned: (@Composable () -> Unit)? = null,
     header: (@Composable () -> Unit)? = null,
+    compact: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    // Com o teclado aberto a saída esconde-se: o pouco espaço que sobra é para o que se escreve.
+    val exit = onBack.takeUnless { isKeyboardOpen() }
     Scaffold(modifier = modifier.fillMaxSize()) { systemBarsPadding ->
         Column(
             modifier = Modifier
@@ -106,32 +120,74 @@ fun GuardScreen(
                     modifier = Modifier
                         .widthIn(max = ContentMaxWidth)
                         .fillMaxWidth()
-                        .padding(ScreenPadding),
-                    verticalArrangement = Arrangement.spacedBy(ItemSpacing),
+                        .padding(
+                            horizontal = ScreenPadding,
+                            vertical = if (compact) CompactPadding else ScreenPadding,
+                        ),
+                    verticalArrangement = Arrangement.spacedBy(if (compact) CompactSpacing else ItemSpacing),
                 ) {
-                    if (onBack != null && !backAtBottom) {
-                        BackButtons(onBack)
-                    }
                     content()
-                    if (onBack != null && backAtBottom) {
-                        BackButtons(onBack)
+                    val stepBack = LocalStepBack.current
+                    if (onBack != null && stepBack != null) {
+                        BigTonalButton(R.string.back_step, onClick = stepBack, icon = R.drawable.ic_back)
                     }
                 }
             }
-            if (pinned != null) {
-                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-                    Box(
-                        modifier = Modifier
-                            .widthIn(max = ContentMaxWidth)
-                            .fillMaxWidth()
-                            .padding(horizontal = ScreenPadding, vertical = PinnedPadding),
-                    ) {
-                        pinned()
-                    }
-                }
+            if (pinned != null || exit != null) {
+                BottomBar(pinned, exit, exitText)
             }
         }
     }
+}
+
+/**
+ * O que fica preso em baixo: a ação do ecrã, se a houver, e por baixo dela a saída. Com o telemóvel
+ * deitado ficam lado a lado.
+ */
+@Composable
+private fun BottomBar(
+    action: (@Composable () -> Unit)?,
+    onHome: (() -> Unit)?,
+    @StringRes exitText: Int,
+) {
+    HorizontalDivider(thickness = BarLine, color = MaterialTheme.colorScheme.outlineVariant)
+    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+        val bar = Modifier
+            .widthIn(max = ContentMaxWidth)
+            .fillMaxWidth()
+            .padding(horizontal = ScreenPadding, vertical = BarPadding)
+        val isShort = LocalConfiguration.current.screenHeightDp < SHORT_SCREEN_DP
+        if (isShort && action != null && onHome != null) {
+            Row(
+                modifier = bar,
+                horizontalArrangement = Arrangement.spacedBy(BarSpacing),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(modifier = Modifier.weight(1f)) { action() }
+                Box(modifier = Modifier.weight(1f)) { HomeButton(exitText, onHome) }
+            }
+        } else {
+            Column(modifier = bar, verticalArrangement = Arrangement.spacedBy(BarSpacing)) {
+                action?.invoke()
+                onHome?.let { HomeButton(exitText, it) }
+            }
+        }
+    }
+}
+
+/**
+ * "Voltar ao início": claro e com contorno, para não competir com a ação do ecrã. Com a letra
+ * muito grande sai o desenho, para o nome caber numa linha.
+ */
+@Composable
+private fun HomeButton(@StringRes text: Int, onHome: () -> Unit) {
+    BigButton(
+        text = text,
+        onClick = onHome,
+        icon = R.drawable.ic_back.takeIf { hasRoomForDecoration() },
+        primary = false,
+        plain = true,
+    )
 }
 
 /**
@@ -171,30 +227,5 @@ fun ScreenHeader(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-    }
-}
-
-/**
- * Para quem não usa o botão ou o gesto de voltar do telemóvel. Tem contorno, como os outros
- * botões secundários, para não se confundir com um cartão.
- */
-@Composable
-private fun BackButtons(onHome: () -> Unit) {
-    val stepBack = LocalStepBack.current
-    if (stepBack != null) {
-        BackButton(R.string.back_step, stepBack)
-    }
-    BackButton(R.string.back_home, onHome)
-}
-
-@Composable
-private fun BackButton(@StringRes label: Int, onClick: () -> Unit) {
-    FilledTonalButton(
-        onClick = onClick,
-        shape = ButtonShape,
-        border = BorderStroke(BackButtonBorder, MaterialTheme.colorScheme.outline),
-        modifier = Modifier.heightIn(min = ButtonMinHeight),
-    ) {
-        ButtonContent(label, R.drawable.ic_back)
     }
 }

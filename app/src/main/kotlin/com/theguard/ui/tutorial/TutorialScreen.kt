@@ -44,7 +44,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
@@ -134,12 +133,12 @@ private fun textsOf(step: TutorialStep): List<Int> = when (step) {
  * recolha e não guarda nada.
  *
  * @param textSize o tamanho da letra escolhido; o primeiro passo deixa aumentá-lo.
- * @param onExit "Sair do exemplo".
+ * @param onHome "Voltar ao início", preso em baixo.
  * @param onStart "Começar", no fim.
  */
 @Composable
 fun TutorialScreen(
-    onExit: () -> Unit,
+    onHome: () -> Unit,
     onStart: () -> Unit,
     modifier: Modifier = Modifier,
     speech: SpeechState = SpeechState.IDLE,
@@ -169,7 +168,12 @@ fun TutorialScreen(
         go(TutorialStep.entries[step.ordinal - 1])
     }
 
-    GuardScreen(modifier = modifier, scrollState = scrollState, header = { ExampleBand() }) {
+    GuardScreen(
+        modifier = modifier,
+        onBack = onHome,
+        scrollState = scrollState,
+        header = { ExampleBand() },
+    ) {
         val spoken = textsOf(step).map { stringResource(it) }.joinToString("\n")
         if (step == TutorialStep.PRESS) {
             key(step) { PressInstruction(holding, releasedEarly, spoken) }
@@ -249,10 +253,6 @@ fun TutorialScreen(
                 BigButton(R.string.tutorial_start, onClick = onStart)
                 BigTonalButton(R.string.tutorial_again, onClick = { go(TutorialStep.LETTERS) })
             }
-        }
-        // No fim, "Começar" já sai do exemplo.
-        if (step != TutorialStep.RESULT) {
-            BigTonalButton(R.string.tutorial_exit, onClick = onExit, icon = R.drawable.ic_back)
         }
     }
 }
@@ -525,6 +525,6 @@ private fun ExampleAlert() {
 @Composable
 private fun TutorialPreview() {
     GuardTheme {
-        TutorialScreen(onExit = {}, onStart = {})
+        TutorialScreen(onHome = {}, onStart = {})
     }
 }

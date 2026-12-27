@@ -3,6 +3,8 @@ package com.theguard.ui.analysis
 import androidx.annotation.StringRes
 import com.theguard.R
 import com.theguard.core.bayes.NaiveBayesDetector
+import com.theguard.core.detect.Analysis
+import com.theguard.core.detect.InputNote
 import com.theguard.core.detect.Signal
 
 /**
@@ -50,4 +52,24 @@ internal fun alertAdvice(signals: List<Signal>): AlertAdvice {
     val ids = signals.map { it.id }.toSet()
     return adviceByPriority.firstOrNull { rule -> rule.signalIds.any { it in ids } }?.advice
         ?: generalAdvice
+}
+
+/** A primeira ordem do alerta e os motivos que a pedem. */
+private class OrdersFor(val signalIds: Set<String>, @StringRes val textRes: Int)
+
+private val ordersByPriority = listOf(
+    OrdersFor(setOf("remote-access"), R.string.result_alert_now_install),
+    OrdersFor(setOf("mbway-receive"), R.string.result_alert_now_accept),
+)
+
+/**
+ * As três ordens do alerta. A primeira muda com a mensagem, para o conselho mais importante ficar à
+ * vista e não atrás de "Saber mais". O link ganha: é o que está mesmo ali para se carregar.
+ */
+@StringRes
+internal fun alertOrders(result: Analysis.Alert): Int {
+    if (InputNote.HAS_LINK in result.notes) return R.string.result_alert_now_link
+    val ids = result.signals.map { it.id }.toSet()
+    return ordersByPriority.firstOrNull { rule -> rule.signalIds.any { it in ids } }?.textRes
+        ?: R.string.result_alert_now
 }

@@ -37,7 +37,7 @@ private class FreshPrompt : HelperPromptStore {
 }
 
 /** Uma base de dados que existe e não envia nada, para a pergunta de guardar mensagens aparecer. */
-private object AvailableSink : SampleSink {
+internal object AvailableSink : SampleSink {
     override val available = true
 
     override fun send(sample: Sample, onRejected: (String) -> Unit): String = "id"

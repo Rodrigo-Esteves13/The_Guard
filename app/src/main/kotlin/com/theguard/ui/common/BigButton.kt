@@ -42,6 +42,7 @@ private val SecondaryBorder = 2.dp
  * @param primary o passo que se espera a seguir fica a cheio; os outros em tom claro, com um
  * contorno bem visível: sem ele, o tom claro quase não se distinguia dos cartões, que não se
  * carregam. É o mesmo botão nos dois casos, para o TalkBack não perder o foco quando a cor muda.
+ * @param plain sem cor de fundo, só com o contorno: é a saída, presa em baixo.
  */
 @Composable
 fun BigButton(
@@ -50,8 +51,9 @@ fun BigButton(
     modifier: Modifier = Modifier,
     @DrawableRes icon: Int? = null,
     primary: Boolean = true,
+    plain: Boolean = false,
 ) {
-    LabelButton(stringResource(text), onClick, modifier, icon, primary)
+    LabelButton(stringResource(text), onClick, modifier, icon, primary, plain)
 }
 
 /**
@@ -75,14 +77,18 @@ private fun LabelButton(
     modifier: Modifier,
     @DrawableRes icon: Int?,
     primary: Boolean,
+    plain: Boolean = false,
 ) {
     val press = rememberPressFeedback()
     Button(
         onClick = onClick,
-        colors = if (primary) {
-            ButtonDefaults.buttonColors()
-        } else {
-            ButtonDefaults.filledTonalButtonColors()
+        colors = when {
+            primary -> ButtonDefaults.buttonColors()
+            plain -> ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+            )
+            else -> ButtonDefaults.filledTonalButtonColors()
         },
         shape = ButtonShape,
         border = if (primary) null else BorderStroke(SecondaryBorder, MaterialTheme.colorScheme.outline),

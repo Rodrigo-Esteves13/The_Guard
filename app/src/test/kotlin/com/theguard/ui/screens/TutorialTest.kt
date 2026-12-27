@@ -162,7 +162,7 @@ class TutorialTest {
         assertEquals(0, count(R.string.tutorial_press))
         app.click(R.string.tutorial_show_me)
         assertEquals(1, count(R.string.tutorial_choose))
-        app.click(R.string.tutorial_exit)
+        app.click(R.string.back_home)
         assertEquals(Screen.HOME, app.navigation.screen)
     }
 
@@ -212,7 +212,7 @@ class TutorialTest {
     @Test
     fun `rodar o telemovel nao perde o passo`() {
         val restoration = StateRestorationTester(screen.compose)
-        restoration.setContent { GuardTheme { TutorialScreen(onExit = {}, onStart = {}) } }
+        restoration.setContent { GuardTheme { TutorialScreen(onHome = {}, onStart = {}) } }
         screen.compose.onNodeWithText(string(R.string.tutorial_letters_yes))
             .performScrollTo()
             .performClick()
@@ -274,11 +274,11 @@ class TutorialTest {
         app.click(R.string.home_howto_open)
         app.click(R.string.tutorial_open)
         assertEquals(Screen.TUTORIAL, app.navigation.screen)
-        app.click(R.string.tutorial_exit)
+        app.click(R.string.back_home)
 
         app.click(R.string.scams_title)
         app.click(R.string.tutorial_open)
-        app.click(R.string.tutorial_exit)
+        app.click(R.string.back_step)
 
         assertEquals(Screen.KNOWN_SCAMS, app.navigation.screen)
     }

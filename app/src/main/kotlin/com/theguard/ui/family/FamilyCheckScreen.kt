@@ -47,7 +47,7 @@ import com.theguard.ui.theme.GuardTheme
  * A ordem das perguntas está em [FamilyCheck]; este ecrã só a mostra.
  *
  * Nas perguntas de duas respostas, a pergunta é a primeira coisa do ecrã e as respostas vêm logo
- * a seguir; o "Ouvir" e o "Voltar ao início" ficam por baixo delas. Com o título do ecrã e o
+ * a seguir; o "Ouvir" fica por baixo delas. Com o título do ecrã e o
  * cartão por cima, com a letra grande só se via uma das respostas, ou nenhuma.
  *
  * @param familyCall os botões de ligar a um familiar, mostrados quando a pessoa não atendeu.
@@ -101,7 +101,6 @@ fun FamilyCheckScreen(
         modifier = modifier,
         onBack = onBack,
         scrollState = scrollState,
-        backAtBottom = text.isQuestion,
         pinned = if (check.isFirst) {
             { quickCall(callProblem) }
         } else {

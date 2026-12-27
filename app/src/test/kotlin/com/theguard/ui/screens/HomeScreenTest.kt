@@ -3,13 +3,15 @@ package com.theguard.ui.screens
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import com.theguard.R
+import com.theguard.core.detect.Analysis
 import com.theguard.guide.ScamStep
 import com.theguard.navigation.Screen
 import com.theguard.share.SharedInput
-import com.theguard.core.detect.Analysis
+import com.theguard.ui.analysis.CHECKED_LINE_TAG
 import com.theguard.ui.analysis.CHECKED_PREVIEW_CHARS
 import com.theguard.ui.analysis.checkedPreview
 import com.theguard.ui.guide.textOf
@@ -58,7 +60,7 @@ class HomeScreenTest {
 
         assertEquals(Screen.ANALYSIS, app.navigation.screen)
         assertTrue(app.analysis.state.result is Analysis.Alert)
-        screen.compose.onNodeWithText(string(R.string.result_checked, SCAM)).assertIsDisplayed()
+        screen.compose.onNodeWithTag(CHECKED_LINE_TAG).assertIsDisplayed()
         screen.compose.onNodeWithText(string(R.string.result_alert_title)).assertExists()
     }
 
@@ -126,17 +128,17 @@ class HomeScreenTest {
     }
 
     @Test
-    fun `uma partilha vai direta ao resultado e verificar outra volta ao ecra simples`() {
+    fun `uma partilha vai direta ao resultado e Voltar ao inicio limpa a mensagem`() {
         val app = AppUnderTest(screen.compose)
         app.analysis.onShared(SharedInput.Text(SCAM))
         app.navigation.onShared(SharedInput.Text(SCAM))
         app.open()
 
-        screen.compose.onNodeWithText(string(R.string.result_checked, SCAM)).assertExists()
-        app.click(R.string.analysis_another)
+        screen.compose.onNodeWithTag(CHECKED_LINE_TAG).assertExists()
+        app.click(R.string.back_home)
 
-        assertEquals(1, count(R.string.analysis_write))
-        assertEquals(0, count(R.string.analysis_message_label))
+        assertEquals(Screen.HOME, app.navigation.screen)
+        assertEquals("", app.analysis.state.message)
     }
 
     @Test

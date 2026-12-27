@@ -265,6 +265,10 @@ fun GuardApp(
                         } else if (asksConsent) {
                             ConsentScreen(
                                 onChoose = collector::choose,
+                                onBack = {
+                                    speaker.stop()
+                                    askMoment = AskMoment.NONE
+                                },
                                 modifier = pane,
                                 speech = speaker.state,
                                 onListen = speaker::speak,
@@ -347,13 +351,17 @@ fun GuardApp(
                                 onListen = speaker::speak,
                                 onStopListening = speaker::stop,
                                 familyCall = { CallFamilyButton() },
-                                secondCall = { CallFamilyButton(parts = CallParts.SECOND) },
+                                otherCall = { CallFamilyButton(parts = CallParts.REST) },
                                 onFamilyCheck = {
                                     speaker.stop()
                                     navigation.open(Screen.FAMILY_CHECK)
                                 },
                                 quickCall = { problem ->
-                                    CallFamilyButton(parts = CallParts.MAIN, problemState = problem)
+                                    CallFamilyButton(
+                                        parts = CallParts.MAIN,
+                                        primary = true,
+                                        problemState = problem,
+                                    )
                                 },
                                 onAlreadyActed = {
                                     speaker.stop()
@@ -447,7 +455,7 @@ fun GuardApp(
                             modifier = pane,
                             textSize = textSize,
                             onTextSize = onTextSize,
-                            onExit = ::stepBack,
+                            onHome = ::goHome,
                             onStart = {
                                 goHome()
                                 askMoment = AskMoment.AFTER_EXAMPLE

@@ -18,7 +18,6 @@ import com.theguard.speech.SpeechState
 import com.theguard.ui.analysis.BodyText
 import com.theguard.ui.analysis.joinForSpeech
 import com.theguard.ui.common.BigButton
-import com.theguard.ui.common.BigTonalButton
 import com.theguard.ui.common.GuardScreen
 import com.theguard.ui.common.ListenControls
 import com.theguard.ui.common.announced
@@ -35,8 +34,8 @@ internal val HelperSpeech = listOf(
  * "Quem o ajuda?": explica numa frase para que serve e deixa escolher agora (o mesmo seletor de
  * contactos das Definições) ou mais tarde. Depois de escolher, confirma o nome antes de sair.
  *
- * Os dois botões vêm logo a seguir ao texto principal: com a letra grande, ficavam fora do ecrã
- * e não havia como sair daqui.
+ * O botão vem logo a seguir ao texto principal, e "Mais tarde" está preso em baixo, onde as outras
+ * páginas têm a saída.
  *
  * @param onPicking verdadeiro enquanto a lista de contactos está aberta. Ela para a app, e isso não
  * pode contar como a pessoa a ter deixado.
@@ -56,7 +55,17 @@ fun HelperScreen(
         // Nulo: voltou atrás sem escolher.
         if (contact != null) helper.chosen(readPickedContact(context, contact))
     }
-    GuardScreen(modifier = modifier) {
+    fun later() {
+        onStopListening()
+        helper.later()
+    }
+    GuardScreen(
+        modifier = modifier,
+        // Substitui o início: a saída está no sítio de sempre, com o nome da resposta. Depois de
+        // escolher, sai-se com "Continuar".
+        onBack = if (helper.savedName == null) ::later else null,
+        exitText = R.string.helper_later,
+    ) {
         Text(
             text = stringResource(R.string.helper_title),
             style = MaterialTheme.typography.headlineMedium,
@@ -91,13 +100,6 @@ fun HelperScreen(
                 }
             },
             icon = R.drawable.ic_family,
-        )
-        BigTonalButton(
-            text = R.string.helper_later,
-            onClick = {
-                onStopListening()
-                helper.later()
-            },
         )
         // Anunciado: carregar e nada acontecer deixava a pessoa sem saber porquê.
         Column(modifier = Modifier.announced()) {

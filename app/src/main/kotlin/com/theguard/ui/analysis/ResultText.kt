@@ -13,7 +13,7 @@ import com.theguard.core.rules.Weight
 import com.theguard.ui.guide.remoteAppsLine
 
 // Que textos correspondem a cada resultado. O ecrã e a leitura em voz alta usam os mesmos;
-// a ordem está escrita duas vezes (nos cartões e em spokenLines): mudar nos dois sítios.
+// a ordem está escrita duas vezes (em AnalysisResult.kt e em spokenLines): mudar nos dois sítios.
 
 /** Uma linha do resultado: um texto da app, ou um texto já escrito que veio da análise. */
 internal sealed interface Line {
@@ -145,68 +145,78 @@ internal fun problemText(problem: InputProblem): Int = when (problem) {
 }
 
 /**
- * O que se lê em voz alta: o mesmo que está nos cartões, pela mesma ordem. A mensagem recebida
- * nunca é lida.
+ * O que se lê em voz alta: o mesmo que está no ecrã, pela mesma ordem. A mensagem recebida nunca é
+ * lida.
  *
  * @param problem o aviso que está por cima do resultado, por exemplo quando colar falhou.
  * @param remoteApps as aplicações de controlo à distância instaladas: o aviso delas é lido no
  * alerta que fala nisso, no sítio onde está no ecrã.
+ * @param details "Saber mais" está aberto: lê também o que lá está.
  */
 internal fun spokenLines(
     result: Analysis,
     problem: InputProblem? = null,
     remoteApps: List<String> = emptyList(),
+    details: Boolean = false,
 ): List<Line> = buildList {
     fun text(@StringRes id: Int) = add(Line.Resource(id))
-    fun linkWarning(notes: Set<InputNote>) {
-        if (InputNote.HAS_LINK in notes) {
-            text(R.string.result_link_warning)
-            text(R.string.result_link_help)
+    fun remoteWarning() {
+        if (remoteApps.isNotEmpty() && mentionsRemoteAccess(result)) {
+            text(R.string.remote_warning_title)
+            add(remoteAppsLine(remoteApps))
         }
     }
     problem?.let { text(problemText(it)) }
     when (result) {
         is Analysis.Alert -> {
             text(R.string.result_alert_title)
-            text(R.string.result_alert_now)
-            if (remoteApps.isNotEmpty() && mentionsRemoteAccess(result)) {
-                text(R.string.remote_warning_title)
-                add(remoteAppsLine(remoteApps))
-            }
-            linkWarning(result.notes)
-            text(alertAdvice(result.signals).textRes)
-            val reasons = shownSignals(result.signals, result.notes)
-            if (reasons.isNotEmpty()) {
-                text(R.string.result_reasons_title)
-                reasons.forEach { add(signalLine(it)) }
-            }
-            readingNotes(result.notes).forEach { text(noteText(it)) }
-            // A queixa fecha o cartão, também na voz: é lá que se diz para não apagar a mensagem.
-            text(R.string.result_report_title)
-            text(R.string.result_report_body)
+            text(alertOrders(result))
+            remoteWarning()
+            if (details) alertDetails(result)
         }
         is Analysis.NoAlert -> {
+            val judged = showsNoAlertNow(result)
             text(noAlertTitle(result))
-            if (showsNoAlertNow(result)) text(R.string.result_no_alert_now)
+            if (judged) text(R.string.result_no_alert_now)
             // Logo a seguir ao título: explica porque é que não se conseguiu avaliar.
             readingNotes(result.notes).forEach { text(noteText(it)) }
-            linkWarning(result.notes)
-            // Como no cartão: o Naive Bayes pode não dar alerta e a regra ter disparado.
-            if (remoteApps.isNotEmpty() && mentionsRemoteAccess(result)) {
-                text(R.string.remote_warning_title)
-                add(remoteAppsLine(remoteApps))
-            }
-            text(R.string.result_no_alert_explanation)
-            val weak = shownSignals(result.weakSignals, result.notes)
-            if (weak.isNotEmpty()) {
-                text(R.string.result_weak_signals_title)
-                weak.forEach { add(signalLine(it)) }
-            }
+            if (InputNote.HAS_LINK in result.notes) text(R.string.result_link_warning)
+            if (!judged) text(R.string.result_no_alert_explanation)
+            // O Naive Bayes pode não dar alerta e a regra ter disparado.
+            remoteWarning()
+            if (details) noAlertDetails(result, judged)
         }
         is Analysis.Unreadable -> {
             text(unreadableTitle(result.reason))
             text(unreadableHelp(result.reason))
         }
+    }
+}
+
+private fun MutableList<Line>.alertDetails(result: Analysis.Alert) {
+    if (InputNote.HAS_LINK in result.notes) {
+        add(Line.Resource(R.string.result_link_warning))
+        add(Line.Resource(R.string.result_link_help))
+    }
+    add(Line.Resource(alertAdvice(result.signals).textRes))
+    val reasons = shownSignals(result.signals, result.notes)
+    if (reasons.isNotEmpty()) {
+        add(Line.Resource(R.string.result_reasons_title))
+        reasons.forEach { add(signalLine(it)) }
+    }
+    readingNotes(result.notes).forEach { add(Line.Resource(noteText(it))) }
+    // A queixa vem no fim, também na voz: é lá que se diz para não apagar a mensagem.
+    add(Line.Resource(R.string.result_report_title))
+    add(Line.Resource(R.string.result_report_body))
+}
+
+private fun MutableList<Line>.noAlertDetails(result: Analysis.NoAlert, judged: Boolean) {
+    if (InputNote.HAS_LINK in result.notes) add(Line.Resource(R.string.result_link_help))
+    if (judged) add(Line.Resource(R.string.result_no_alert_explanation))
+    val weak = shownSignals(result.weakSignals, result.notes)
+    if (weak.isNotEmpty()) {
+        add(Line.Resource(R.string.result_weak_signals_title))
+        weak.forEach { add(signalLine(it)) }
     }
 }
 
@@ -218,7 +228,7 @@ internal fun joinForSpeech(lines: List<String>): String =
 
 /** O que o TalkBack diz quando o resultado aparece: o veredito e o que fazer. */
 internal fun paneTexts(result: Analysis): List<Int> = when (result) {
-    is Analysis.Alert -> listOf(R.string.result_alert_title, R.string.result_alert_now)
+    is Analysis.Alert -> listOf(R.string.result_alert_title, alertOrders(result))
     is Analysis.NoAlert -> listOf(
         noAlertTitle(result),
         if (showsNoAlertNow(result)) {

@@ -118,9 +118,6 @@ fun TrainingScreen(
         modifier = modifier,
         onBack = onBack,
         scrollState = scrollState,
-        // Os "Voltar" vão para o fim: a mensagem e as duas respostas veem-se primeiro, e no fim do
-        // treino ficam por baixo de "Treinar outra vez".
-        backAtBottom = true,
     ) {
         ScreenHeader(title = R.string.training_title)
         Column(

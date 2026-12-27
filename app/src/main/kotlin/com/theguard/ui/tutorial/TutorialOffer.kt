@@ -9,7 +9,6 @@ import androidx.compose.ui.res.stringResource
 import com.theguard.R
 import com.theguard.speech.SpeechState
 import com.theguard.ui.common.BigButton
-import com.theguard.ui.common.BigTonalButton
 import com.theguard.ui.common.GuardScreen
 import com.theguard.ui.common.ListenControls
 import com.theguard.ui.common.ScreenHeader
@@ -25,14 +24,14 @@ fun TutorialOffer(
     onStopListening: () -> Unit = {},
 ) {
     BackHandler(onBack = onSkip)
-    GuardScreen(modifier = modifier) {
+    // Substitui o início: a saída está no sítio de sempre, com o nome da resposta.
+    GuardScreen(modifier = modifier, onBack = onSkip, exitText = R.string.tutorial_skip) {
         ScreenHeader(title = R.string.tutorial_offer_title)
         Text(
             text = stringResource(R.string.tutorial_offer_text),
             style = MaterialTheme.typography.titleLarge,
         )
         BigButton(R.string.tutorial_try, onClick = onTry)
-        BigTonalButton(R.string.tutorial_skip, onClick = onSkip)
         val spoken = stringResource(R.string.tutorial_offer_title) + "\n" +
             stringResource(R.string.tutorial_offer_text)
         ListenControls(spoken, speech, onListen, onStopListening)

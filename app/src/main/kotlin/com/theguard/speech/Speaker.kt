@@ -30,7 +30,7 @@ class Speaker(
     var slow: Boolean by mutableStateOf(preferences.isSlow())
         private set
 
-    /** Se o resultado de uma análise se lê sem carregar em "Ouvir em voz alta". */
+    /** Se o resultado de uma análise se lê sem carregar em "Ouvir". */
     var autoRead: Boolean by mutableStateOf(preferences.isAutoRead())
         private set
 

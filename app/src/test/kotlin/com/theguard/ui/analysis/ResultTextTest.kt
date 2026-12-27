@@ -34,7 +34,22 @@ class ResultTextTest {
                 resource(R.string.result_report_title),
                 resource(R.string.result_report_body),
             ),
-            spokenLines(result),
+            spokenLines(result, details = true),
+        )
+    }
+
+    @Test
+    fun `com Saber mais fechado le so o que se ve`() {
+        val alert = Analysis.Alert(listOf(Signal("money", "Dinheiro.")), setOf(InputNote.TRUNCATED))
+        val quiet = Analysis.NoAlert(listOf(Signal("money", "Dinheiro.")), emptySet())
+
+        assertEquals(
+            listOf(resource(R.string.result_alert_title), resource(R.string.result_alert_now)),
+            spokenLines(alert),
+        )
+        assertEquals(
+            listOf(resource(R.string.result_unsure_title), resource(R.string.result_no_alert_now)),
+            spokenLines(quiet),
         )
     }
 
@@ -48,7 +63,7 @@ class ResultTextTest {
                 resource(R.string.result_no_alert_now),
                 resource(R.string.result_no_alert_explanation),
             ),
-            spokenLines(result),
+            spokenLines(result, details = true),
         )
     }
 
@@ -64,7 +79,7 @@ class ResultTextTest {
                 resource(R.string.result_link_help),
                 resource(R.string.result_no_alert_explanation),
             ),
-            spokenLines(result),
+            spokenLines(result, details = true),
         )
     }
 
@@ -87,7 +102,7 @@ class ResultTextTest {
                 resource(R.string.note_maybe_not_portuguese),
                 resource(R.string.result_no_alert_explanation),
             ),
-            spokenLines(result),
+            spokenLines(result, details = true),
         )
     }
 
@@ -100,10 +115,10 @@ class ResultTextTest {
                 resource(R.string.result_truncated_title),
                 resource(R.string.note_truncated),
                 resource(R.string.result_link_warning),
-                resource(R.string.result_link_help),
                 resource(R.string.result_no_alert_explanation),
+                resource(R.string.result_link_help),
             ),
-            spokenLines(result),
+            spokenLines(result, details = true),
         )
     }
 
@@ -131,7 +146,7 @@ class ResultTextTest {
                 resource(R.string.result_report_title),
                 resource(R.string.result_report_body),
             ),
-            spokenLines(result),
+            spokenLines(result, details = true),
         )
     }
 
@@ -140,7 +155,7 @@ class ResultTextTest {
         val link = Signal("has-link", "Motivo do link.")
         val alert = Analysis.Alert(listOf(Signal("money", "Dinheiro."), link), setOf(InputNote.HAS_LINK))
 
-        val lines = spokenLines(alert)
+        val lines = spokenLines(alert, details = true)
 
         assertEquals(1, lines.count { it == resource(R.string.result_link_warning) })
         assertTrue(Line.Resource(R.string.reason_has_link) !in lines)
@@ -160,7 +175,7 @@ class ResultTextTest {
                 resource(R.string.result_link_help),
                 resource(R.string.result_no_alert_explanation),
             ),
-            spokenLines(result),
+            spokenLines(result, details = true),
         )
     }
 
@@ -183,7 +198,7 @@ class ResultTextTest {
                 resource(R.string.result_weak_signals_title),
                 Line.Plain("Motivo um."),
             ),
-            spokenLines(result),
+            spokenLines(result, details = true),
         )
     }
 
@@ -207,7 +222,6 @@ class ResultTextTest {
                 resource(R.string.problem_clipboard_empty),
                 resource(R.string.result_no_alert_title),
                 resource(R.string.result_no_alert_now),
-                resource(R.string.result_no_alert_explanation),
             ),
             spokenLines(result, InputProblem.CLIPBOARD_EMPTY),
         )
@@ -242,7 +256,7 @@ class ResultTextTest {
             emptySet(),
         )
 
-        assertTrue(Line.Resource(R.string.reason_money) !in spokenLines(alert))
+        assertTrue(Line.Resource(R.string.reason_money) !in spokenLines(alert, details = true))
     }
 
     @Test
@@ -273,12 +287,12 @@ class ResultTextTest {
         assertEquals(
             listOf(
                 resource(R.string.result_alert_title),
-                resource(R.string.result_alert_now),
+                resource(R.string.result_alert_now_install),
                 resource(R.string.remote_warning_title),
                 remoteAppsLine(apps),
                 resource(R.string.result_advice_remote),
             ),
-            spokenLines(result, remoteApps = apps).take(5),
+            spokenLines(result, remoteApps = apps, details = true).take(5),
         )
     }
 
@@ -307,12 +321,12 @@ class ResultTextTest {
                 resource(R.string.result_unsure_title),
                 resource(R.string.result_no_alert_now),
                 resource(R.string.result_link_warning),
-                resource(R.string.result_link_help),
                 resource(R.string.remote_warning_title),
                 remoteAppsLine(apps),
+                resource(R.string.result_link_help),
                 resource(R.string.result_no_alert_explanation),
             ),
-            spokenLines(quiet, remoteApps = apps).take(7),
+            spokenLines(quiet, remoteApps = apps, details = true).take(7),
         )
         assertFalse(resource(R.string.remote_warning_title) in spokenLines(quiet))
     }
@@ -340,7 +354,7 @@ class ResultTextTest {
                 resource(R.string.reason_mbway_receive),
                 resource(R.string.reason_threat),
             ),
-            spokenLines(result),
+            spokenLines(result, details = true),
         )
     }
 
@@ -358,7 +372,7 @@ class ResultTextTest {
                 resource(R.string.result_report_title),
                 resource(R.string.result_report_body),
             ),
-            spokenLines(result),
+            spokenLines(result, details = true),
         )
     }
 
@@ -369,17 +383,17 @@ class ResultTextTest {
             emptySet(),
         )
 
-        assertTrue(resource(R.string.reason_mbway_receive) in spokenLines(result))
-        // As três ordens ficam, e a voz lê o conselho do MB WAY no lugar do geral.
+        assertTrue(resource(R.string.reason_mbway_receive) in spokenLines(result, details = true))
+        // A primeira ordem é a do MB WAY, e a voz lê o conselho do MB WAY no lugar do geral.
         assertEquals(
             listOf(
                 resource(R.string.result_alert_title),
-                resource(R.string.result_alert_now),
+                resource(R.string.result_alert_now_accept),
                 resource(R.string.result_advice_mbway),
             ),
-            spokenLines(result).take(3),
+            spokenLines(result, details = true).take(3),
         )
-        assertFalse(resource(R.string.result_alert_advice) in spokenLines(result))
+        assertFalse(resource(R.string.result_alert_advice) in spokenLines(result, details = true))
     }
 
     @Test

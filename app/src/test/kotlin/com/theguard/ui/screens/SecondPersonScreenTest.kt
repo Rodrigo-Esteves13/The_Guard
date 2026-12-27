@@ -117,86 +117,57 @@ class SecondPersonScreenTest {
         assertEquals(0, count(callText(Ana)))
     }
 
-    @Test
-    fun `a parte da segunda pessoa nao desenha nada com zero ou uma pessoa`() {
-        save(Rui)
-        show { CallFamilyButton(parts = CallParts.SECOND) }
-
-        assertEquals(0, screen.compose.onAllNodes(hasClickAction()).fetchSemanticsNodes().size)
+    private fun showResult(message: String) {
+        val viewModel = AnalysisViewModel(MessageAnalyzer(appDetector()))
+        viewModel.onMessageChange(message)
+        viewModel.analyze()
+        show {
+            AnalysisScreen(
+                state = viewModel.state,
+                onMessageChange = viewModel::onMessageChange,
+                onAnalyze = viewModel::analyze,
+                onPaste = viewModel::paste,
+                onClear = viewModel::clear,
+                familyCall = { CallFamilyButton() },
+                quickCall = { problem ->
+                    CallFamilyButton(parts = CallParts.MAIN, problemState = problem)
+                },
+                otherCall = { CallFamilyButton(parts = CallParts.REST) },
+            )
+        }
     }
 
     @Test
-    fun `num alerta com duas pessoas a segunda fica no conteudo e a primeira so no fundo`() {
+    fun `com duas pessoas a primeira esta presa em baixo e a segunda em Saber mais`() {
         save(Rui, Ana)
-        val viewModel = AnalysisViewModel(MessageAnalyzer(appDetector()))
-        viewModel.onMessageChange(SCAM)
-        viewModel.analyze()
-        show {
-            AnalysisScreen(
-                state = viewModel.state,
-                onMessageChange = viewModel::onMessageChange,
-                onAnalyze = viewModel::analyze,
-                onPaste = viewModel::paste,
-                onClear = viewModel::clear,
-                familyCall = { CallFamilyButton() },
-                secondCall = { CallFamilyButton(parts = CallParts.SECOND) },
-                quickCall = { problem ->
-                    CallFamilyButton(parts = CallParts.MAIN, problemState = problem)
-                },
-            )
-        }
+        showResult(SCAM)
 
-        assertEquals("a primeira so uma vez, presa no fundo", 1, count(callText(Rui)))
-        assertEquals(1, count(callText(Ana)))
         screen.compose.onNodeWithText(callText(Rui)).assertIsDisplayed()
+        assertEquals(0, count(callText(Ana)))
+        screen.compose.tap(string(R.string.result_more))
+
+        assertEquals("a primeira so uma vez, presa em baixo", 1, count(callText(Rui)))
+        assertEquals(1, count(callText(Ana)))
+        assertEquals(1, count(string(R.string.call_other)))
     }
 
     @Test
-    fun `num alerta com uma pessoa nao aparece a segunda`() {
+    fun `com uma pessoa nao aparece a segunda`() {
         save(Rui)
-        val viewModel = AnalysisViewModel(MessageAnalyzer(appDetector()))
-        viewModel.onMessageChange(SCAM)
-        viewModel.analyze()
-        show {
-            AnalysisScreen(
-                state = viewModel.state,
-                onMessageChange = viewModel::onMessageChange,
-                onAnalyze = viewModel::analyze,
-                onPaste = viewModel::paste,
-                onClear = viewModel::clear,
-                familyCall = { CallFamilyButton() },
-                secondCall = { CallFamilyButton(parts = CallParts.SECOND) },
-                quickCall = { problem ->
-                    CallFamilyButton(parts = CallParts.MAIN, problemState = problem)
-                },
-            )
-        }
+        showResult(SCAM)
+        screen.compose.tap(string(R.string.result_more))
 
         assertEquals(1, count(callText(Rui)))
         assertEquals(0, count(callText(Ana)))
     }
 
     @Test
-    fun `sem alerta com duas pessoas ha as duas por baixo do resultado`() {
+    fun `sem alerta e igual`() {
         save(Rui, Ana)
-        val viewModel = AnalysisViewModel(MessageAnalyzer(appDetector()))
-        viewModel.onMessageChange(ORDINARY)
-        viewModel.analyze()
-        show {
-            AnalysisScreen(
-                state = viewModel.state,
-                onMessageChange = viewModel::onMessageChange,
-                onAnalyze = viewModel::analyze,
-                onPaste = viewModel::paste,
-                onClear = viewModel::clear,
-                familyCall = { CallFamilyButton() },
-                secondCall = { CallFamilyButton(parts = CallParts.SECOND) },
-                quickCall = { problem ->
-                    CallFamilyButton(parts = CallParts.MAIN, problemState = problem)
-                },
-            )
-        }
+        showResult(ORDINARY)
 
+        screen.compose.onNodeWithText(callText(Rui)).assertIsDisplayed()
+        screen.compose.tap(string(R.string.result_more))
         assertEquals(1, count(callText(Rui)))
         assertEquals(1, count(callText(Ana)))
     }

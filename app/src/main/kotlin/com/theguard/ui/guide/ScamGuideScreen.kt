@@ -250,6 +250,9 @@ private fun ColumnScope.ResumedNotice(onRestart: () -> Unit) {
 /**
  * A pergunta "O que aconteceu?": cada resposta leva só aos passos que fazem falta. Antes dela,
  * o mais urgente, que vale para todos.
+ *
+ * As quatro respostas têm de se ver sem deslocar o ecrã: uma escondida é uma resposta que a pessoa
+ * não sabe que existe. Por isso "Ouvir" vem depois delas e só há uma saída, a de baixo.
  */
 @Composable
 private fun TriageQuestion(
@@ -260,14 +263,8 @@ private fun TriageQuestion(
     onListen: (String) -> Unit,
     onStopListening: () -> Unit,
 ) {
-    GuardScreen(modifier = modifier, onBack = onBack) {
-        ScreenHeader(
-            title = R.string.guide_title,
-            intro = R.string.guide_intro,
-            icon = R.drawable.ic_lifebuoy,
-        )
-        val spoken = joinForSpeech(triageSpeech().map { lineText(it) })
-        ListenControls(spoken, speech, onListen, onStopListening)
+    GuardScreen(modifier = modifier, onBack = onBack, compact = true, showsStepBack = false) {
+        ScreenHeader(title = R.string.guide_title, icon = R.drawable.ic_lifebuoy)
         // Anunciada pelo TalkBack quando se volta do primeiro passo para a pergunta.
         ContentCard(
             modifier = Modifier.semantics(mergeDescendants = true) {
@@ -288,6 +285,8 @@ private fun TriageQuestion(
         Situation.entries.forEach { situation ->
             BigButton(text = answerOf(situation), onClick = { onSituation(situation) })
         }
+        val spoken = joinForSpeech(triageSpeech().map { lineText(it) })
+        ListenControls(spoken, speech, onListen, onStopListening)
     }
 }
 

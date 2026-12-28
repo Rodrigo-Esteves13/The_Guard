@@ -84,8 +84,10 @@ fun isKeyboardOpen(): Boolean = WindowInsets.ime.getBottom(LocalDensity.current)
  * @param pinned o que fica preso por baixo do ecrã, fora do deslocamento, logo acima da saída.
  * Com a letra grande e o teclado aberto, um botão no meio do ecrã deixava de se ver.
  * @param header o que fica preso no topo, fora do deslocamento.
- * @param compact menos margem em cima e menos espaço entre os elementos, para o resultado e o
- * início caberem num só ecrã.
+ * @param compact menos margem em cima e menos espaço entre os elementos, para o resultado, o início
+ * e a pergunta "O que aconteceu?" caberem num só ecrã.
+ * @param showsStepBack falso: sem o botão "Voltar" no fim, para o que está no ecrã caber sem deslocar.
+ * O voltar do telemóvel continua a recuar um ecrã.
  */
 @Composable
 fun GuardScreen(
@@ -96,6 +98,7 @@ fun GuardScreen(
     pinned: (@Composable () -> Unit)? = null,
     header: (@Composable () -> Unit)? = null,
     compact: Boolean = false,
+    showsStepBack: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     // Com o teclado aberto a saída esconde-se: o pouco espaço que sobra é para o que se escreve.
@@ -130,7 +133,7 @@ fun GuardScreen(
                 ) {
                     content()
                     val stepBack = LocalStepBack.current
-                    if (onBack != null && stepBack != null) {
+                    if (showsStepBack && onBack != null && stepBack != null) {
                         BigTonalButton(R.string.back_step, onClick = stepBack, icon = R.drawable.ic_back)
                     }
                     if (barAtTheEnd) {

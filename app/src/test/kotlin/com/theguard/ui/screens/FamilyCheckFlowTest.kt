@@ -35,10 +35,10 @@ class FamilyCheckFlowTest {
         screen.compose.click(R.string.family_check_yes_answered)
         screen.compose.onNodeWithText(string(R.string.family_check_question_request)).assertIsDisplayed()
 
-        // Vai ao guia "Já caí numa burla" e volta com o botão "Voltar".
+        // Vai ao guia "Já caí numa burla" e volta com o voltar do telemóvel.
         screen.compose.click(R.string.family_check_already_sent)
         screen.compose.onNodeWithText(string(R.string.family_check_question_request)).assertDoesNotExist()
-        screen.compose.click(R.string.back_step)
+        app.pressBack()
 
         screen.compose.onNodeWithText(string(R.string.family_check_question_request)).assertIsDisplayed()
     }

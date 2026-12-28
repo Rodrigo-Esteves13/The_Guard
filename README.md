@@ -31,9 +31,11 @@ abordagens lado a lado.
 Um registo de avisos (desde a 0.4.0) anota no telemóvel cada "Cuidado: pode ser burla", sem a
 mensagem, para se resolver depois e para enviar um resumo à família (ver "Avisos recebidos").
 
-A 1.0.0 é a versão final. Foi desenhada para quem está aflito: copiar a mensagem e abrir a app
-chega para ver a resposta, que cabe num só ecrã, e "Voltar ao início" está sempre no mesmo sítio, em
-baixo (ver "Usar").
+A versão final é a 1.0, desenhada para quem está aflito: copiar a mensagem e abrir a app chega para ver
+a resposta, que cabe num só ecrã, e "Voltar ao início" está sempre no mesmo sítio, em baixo (ver
+"Usar"). A 1.0.1 corrige três problemas vistos ao usar a 1.0.0 num telemóvel: quem tinha uma cópia
+antiga não via o exemplo inicial, "Verificar agora" podia mostrar no ecrã uma palavra-passe copiada, e
+a quarta resposta de "O que aconteceu?" ficava escondida.
 
 A avaliação no conjunto de teste **já foi feita, uma única vez**, a 21/12/2026 (ver "Resultados
 no conjunto de teste"). Pela regra escrita antes, ficou o Naive Bayes.
@@ -95,7 +97,7 @@ export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk"
 sh gradlew test
 ```
 
-Na versão 1.0.0 são 754 testes: 215 no `core` e 539 na `app`.
+Na versão 1.0.1 são 767 testes: 215 no `core` e 552 na `app`.
 
 #### Testes que abrem ecrãs
 
@@ -109,13 +111,14 @@ no APK). Estão em `app/src/test/kotlin/com/theguard/ui/screens/`:
 | `FamilyCheckFlowTest` | «É mesmo da família?» mantém a pergunta depois de ir ao guia e voltar (a app inteira, com armazéns em memória) |
 | `ExitTest` | «Voltar ao início» está preso em baixo em todos os ecrãs menos o início, com letra normal, no dobro e com o telemóvel deitado; com o TalkBack vai no fim do ecrã |
 | `OneScreenResultTest` | Num telemóvel de 360 por 640 dp, com a letra medida de verdade, o alerta, o «sem sinais», o início e «É mesmo da família?» mostram sem deslocar o que há para fazer |
-| `HomeScreenTest` | «Verificar agora» só aparece com uma cópia por verificar, e a frase do WhatsApp continua com a letra no dobro |
+| `HomeScreenTest` | «Verificar agora» só aparece com uma cópia por verificar; uma palavra-passe copiada não se mostra, não se analisa nem fica nos avisos, e «Liga-me já» analisa-se; a frase do WhatsApp continua com a letra no dobro |
+| `TriageScreenTest` | Num telemóvel de 360 por 800 dp, em português e em inglês, as quatro respostas de «O que aconteceu?» veem-se sem deslocar, e o voltar do telemóvel vai ao resultado |
 | `FreshCopyFlowTest`, `FreshCopyTest`, `WaitingCopyTest` | A app inteira verifica sozinha a mensagem acabada de copiar, uma só vez; não o faz com uma cópia curta, com mais de 10 minutos, sem hora ou marcada como senha |
 | `ContactPickerTest` | Enquanto os contactos abrem o botão diz-o, e carregar outra vez não os abre duas vezes |
 | `KnownScamsScreenTest` | Abrir um cartão muda o estado dito ao TalkBack («Fechado» para «Aberto») e só um fica aberto |
 | `SpokenVerdictTest` | O veredito, as três ordens e o último passo do exemplo vão no nome de um painel, que o TalkBack diz |
 | `PartTwoTest` | O "nada copiado" que sai ao deixar o início e a pré-visualização sem caracteres invisíveis |
-| `TutorialTest` | O exemplo do princípio ao fim: não toca na área de transferência nem guarda nada; a oferta aparece uma vez e não a quem chega por partilha ou já traz um texto copiado; a mensagem do exemplo dá alerta; largar cedo mostra o que faltou, um tremor não conta como falha e rodar não perde o passo |
+| `TutorialTest` | O exemplo do princípio ao fim: não toca na área de transferência nem guarda nada; a oferta aparece uma vez, também a quem tem uma cópia antiga, e não a quem chega por partilha ou com um texto acabado de copiar; a mensagem do exemplo dá alerta; largar cedo mostra o que faltou, um tremor não conta como falha e rodar não perde o passo |
 | `TextSizeTest` | A letra escolhida soma-se à do telemóvel e não passa do dobro |
 | `AutoReadTest` | A leitura automática está desligada por omissão, não repete nem lê a mensagem e cala-se com o TalkBack |
 | `NewCopyScreenTest` | O botão para verificar a mensagem nova só aparece com texto copiado depois da análise (não com uma imagem), e a hora volta com o resultado guardado |
@@ -215,6 +218,11 @@ um texto copiado que a app não verificou sozinha, mostra "Já copiou. Agora ver
 grande, "Verificar agora". "Já caí numa burla" está sempre à vista; "Outras ajudas" abre "É mesmo da
 família?", "Avisos recebidos", "Aprender e treinar" e as definições.
 
+"Verificar agora" só verifica o que tem forma de mensagem: um link ou pelo menos duas palavras com letras
+(cinco, se a cópia vier marcada como senha). O resto (uma palavra-passe, um código, um número) não se
+analisa, não aparece no ecrã e não fica nos avisos: a app diz "O que está copiado não parece uma
+mensagem.", com os passos de copiar e "Prefiro escrever" logo por baixo.
+
 "Voltar ao início" fica preso em baixo, com o mesmo nome e no mesmo sítio, em todos os ecrãs menos o
 início. Nas perguntas que aparecem antes do início, esse botão tem o nome da resposta ("Agora não",
 "Mais tarde"). Esconde-se enquanto o teclado está aberto. Com o TalkBack ligado vai no fim do ecrã, para
@@ -222,9 +230,10 @@ ele não passar por cima dos botões que ainda não se veem.
 
 A app lembra os ecrãs que abriu, por ordem. O voltar do telemóvel e o botão "Voltar" recuam um ecrã
 (do guia para "É mesmo da família?" e daí para o resultado, se foi por aí que se chegou); "Voltar ao
-início" esquece o caminho. O voltar do telemóvel anda ainda um passo para trás dentro do ecrã: do
-resultado para a mensagem, de um passo do guia para o anterior (e do primeiro para a pergunta
-"O que aconteceu?") e de uma pergunta de "É mesmo da família?" para a anterior. Se o Android fechar
+início" esquece o caminho. Na pergunta "O que aconteceu?" não há botão "Voltar", para as quatro
+respostas caberem no ecrã; o do telemóvel funciona. O voltar do telemóvel anda ainda um passo para
+trás dentro do ecrã: do resultado para a mensagem, de um passo do guia para o anterior (e do primeiro
+para a pergunta "O que aconteceu?") e de uma pergunta de "É mesmo da família?" para a anterior. Se o Android fechar
 a app (por exemplo no marcador), o caminho e o resultado voltam; a mensagem não, porque nunca fica
 guardada, e o ecrã diz-o.
 
@@ -256,7 +265,8 @@ guardada, e o ecrã diz-o.
   aberta, por isso diz "Partilha aberta" e nunca "Enviado". "Apagar registo" pede confirmação.
   Ficam no máximo 50 avisos. O exemplo, o treino e a comparação não registam nada.
 - **Experimentar com um exemplo:** na primeira abertura pelo ícone a app pergunta "Vamos
-  experimentar uma vez?" (uma só vez; nunca a quem chega por uma partilha, já traz um texto copiado ou tem o guia a meio).
+  experimentar uma vez?" (uma só vez; nunca a quem chega por uma partilha, traz um texto acabado de
+  copiar ou tem o guia a meio). Uma cópia com mais de 10 minutos não impede a pergunta.
   Pergunta se as letras se leem bem, mostra o gesto de premir (uma mão que toca na mensagem com o
   indicador e um anel a encher; parado com as animações desligadas), pede para pôr o dedo numa
   mensagem a fingir e deixá-lo ficar e depois escolher "Copiar". Enquanto o dedo lá está, a mensagem
@@ -328,10 +338,10 @@ guardada, e o ecrã diz-o.
   `strings.xml` (português e inglês), testada em `KnownScamsTest`.
 - **É mesmo da família?:** começa por ligar: uma frase a dizer a quem e, logo a seguir, o botão. Depois
   de "Já liguei", uma pergunta de cada vez (atendeu, foi essa pessoa que pediu) e um resultado.
-- **Já caí numa burla:** começa por "O que aconteceu?" e mostra só os passos que fazem falta (de 5
-  a 8), um de cada vez. A app lembra a resposta e o passo, mesmo depois de fechada. Há botões para
-  abrir o marcador e ligar ao banco, para marcar a Linha Internet Segura (800 219 090) e para abrir
-  a Queixa Eletrónica. No passo de pedir ajuda, quem não quer falar com a família tem também o
+- **Já caí numa burla:** começa por "O que aconteceu?", com as quatro respostas à vista, e mostra só
+  os passos que fazem falta (de 5 a 8), um de cada vez. A app lembra a resposta e o passo, mesmo
+  depois de fechada. Há botões para abrir o marcador e ligar ao banco, para marcar a Linha Internet
+  Segura (800 219 090) e para abrir a Queixa Eletrónica. No passo de pedir ajuda, quem não quer falar com a família tem também o
   botão da Linha Internet Segura.
 - **Controlo remoto:** se o telemóvel tem uma aplicação de controlo à distância conhecida
   (AnyDesk, TeamViewer QuickSupport ou Host, AirDroid e as suas versões de apoio e empresa,
@@ -719,6 +729,8 @@ ou emulador com a app instalada. Os casos de análise começam em "Isto é burla
 | Nada copiado | Abrir a app sem texto copiado | Os três passos de copiar, sem "Verificar agora" (`HomeScreenTest`) |
 | Cópia curta | Copiar "Olá avó" noutra app e abrir | "Já copiou. Agora verifique." e "Verificar agora"; nada é verificado sem o toque (`FreshCopyTest`, `WaitingCopyTest`) |
 | Cópia antiga | Copiar uma mensagem, esperar mais de 10 minutos e abrir | "Já copiou a mensagem?", com "Verificar agora" e "Ainda não copiei" (`HomeScreenTest`) |
+| Cópia antiga numa instalação nova | O mesmo, com a app acabada de instalar | Primeiro "Vamos experimentar uma vez?"; depois de "Agora não", "Já copiou a mensagem?" (`TutorialTest`) |
+| Cópia que não é mensagem | Copiar "Tr0ub4dor&3" (inventada), abrir a app e carregar em "Verificar agora" | "O que está copiado não parece uma mensagem.", com os passos de copiar e "Prefiro escrever"; a palavra-passe não aparece (`HomeScreenTest`) |
 | Cópia que desapareceu | Com "Verificar agora" à vista, o Android apagar o que estava copiado, e carregar | "Não há texto copiado. Copie primeiro a mensagem." e a ajuda aberta (`NothingCopiedTest`) |
 | Saída sempre à vista | Percorrer todos os ecrãs, também com a letra no dobro e deitado | "Voltar ao início" preso em baixo, menos no início (`ExitTest`) |
 | Exemplo | Instalar de novo, abrir pelo ícone, "Experimentar" e seguir os passos | Acaba com o aviso de exemplo; o que estava copiado continua lá (`TutorialTest`) |
@@ -826,7 +838,13 @@ o botão de ligar e os ecrãs, só em parte (ver "Testes que abrem ecrãs").
   emulador); no WhatsApp dos ensaios só há "Copiar". Copiar funciona nas duas.
 - Ao verificar sozinha, a app pode ler e mostrar no ecrã um texto comprido e privado copiado há menos
   de 10 minutos. Não sai do telemóvel nem fica guardado.
-- A verificação automática com o WhatsApp foi vista num só telemóvel, com um protótipo desta versão.
+- "Verificar agora" não reconhece uma palavra-passe com duas ou mais palavras, ou copiada com texto à
+  volta: essa ainda aparece no ecrã. "Colar mensagem" e "Verificar a nova" mostram sempre o que está
+  copiado.
+- A verificação automática com o WhatsApp foi vista em poucos ensaios: um com um protótipo e dois com a
+  1.0.0.
+- As correções da 1.0.1 foram confirmadas só com os testes automáticos: ainda não foram vistas num
+  emulador nem num telemóvel.
 - Não há atualizações automáticas: uma regra nova ou um modelo novo obrigam a compilar e instalar
   outra versão.
 - No teste, a app (que decide com o Naive Bayes) deixou escapar 12 de 50 burlas e deu 5 falsos
@@ -1023,7 +1041,7 @@ conjuntos (o texto é comparado sem contar maiúsculas nem espaços). Com um err
 
 | O que se afirma | Como confirmar |
 |---|---|
-| Os testes passam | `.\gradlew.bat test` (215 no `core` e 539 na app a 27/12/2026, 0 falhas) |
+| Os testes passam | `.\gradlew.bat test` (215 no `core` e 552 na app a 27/12/2026, 0 falhas) |
 | A app compila e não tem erros de análise estática | `.\gradlew.bat assembleDebug lintDebug` |
 | O modelo da app corresponde ao desenvolvimento | `.\gradlew.bat :core:checkModel` |
 | Os números do teste | `resultados/teste.txt`; repetir num clone no commit `64d1fba` (ver "Confirmar o resultado final") |

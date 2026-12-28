@@ -282,7 +282,6 @@
 
     <!-- Guia "Já caí numa burla" -->
     <string name="guide_title">I was scammed</string>
-    <string name="guide_intro">One step at a time. You can close the app: the step is saved.</string>
     <string name="guide_progress">Step %1$d of %2$d</string>
     <string name="guide_next">Next step</string>
     <string name="guide_previous">Previous step</string>

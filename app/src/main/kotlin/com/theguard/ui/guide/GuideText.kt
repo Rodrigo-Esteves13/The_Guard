@@ -46,12 +46,11 @@ internal fun remoteAppsLine(remoteApps: List<String>): Line = Line.Plural(
 )
 
 /**
- * O que se lê em voz alta na pergunta "O que aconteceu?": a introdução, o aviso, a pergunta e as
- * respostas, pela ordem do ecrã.
+ * O que se lê em voz alta na pergunta "O que aconteceu?": o aviso, a pergunta e as respostas, pela
+ * ordem do ecrã.
  */
 internal fun triageSpeech(): List<Line> =
     listOf(
-        Line.Resource(R.string.guide_intro),
         Line.Resource(R.string.guide_triage_first),
         Line.Resource(R.string.guide_triage_title),
     ) + Situation.entries.map { Line.Resource(answerOf(it)) }

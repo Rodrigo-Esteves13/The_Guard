@@ -314,7 +314,6 @@
 
     <!-- Guia "Já caí numa burla" -->
     <string name="guide_title">Já caí numa burla</string>
-    <string name="guide_intro">Um passo de cada vez. Pode fechar a app: o passo fica guardado.</string>
     <string name="guide_progress">Passo %1$d de %2$d</string>
     <string name="guide_next">Passo seguinte</string>
     <string name="guide_previous">Passo anterior</string>

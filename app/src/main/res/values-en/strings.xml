@@ -156,6 +156,7 @@
     <string name="home_howto_open">I cannot copy it</string>
     <string name="home_not_copied">I have not copied it yet</string>
     <string name="home_nothing_copied">No text is copied. Copy the message first.</string>
+    <string name="home_not_a_message">What is copied does not look like a message.</string>
     <string name="home_other">Other help</string>
     <string name="home_privacy">The app does not use the internet and does not keep your messages.</string>
     <string name="home_privacy_local">Messages only leave your phone if you send them to a family member.</string>

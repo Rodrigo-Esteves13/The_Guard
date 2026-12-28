@@ -166,6 +166,7 @@
     <string name="home_howto_open">Não consigo copiar</string>
     <string name="home_not_copied">Ainda não copiei</string>
     <string name="home_nothing_copied">Não há texto copiado. Copie primeiro a mensagem.</string>
+    <string name="home_not_a_message">O que está copiado não parece uma mensagem.</string>
     <string name="home_other">Outras ajudas</string>
     <!-- A frase certa depende de haver base de dados e do que a pessoa escolheu. -->
     <string name="home_privacy">A app não usa a internet nem guarda as mensagens.</string>

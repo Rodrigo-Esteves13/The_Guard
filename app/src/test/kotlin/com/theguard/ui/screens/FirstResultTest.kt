@@ -1,8 +1,8 @@
 package com.theguard.ui.screens
 
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
@@ -274,7 +274,12 @@ class FirstResultTest {
     fun `uma mensagem so com emoji nao conta como primeiro resultado`() {
         val app = AppUnderTest(screen.compose, answers = FreshPrompt()).apply { open() }
 
-        app.verify("\uD83D\uDE00\uD83D\uDE00")
+        // Por partilha: "Verificar agora" já não aceita uma cópia sem palavras.
+        val emoji = SharedInput.Text("\uD83D\uDE00\uD83D\uDE00")
+        screen.compose.runOnUiThread {
+            app.analysis.onShared(emoji)
+            app.navigation.onShared(emoji)
+        }
         app.click(R.string.back_home)
 
         assertHelper(false)

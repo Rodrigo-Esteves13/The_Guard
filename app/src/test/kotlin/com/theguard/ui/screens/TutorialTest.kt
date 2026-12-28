@@ -16,6 +16,7 @@ import com.theguard.ENGLISH_STRINGS
 import com.theguard.PORTUGUESE_STRINGS
 import com.theguard.R
 import com.theguard.appearance.TextSize
+import com.theguard.clipboard.FRESH_COPY_MILLIS
 import com.theguard.collect.Collector
 import com.theguard.collect.NoDatabase
 import com.theguard.core.detect.Analysis
@@ -254,6 +255,21 @@ class TutorialTest {
     }
 
     @Test
+    fun `quem tem so uma copia antiga ve a oferta, e o inicio pergunta por ela depois`() {
+        val store = MemoryTutorial()
+        copy(REAL, ago = FRESH_COPY_MILLIS + 1_000)
+        val app = AppUnderTest(screen.compose, offer = store).apply { open() }
+        assertEquals(1, count(R.string.tutorial_offer_title))
+        assertEquals(0, count(R.string.home_copied_question))
+
+        app.click(R.string.tutorial_skip)
+
+        assertTrue(store.isAnswered())
+        assertEquals(1, count(R.string.home_copied_question))
+        assertEquals(1, count(R.string.home_verify))
+    }
+
+    @Test
     fun `os textos do exemplo nao mandam carregar num botao que pode nao estar la`() {
         for (path in listOf(PORTUGUESE_STRINGS, ENGLISH_STRINGS)) {
             val texts = readStrings(path)
@@ -295,6 +311,8 @@ class TutorialTest {
 
     @Test
     fun `com o guia a meio nao ha oferta`() {
+        // Uma cópia antiga também não a traz.
+        copy(REAL, ago = FRESH_COPY_MILLIS + 1_000)
         val progress = MemoryProgress().apply { save(com.theguard.guide.ScamStep.entries[2].name) }
         AppUnderTest(screen.compose, progress = progress, offer = MemoryTutorial()).open()
 

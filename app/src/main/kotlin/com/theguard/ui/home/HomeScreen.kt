@@ -78,6 +78,15 @@ private const val HALF_TURN = 180f
 /** O progresso do guia que ficou a meio. */
 private data class Resume(val step: Int, val total: Int)
 
+/** Porque é que "Verificar agora" não verificou nada. */
+private enum class CopyProblem(@StringRes val text: Int) {
+    /** Não há texto copiado. */
+    NOTHING(R.string.home_nothing_copied),
+
+    /** Há texto, mas não tem forma de mensagem: pode ser uma senha, e não se mostra. */
+    NOT_A_MESSAGE(R.string.home_not_a_message),
+}
+
 /**
  * Ecrã de início, com uma coisa a fazer de cada vez. Sem nada copiado mostra os passos de copiar e
  * não tem botão de verificar, que antes se carregava cedo demais. Com um texto copiado que ainda não
@@ -89,8 +98,9 @@ private data class Resume(val step: Int, val total: Int)
  *
  * @param resumeStep passo em que ficou o guia "Já caí numa burla"; nulo se não começou.
  * @param copy se há um texto copiado por verificar.
- * @param onVerify recebe o texto copiado, nunca vazio.
- * @param onNothingCopied o que estava copiado afinal não tem texto.
+ * @param onVerify recebe o texto copiado, nunca vazio e com forma de mensagem.
+ * @param canCheck se o texto copiado tem forma de mensagem.
+ * @param onNothingToCheck o que estava copiado afinal não tem texto, ou não é uma mensagem.
  * @param onType abre "Isto é burla?" para escrever, a partir da ajuda.
  * @param privacy o que acontece às mensagens, conforme o que a pessoa escolheu.
  * @param question a pergunta sobre uma mensagem verificada antes, quando há uma.
@@ -107,7 +117,8 @@ fun HomeScreen(
     onVerify: (String) -> Unit,
     modifier: Modifier = Modifier,
     copy: WaitingCopy = WaitingCopy.NONE,
-    onNothingCopied: () -> Unit = {},
+    canCheck: (String) -> Boolean = { true },
+    onNothingToCheck: () -> Unit = {},
     onType: () -> Unit = {},
     @StringRes privacy: Int = R.string.home_privacy,
     question: @Composable () -> Unit = {},
@@ -118,10 +129,10 @@ fun HomeScreen(
     pendingIncidents: Int? = null,
 ) {
     val context = LocalContext.current
-    var nothingCopied by rememberSaveable { mutableStateOf(false) }
+    var problem by rememberSaveable { mutableStateOf<CopyProblem?>(null) }
     var showHowTo by rememberSaveable { mutableStateOf(false) }
     var showOther by rememberSaveable { mutableStateOf(false) }
-    val shown = if (nothingCopied) WaitingCopy.NONE else copy
+    val shown = if (problem != null) WaitingCopy.NONE else copy
 
     // As outras ajudas abrem por baixo do que se vê: o ecrã vai até elas.
     val scrollState = rememberScrollState()
@@ -132,27 +143,35 @@ fun HomeScreen(
         scrollState.animateScrollTo(scrollState.maxValue)
     }
 
-    // Quem volta com uma mensagem copiada tem de ver logo o botão de a verificar, que está em cima.
-    LaunchedEffect(shown) {
-        if (shown != WaitingCopy.NONE) scrollState.scrollTo(0)
+    // Quem volta com uma mensagem copiada tem de ver logo o botão de a verificar, que está em cima. A
+    // frase que diz porque não se verificou nada também.
+    LaunchedEffect(shown, problem) {
+        if (shown != WaitingCopy.NONE || problem != null) scrollState.scrollTo(0)
     }
 
-    // Quem sai para copiar não pode voltar e ver ainda "nada copiado", como se a cópia tivesse
-    // falhado. Rodar o telemóvel também para o ecrã, mas não é sair dele.
+    // Quem sai para copiar não pode voltar e ver ainda a frase da cópia anterior, como se a nova
+    // tivesse falhado. Rodar o telemóvel também para o ecrã, mas não é sair dele.
     val activity = LocalActivity.current
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
-        if (activity?.isChangingConfigurations != true) nothingCopied = false
+        if (activity?.isChangingConfigurations != true) problem = null
     }
 
     fun verify() {
         val text = readClipboardText(context)
-        if (text.isNullOrBlank()) {
-            // Sem nada copiado: diz o que fazer e mostra como se copia.
-            nothingCopied = true
-            showHowTo = true
-            onNothingCopied()
-        } else {
-            onVerify(text)
+        when {
+            text.isNullOrBlank() -> {
+                // Sem nada copiado: diz o que fazer e mostra como se copia.
+                problem = CopyProblem.NOTHING
+                showHowTo = true
+                onNothingToCheck()
+            }
+            !canCheck(text) -> {
+                // Não se analisa nem se mostra. Os passos de copiar ficam logo por baixo da frase.
+                problem = CopyProblem.NOT_A_MESSAGE
+                showHowTo = false
+                onNothingToCheck()
+            }
+            else -> onVerify(text)
         }
     }
 
@@ -172,17 +191,18 @@ fun HomeScreen(
         )
         remoteWarning()
         Column(modifier = Modifier.announced()) {
-            if (nothingCopied) {
-                Text(
-                    text = stringResource(R.string.home_nothing_copied),
-                    style = MaterialTheme.typography.titleMedium,
-                )
+            problem?.let {
+                Text(text = stringResource(it.text), style = MaterialTheme.typography.titleMedium)
             }
         }
         if (shown != WaitingCopy.NONE) {
             VerifyButton(R.string.home_verify, onClick = ::verify)
         } else if (!showHowTo) {
             CopySteps()
+            // Quem não tem a mensagem para copiar vê logo a outra maneira, sem abrir a ajuda.
+            if (problem == CopyProblem.NOT_A_MESSAGE) {
+                BigTonalButton(R.string.analysis_write, onClick = onType)
+            }
         }
         // Quem acabou de copiar já sabe como se faz.
         if (shown != WaitingCopy.JUST_COPIED) {

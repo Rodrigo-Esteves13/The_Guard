@@ -1,5 +1,10 @@
 package com.theguard.ui.screens
 
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.onAllNodesWithText
@@ -26,6 +31,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 private const val SCAM = "Ola, mudei de numero. Guarda este contacto."
+private const val PASSWORD = "Tr0ub4dor&3"
 
 /** O início com um só botão, o ecrã de análise sem campo à vista e a mensagem verificada. */
 @RunWith(RobolectricTestRunner::class)
@@ -114,6 +120,74 @@ class HomeScreenTest {
             .assertIsDisplayed()
         assertEquals(1, count(R.string.howto_whatsapp))
         assertEquals(0, count(R.string.home_verify))
+    }
+
+    @Test
+    @Config(qualifiers = PHONE_PORTUGUESE)
+    fun `uma palavra-passe copiada nao se mostra, nao se analisa e nao fica nos avisos`() {
+        val app = AppUnderTest(screen.compose).apply { open() }
+
+        app.verify(PASSWORD)
+
+        assertEquals(Screen.HOME, app.navigation.screen)
+        assertEquals("", app.analysis.state.message)
+        assertNull(app.analysis.state.result)
+        assertTrue(app.incidents.incidents.isEmpty())
+        screen.compose.onAllNodesWithText(PASSWORD, substring = true).assertCountEquals(0)
+        // Diz o que se passou, ensina a copiar e deixa escrever, sem deslocar o ecrã.
+        listOf(R.string.home_not_a_message, R.string.home_step_hold, R.string.analysis_write)
+            .forEach { screen.compose.onNodeWithText(string(it)).assertIsDisplayed() }
+        assertEquals(0, count(R.string.home_verify))
+    }
+
+    @Test
+    fun `o TalkBack diz que o que esta copiado nao parece uma mensagem`() {
+        val app = AppUnderTest(screen.compose).apply { open() }
+
+        app.verify(PASSWORD)
+
+        screen.compose.onNodeWithText(string(R.string.home_not_a_message))
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+    }
+
+    @Test
+    fun `duas palavras marcadas como senha tambem nao se mostram`() {
+        val app = AppUnderTest(screen.compose).apply { open() }
+        copy("gato azul", sensitive = true)
+        app.returnFocus()
+
+        app.click(R.string.home_verify)
+
+        assertEquals(Screen.HOME, app.navigation.screen)
+        assertEquals(1, count(R.string.home_not_a_message))
+    }
+
+    @Test
+    fun `uma mensagem de duas palavras continua a ser verificada`() {
+        val app = AppUnderTest(screen.compose).apply { open() }
+
+        app.verify("Liga-me ja")
+
+        assertEquals(Screen.ANALYSIS, app.navigation.screen)
+        assertEquals("Liga-me ja", app.analysis.state.message)
+    }
+
+    @Test
+    fun `depois de uma copia que nao e mensagem pode escrever-se, ou ir copiar a certa`() {
+        val app = AppUnderTest(screen.compose).apply { open() }
+        app.verify(PASSWORD)
+        app.click(R.string.analysis_write)
+        screen.compose.onNodeWithText(string(R.string.analysis_message_label)).assertIsFocused()
+        app.click(R.string.back_home)
+        app.returnFocus()
+        // Já se viu o que era: o início volta a ensinar a copiar.
+        assertEquals(0, count(R.string.home_not_a_message))
+        assertEquals(0, count(R.string.home_verify))
+
+        Thread.sleep(5)
+        app.verify(SCAM)
+
+        assertTrue(app.analysis.state.result is Analysis.Alert)
     }
 
     @Test

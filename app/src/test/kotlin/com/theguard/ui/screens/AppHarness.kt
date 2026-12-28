@@ -5,6 +5,7 @@ import android.app.Application
 import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ClipboardManager
+import android.os.PersistableBundle
 import android.view.View
 import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.compose.LocalActivityResultRegistryOwner
@@ -228,11 +229,19 @@ internal class MemoryTutorial(private var answered: Boolean = false) : TutorialS
 /**
  * Põe um texto na área de transferência do telemóvel falso, copiado há [ago] milissegundos. A hora
  * acerta-se à mão: o telemóvel falso põe a do relógio dele, que começa em zero.
+ *
+ * @param sensitive a app de onde veio marcou a cópia como senha.
  */
-internal fun copy(text: String, ago: Long = 0) {
+internal fun copy(text: String, ago: Long = 0, sensitive: Boolean = false) {
     val clipboard = ApplicationProvider.getApplicationContext<Application>()
         .getSystemService(ClipboardManager::class.java)
-    clipboard.setPrimaryClip(ClipData.newPlainText("teste", text))
+    val clip = ClipData.newPlainText("teste", text)
+    if (sensitive) {
+        clip.description.extras = PersistableBundle().apply {
+            putBoolean("android.content.extra.IS_SENSITIVE", true)
+        }
+    }
+    clipboard.setPrimaryClip(clip)
     ReflectionHelpers.callInstanceMethod<Unit>(
         ClipDescription::class.java,
         clipboard.primaryClipDescription,

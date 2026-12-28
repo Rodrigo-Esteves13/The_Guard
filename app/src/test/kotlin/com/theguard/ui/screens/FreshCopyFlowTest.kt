@@ -6,6 +6,9 @@ import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Intent
 import android.os.PersistableBundle
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ApplicationProvider
 import com.theguard.MainActivity
@@ -23,6 +26,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -42,6 +46,9 @@ class FreshCopyFlowTest {
     private val clipboard = ApplicationProvider.getApplicationContext<Application>()
         .getSystemService(ClipboardManager::class.java)
     private var controller: ActivityController<MainActivity>? = null
+
+    @get:Rule
+    val compose = createEmptyComposeRule()
 
     private val models get() = ViewModelProvider(controller!!.get())
     private val analysis get() = models[AnalysisViewModel::class.java]
@@ -136,6 +143,17 @@ class FreshCopyFlowTest {
         open()
 
         assertEquals(Screen.HOME, navigation.screen)
+    }
+
+    @Test
+    fun `o exemplo so se oferece depois de se saber o que esta copiado`() {
+        controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val offer = compose.onAllNodesWithText(string(R.string.tutorial_offer_title))
+        offer.assertCountEquals(0)
+
+        controller!!.windowFocusChanged(true)
+
+        offer.assertCountEquals(1)
     }
 
     @Test

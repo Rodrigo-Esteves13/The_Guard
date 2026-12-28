@@ -53,7 +53,7 @@ class NothingCopiedTest {
                         onOpen = {},
                         onVerify = { error("nao ha texto para verificar") },
                         copy = copy,
-                        onNothingCopied = { copy = WaitingCopy.NONE },
+                        onNothingToCheck = { copy = WaitingCopy.NONE },
                     )
                 }
             }

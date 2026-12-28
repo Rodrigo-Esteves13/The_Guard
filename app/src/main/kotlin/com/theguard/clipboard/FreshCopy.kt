@@ -19,6 +19,9 @@ internal const val FRESH_COPY_MILLIS = 10 * 60 * 1000L
 /** Menos palavras do que isto pode ser uma senha, um número, um nome ou uma morada curta. */
 internal const val MESSAGE_MIN_WORDS = 5
 
+/** O mesmo, quando é a pessoa a carregar em "Verificar agora": "Liga-me já" é uma mensagem. */
+internal const val ASKED_MIN_WORDS = 2
+
 private const val FILE_NAME = "fresh_copy"
 private const val KEY_HANDLED_UP_TO = "handled_up_to"
 private const val KEY_CHECKED_AT = "checked_at"
@@ -47,7 +50,18 @@ internal fun isFreshCopy(
 
 /** Tem palavras que cheguem para ser uma mensagem, ou um endereço (há burlas só com o link). */
 internal fun looksLikeMessage(text: String): Boolean =
-    Word.findAll(text).take(MESSAGE_MIN_WORDS).count() == MESSAGE_MIN_WORDS || Links.present(text)
+    hasWords(text, MESSAGE_MIN_WORDS) || Links.present(text)
+
+/**
+ * A pessoa carregou em "Verificar agora": isto pode ser a mensagem? Uma só palavra, ou um número, pode
+ * ser uma senha, que não se mostra no ecrã. Se a cópia vem marcada como senha, a exigência é a mesma de
+ * quando a app verifica sozinha.
+ */
+internal fun canBeMessage(text: String, sensitive: Boolean): Boolean =
+    looksLikeMessage(text) || (!sensitive && hasWords(text, ASKED_MIN_WORDS))
+
+private fun hasWords(text: String, atLeast: Int): Boolean =
+    Word.findAll(text).take(atLeast).count() == atLeast
 
 /**
  * A mensagem que a pessoa copiou noutra app. Guarda só horas, nunca o texto.
@@ -91,6 +105,10 @@ class FreshCopy(
             now = clock(),
         )
     }
+
+    /** O texto copiado, que a pessoa pediu para verificar, tem forma de mensagem (ver [canBeMessage]). */
+    fun canCheck(text: String): Boolean =
+        canBeMessage(limitInput(text), sensitive = description()?.isSensitive() == true)
 
     /** O que está copiado foi verificado agora: já não está à espera. */
     fun checked() {

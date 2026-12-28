@@ -27,6 +27,12 @@ import org.robolectric.Shadows.shadowOf
 internal const val NARROW_PORTUGUESE = "pt-rPT-w320dp-h640dp-xhdpi"
 
 /**
+ * Um telemóvel comum: 360 por 800 dp, menos o que o Android ocupa em cima (24) e em baixo, com a barra
+ * de três botões (48). O telemóvel falso não tem essas barras.
+ */
+internal const val PHONE_PORTUGUESE = "pt-rPT-w360dp-h728dp-xhdpi"
+
+/**
  * Regra para abrir ecrãs da app na JVM. A atividade vazia do Compose vem de uma biblioteca só de
  * depuração (`ui-test-manifest`) que não se quer na app; em vez dela, regista-se aqui a atividade
  * da biblioteca `androidx.activity`, que já está na app, no falso gestor de pacotes do Robolectric.

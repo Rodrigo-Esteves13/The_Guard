@@ -51,4 +51,22 @@ class FreshCopyTest {
         assertTrue(looksLikeMessage("Levas o pao para o jantar?"))
         assertTrue(looksLikeMessage("http://exemplo-entregas.top/x"))
     }
+
+    @Test
+    fun `a pedido, uma mensagem curta ou so um endereco podem verificar-se`() {
+        listOf("Liga-me ja", "Ola avo", "Ola mae, mudei de numero", "http://exemplo-entregas.top/x")
+            .forEach { assertTrue(it, canBeMessage(it, sensitive = false)) }
+    }
+
+    @Test
+    fun `a pedido, uma palavra sozinha, um codigo ou um numero nao se verificam`() {
+        listOf("Tr0ub4dor&3", "a1b2c3d4e5f6g7", "482 913", "912 000 000", "!?", "\uD83D\uDE00 \uD83D\uDE00")
+            .forEach { assertFalse(it, canBeMessage(it, sensitive = false)) }
+    }
+
+    @Test
+    fun `marcada como senha so se verifica se for mesmo uma mensagem`() {
+        assertFalse(canBeMessage("gato azul", sensitive = true))
+        assertTrue(canBeMessage("Ola mae, mudei de numero", sensitive = true))
+    }
 }

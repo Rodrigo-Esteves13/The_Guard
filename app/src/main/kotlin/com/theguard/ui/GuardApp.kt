@@ -197,11 +197,12 @@ fun GuardApp(
 
     // Primeiro "Quem o ajuda?", uma só vez e só a quem não tem familiar guardado; depois a de
     // guardar mensagens, que nunca vem junto do exemplo e até ter resposta não guarda nada.
-    // Antes delas, uma só vez, o exemplo. Com o guia a meio ou com um texto copiado por verificar
-    // não: a pessoa pode estar aflita, e traz uma mensagem.
+    // Antes delas, uma só vez, o exemplo. Com o guia a meio ou com um texto acabado de copiar não: a
+    // pessoa pode estar aflita, e traz uma mensagem. Uma cópia antiga não conta: quase todos os
+    // telemóveis têm uma, e quem instala a app ficava sem ver o exemplo.
     val waiting = if (navigation.screen == Screen.HOME) rememberWaitingCopy(copies) else null
     val brings = waiting == WaitingCopy.JUST_COPIED
-    val offersTutorial = waiting == WaitingCopy.NONE && tutorial.asks && guide.isFirst
+    val offersTutorial = waiting != null && !brings && tutorial.asks && guide.isFirst
     val asksHelper = navigation.screen == Screen.HOME && !offersTutorial && !brings &&
         askMoment != AskMoment.NONE && (helper.asks || helper.savedName != null)
     val asksConsent = navigation.screen == Screen.HOME && !offersTutorial && !asksHelper && !brings &&
@@ -293,7 +294,8 @@ fun GuardApp(
                                 totalSteps = guide.total,
                                 onOpen = navigation::open,
                                 copy = waiting ?: WaitingCopy.NONE,
-                                onNothingCopied = copies::checked,
+                                canCheck = copies::canCheck,
+                                onNothingToCheck = copies::checked,
                                 // Só com texto copiado: cola, analisa e abre o resultado.
                                 onVerify = { text ->
                                     copies.checked()

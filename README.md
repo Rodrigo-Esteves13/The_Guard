@@ -885,7 +885,7 @@ o botão de ligar e os ecrãs, só em parte (ver "Testes que abrem ecrãs").
 - Só são lidos os primeiros 5000 caracteres de uma mensagem.
 - Depois de o Android fechar a app a meio, a resposta "Já confirmei: é verdadeira" não é registada
   (nada é enviado sem autorização).
-- Não foi experimentada com pessoas idosas. O comportamento com o TalkBack num telemóvel verdadeiro
+- O comportamento com o TalkBack num telemóvel verdadeiro
   e em Android 9 a 12 está por confirmar.
 
 ### Trabalho futuro
@@ -1072,7 +1072,8 @@ O que fiz eu:
 - Tive a ideia da app e das funções além do pedido.
 - Ponderei as propostas da IA, pensei noutras e aprovei as que ficaram.
 - Escrevi as 200 mensagens de desenvolvimento e recolhi as de teste junto de três pessoas.
-- Experimentei a app com duas pessoas e pedi mudanças a partir daí.
+- Experimentei a app com mais de cinco pessoas, metade com mais de 65 anos, e pedi mudanças a partir
+  daí.
 
 Exemplo de sugestão aceite: a regra que decide entre as duas abordagens foi escrita pela IA e
 aprovada por mim antes da execução no conjunto de teste (ver

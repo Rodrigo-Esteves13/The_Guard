@@ -1,0 +1,30 @@
+% Arquitetura da app e percurso de uma mensagem. Só TikZ, sem imagens.
+% Usa os estilos definidos no main.tex (pacote tikz e bibliotecas arrows.meta, fit).
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm, y=1mm,
+    caixa/.style={draw=azul, rounded corners=2pt, align=center, font=\footnotesize,
+                  minimum height=11mm, inner sep=3pt, fill=white},
+    seta/.style={-{Stealth[length=2mm]}, thick, color=azul},
+    nota/.style={font=\scriptsize\itshape, color=black!70}
+  ]
+  % Linha 1: entrada, MessageAnalyzer e os dois detetores
+  \node[caixa, text width=44mm] (ent) at (25,0) {Entrada\\ copiar e abrir a app (cópia nova,\\ \texttt{FreshCopy}), partilhar\\ (\texttt{ACTION\_SEND}) ou escrever};
+  \node[caixa, text width=32mm] (man) at (76,0) {\texttt{MessageAnalyzer}\\ prepara o texto e trata\\ vazia, só emoji, longa,\\ outra língua};
+  \node[caixa, text width=25mm] (nb) at (115,0) {\textbf{Naive Bayes}\\ decide: alerta\\ ou não};
+  \node[caixa, text width=25mm] (reg) at (150,0) {\textbf{Regras} (16)\\ explicam: dão\\ os motivos};
+  \node[draw=azul, dashed, rounded corners=3pt, fit=(nb)(reg), inner sep=4pt] (det) {};
+  \node[nota, above=0mm of det.north] {\texttt{ExplainedDetector}};
+  \draw[seta] (ent) -- (man);
+  \draw[seta] (man) -- (det.west);
+  % Linha 2: resultado
+  \node[caixa, text width=62mm] (res) at (132,-21) {Resultado: \textbf{alerta} com motivos, \textbf{sem sinais}\\ ou \textbf{não analisada} (nunca ``seguro'')};
+  \draw[seta] (det.south) -- (res.north);
+  % Linha 3: o que a app faz com o resultado
+  \node[caixa, text width=34mm] (voz) at (25,-41) {Voz (\texttt{TextToSpeech})\\ o texto fica sempre\\ visível};
+  \node[caixa, text width=38mm] (fam) at (82,-41) {Familiar\\ ligar (\texttt{ACTION\_DIAL})\\ ou enviar o resumo};
+  \node[caixa, text width=40mm] (log) at (140,-41) {Registo de avisos\\ local, sem rede,\\ sem o texto da mensagem};
+  \draw[seta] (res.south west) -- (voz.north);
+  \draw[seta] (res.south) -- (fam.north);
+  \draw[seta] (res.south east) -- (log.north);
+\end{tikzpicture}%
+}

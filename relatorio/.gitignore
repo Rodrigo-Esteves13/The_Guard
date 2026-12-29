@@ -1,0 +1,16 @@
+# Ficheiros auxiliares do LaTeX. O PDF entrega-se à parte, no Moodle.
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.lof
+*.lot
+*.run.xml
+*.bcf
+/main.pdf
+.DS_Store

@@ -1,0 +1,164 @@
+% Nota técnica do M2. Compilar com pdfLaTeX, na pasta relatorio/:
+%   latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[portuguese]{babel}
+\usepackage{url}
+\input{preambulo}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,fit,positioning}
+\hypersetup{pdftitle={TAC M2 - Nota técnica}, pdflang={pt-PT}}
+
+% ---------------------------------------------------------------------------
+% Números que mudam com a versão: alterar só aqui.
+\newcommand{\versao}{1.0.1}      % app/build.gradle.kts: versionName
+\newcommand{\testescore}{215}    % testes do módulo core (relatórios XML do Gradle)
+\newcommand{\testesapp}{552}     % testes do módulo app (relatórios XML do Gradle)
+% ---------------------------------------------------------------------------
+
+\begin{document}
+\cabecalho{TAC | M2 | Nota técnica}{O Segurança (The Guard)}
+  {Rodrigo Esteves | a048074 | 2026/27 | Versão \versao}
+
+\section{Problema e público-alvo}
+A app é para pessoas idosas ou com pouca experiência digital que recebem por SMS ou WhatsApp
+pedidos de dinheiro, códigos ou dados. Um caso frequente é o ``olá pai, olá mãe'': um suposto filho, com
+número novo, pede uma transferência. A PSP incluiu-o, com o MB WAY, entre as nove
+burlas por meio eletrónico mais usadas \cite{psp}.
+
+Hoje, a pessoa decide sozinha ou pergunta a um familiar. Os apoios que existem só ajudam
+quem desconfia primeiro, e a mensagem pede pressa. A app interrompe esse momento: ``isto é
+burla?'', com motivos, ``é mesmo da família?'' e ``já caí, e agora?''.
+
+\section{Proposta de valor}
+\textbf{Esperado:} antes de agir, a pessoa tem um ponto de paragem que diz porque desconfiar e põe
+o familiar a um toque. \textbf{Medidas observáveis:} (1) das burlas que a app nunca viu, quantas
+dão alerta, e quantas mensagens legítimas dão alerta por engano (sem a app, 0 de 50 assinaladas), e
+(2) quantas pessoas de 65 anos ou mais verificam uma mensagem sem ajuda.
+
+\textbf{Observado:} a medida (1), no teste final de 21/12/2026 (secção~4). Para a medida (2),
+\textbf{mais de cinco pessoas experimentaram a app, metade com mais de 65 anos, o público-alvo}. Destas,
+duas verificaram uma mensagem sem ajuda. Entre as restantes, duas pessoas de cerca de 50 anos são meus
+familiares. Na 0.1.0, uma não percebeu o que fazer e achou a app escura. A outra achou-a pouco
+intuitiva e disse que não precisava dela. Destas duas, só a primeira repetiu, com a 0.3.0, a 0.4.0
+e a 1.0.0. Na 1.0.0 copiou do WhatsApp à primeira, duas vezes, e o
+alerta apareceu sozinho (fontes: o que essas pessoas
+disseram, contado por mim, e um vídeo).
+
+\section{Soluções existentes}
+\begin{itemize}\setlength\itemsep{0pt}
+  \item \textbf{Scam Guard, da Malwarebytes} \cite{malwarebytes}: a mais parecida com esta app. É uma
+    conversa com IA, com versão gratuita, dentro da app da marca
+    (Android, iOS, Windows e Mac). A pessoa escreve, partilha a mensagem ou envia uma captura de ecrã, um
+    link, um número ou um email. A resposta diz se é suspeito, explica porquê e recomenda o que fazer
+    \cite{malwarebytesguia}. Aceita mais tipos de entrada do que O Segurança, que só lê texto. A diferença
+    principal é onde se analisa: segundo a marca, o Scam Guard tira os dados pessoais e envia o resto para os servidores
+    dela, onde a conversa fica até duas horas \cite{malwarebytesajuda}. O Segurança analisa no
+    telemóvel, sem rede. Também verifica sozinho a mensagem copiada, põe o familiar a um toque e guia
+    quem já caiu. As páginas consultadas não dizem se o Scam Guard responde em português.
+  \item \textbf{Avisos automáticos}: o Scam Detection, da Google \cite{google}, avisa sobre notificações
+    de chat suspeitas em alguns telemóveis, e Portugal não consta da lista. O Scam Alert, do WhatsApp
+    (7/12/2026) \cite{whatsapp}, é opcional, só cobre o WhatsApp e começa em países de língua inglesa.
+    O Segurança não avisa sozinho, mas aceita texto de qualquer origem, em português, em qualquer
+    Android 8 ou superior.
+  \item \textbf{Processo atual}: ligar ao banco, que manda confirmar por um número já conhecido
+    \cite{millennium}, ou à Linha Internet Segura \cite{apav}. A app leva até aí (\texttt{ACTION\_DIAL}).
+\end{itemize}
+
+\section{Arquitetura e decisão técnica}
+Copiar a mensagem e abrir a app chega: a app verifica sozinha uma cópia com menos de 10~minutos,
+com forma de mensagem e não marcada como senha (\texttt{FreshCopy}). Também se partilha ou escreve.
+O \texttt{MessageAnalyzer} (módulo \texttt{core}, Kotlin puro) trata os casos limite num só sítio.
+No \texttt{ExplainedDetector}, o Naive Bayes decide se há alerta e as regras dão os motivos. O
+resultado é alerta, sem sinais ou não analisada, nunca ``seguro''. A \texttt{app} mostra-o, lê-o em
+voz alta, liga ao familiar e regista cada alerta no telemóvel, sem rede e sem o texto.
+
+\begin{figure}[htbp]
+  \centering
+  \input{figuras/arquitetura}
+  \caption{Percurso de uma mensagem (\texttt{core}: analisador e detetores, \texttt{app}: o resto).}
+\end{figure}
+
+\textbf{Decisão central: regras ou Naive Bayes?} Teste final de 21/12/2026: 100 mensagens
+fictícias de três pessoas, uma só execução, regra de decisão escrita antes
+(\texttt{resultados/teste.txt}).
+
+\begin{center}\footnotesize
+\begin{tabularx}{\linewidth}{@{}lYY@{}}
+\toprule
+Critério & Regras (escritas à mão) & Naive Bayes (de raiz) \\
+\midrule
+Burlas detetadas (principal) & 23 de 50 & \textbf{38 de 50} \\
+Falsos alarmes & \textbf{2 de 50} & 5 de 50 \\
+Explicabilidade & frase por sinal, com o risco & só aponta palavras \\
+Manutenção & juntar expressão, motivo e teste & juntar mensagens, treinar \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Ficou o Naive Bayes a decidir e as regras a explicar: 15 burlas a mais (mínimo exigido: 3) com 3
+falsos alarmes a mais (máximo: 5). 50 mensagens de cada tipo chegam para escolher, não para provar
+que uma abordagem é melhor. A comparação é desigual: as regras foram afinadas, o Naive Bayes não,
+e a explicação não foi medida. Limiar das regras, só no desenvolvimento
+(\texttt{:core:ruleReport}): com 2 pontos, 95 burlas e 31 falsos alarmes em
+100. Com 3, o escolhido, 90 e 9. Com 4, 72 e 2.
+
+\section{Testes e evidências}
+\begin{table}[htbp]\centering\footnotesize
+\begin{tabularx}{\linewidth}{@{}l>{\hsize=1.1\hsize}Y>{\hsize=1.1\hsize}Y>{\hsize=0.8\hsize}Y@{}}
+\toprule
+Caso & Esperado & Observado & Evidência \\
+\midrule
+Normal & Aviso falso do banco, com link e pressa: alerta
+  & Alerta com motivos: ameaça, pede dados, link, urgência
+  & \texttt{RuleScenariosTest}, \texttt{AppDetectorTest} \\
+Falha & Burla calma (``saldo que vence hoje'') e mensagem de uma neta
+  & Burla sem alerta, mas com pontos de atenção (12 de 50). Neta com alerta (5 de 50)
+  & \texttt{AppDetectorTest}, \texttt{resultados/teste.txt} \\
+Limite & Vazia, só emoji, mais de 5000 caracteres, inglês, palavra-passe: não analisa
+  & Diz ``Não consegui avaliar'' e porquê. O que não parece mensagem não se analisa
+  & \texttt{MessageAnalyzerTest}, \texttt{FreshCopyTest} \\
+Recuperação & Voz indisponível. App fechada a meio do guia ou com um alerta
+  & Texto visível. O guia retoma no passo. Volta o resultado, nunca a mensagem
+  & \texttt{SpeakerTest}, \texttt{ScamGuideTest}, \texttt{SavedResultTest} \\
+Recuperação & Fechar e abrir a app sem rede: registo de avisos
+  & Mantém-se, sem o texto. Linha estragada ignorada. Máximo 50
+  & \texttt{IncidentLogTest}, \texttt{IncidentsScreenTest} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Há \testescore{} testes no \texttt{core} e \testesapp{} na \texttt{app} (versão \versao{}), todos
+a passar. Verifiquei também a app num telemóvel real. Reproduzir: \texttt{./gradlew test} e \texttt{:core:compare}, como no \texttt{README}. O
+teste final não se repete. \textbf{Por demonstrar:} formulações novas escapam e cumprimentos banais
+(``olá'', ``bom dia'') dão alerta. Não se corrigiu, para não estragar a medida.
+
+\textbf{Trabalho futuro.} Captura de ecrã com OCR: ficou de fora porque nomes, horas e botões
+entrariam na contagem de palavras. Aviso automático de
+SMS ou notificações: pede permissões novas e, num Redmi, o APK com \texttt{RECEIVE\_SMS} foi
+bloqueado e o mesmo sem ela instalou-se (uma tentativa de cada).
+
+\section{Contributo próprio e uso de IA}
+\textbf{Reutilizado:} Kotlin, Compose e Android SDK, JUnit, Robolectric, Firebase (recolha opcional,
+desligada no APK publicado) e o modelo LaTeX do docente. \textbf{Desenvolvido:} os módulos
+\texttt{core} e \texttt{app} (regras e Naive Bayes de raiz), os dados e a avaliação (código em
+\texttt{core/} e \texttt{app/}, dados em \texttt{data/}, reprodução no \texttt{README}).
+
+\textbf{IA.} O Claude Code (Anthropic) foi usado para gerar código conforme a estrutura idealizada por
+mim. Tive a ideia da app e das funções, ponderei as propostas e escolhi as que ficaram, escrevi as 200
+mensagens de desenvolvimento, recolhi as 100 de teste junto de três pessoas, pedi mudanças e
+experimentei a app com mais de
+cinco pessoas, metade com mais de 65 anos.
+
+\textbf{Exemplo de sugestão.} A IA sugeriu o Naive Bayes como alternativa às regras. Perguntei por
+outros modelos, de rede neuronal. No fim, a sugestão do Naive Bayes foi \textbf{aceite} e a rede
+neuronal foi \textbf{descartada}, sem chegar a ser implementada nem medida: precisa de muitos dados para
+aprender bem, e só havia 200 mensagens de desenvolvimento. Verificação do Naive Bayes:
+\texttt{NaiveBayesTest} confere as contagens e os pontos das palavras, e no teste final detetou 38 de
+50 burlas, contra 23 das regras (\texttt{resultados/teste.txt}).
+
+{\footnotesize\raggedright\renewcommand{\refname}{Referências (consultadas a 26 e 29/12/2026)}
+\let\oldbib\thebibliography
+\renewcommand{\thebibliography}[1]{\oldbib{#1}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\bibliographystyle{plain}
+\bibliography{referencias}}
+\end{document}

@@ -1036,6 +1036,7 @@ conjuntos (o texto é comparado sem contar maiúsculas nem espaços). Com um err
 | `data/teste/` | Mensagens para a avaliação final |
 | `gradle/libs.versions.toml` | Versões das dependências |
 | `firestore.rules`, `firebase.json` | Regras de acesso à base de dados |
+| `relatorio/` | Nota técnica em LaTeX |
 
 ## Verificação
 
@@ -1061,6 +1062,24 @@ testes e lint estão em "Artifacts", em `relatorios`, durante 5 dias.
 
 A avaliação no conjunto de teste (`:core:finalEvaluation`) não corre aqui: a execução única já
 foi feita.
+
+## Uso de IA
+
+Usei o Claude Code para gerar código.
+
+O que fiz eu:
+
+- Tive a ideia da app e das funções além do pedido.
+- Ponderei as propostas da IA, pensei noutras e aprovei as que ficaram.
+- Escrevi as 200 mensagens de desenvolvimento e recolhi as de teste junto de três pessoas.
+- Experimentei a app com duas pessoas e pedi mudanças a partir daí.
+
+Exemplo de sugestão aceite: a regra que decide entre as duas abordagens foi escrita pela IA e
+aprovada por mim antes da execução no conjunto de teste (ver
+[Resultados](#resultados-no-conjunto-de-teste)).
+
+A IA viu as mensagens de teste antes de haver regras. É uma limitação da avaliação (ver
+[Limitações](#limitações)).
 
 ## Licença
 
